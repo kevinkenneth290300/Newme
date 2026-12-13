@@ -43,7 +43,8 @@ From the repository root in PowerShell:
 .\gradlew.bat :app:clean :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --no-configuration-cache
 ```
 
-VS Code task **NewMe: Verify Handoff** runs those clean validation gates.
+VS Code tasks **NewMe: Test all**, **NewMe: Quick check**, **NewMe: Lint**,
+**NewMe: Debug APK** and **NewMe: Export Room schema** run the individual checks.
 Unit/Robolectric tests cover synthetic data only, including Android 24/25 and
 34/36 behavior. Debug builds use normal debug signing, not the release key.
 Test and lint reports are generated under `app/build/reports`.
@@ -145,8 +146,8 @@ app unless the original certificate is deliberately being abandoned. Configure
 `KEYSTORE_PATH`, `STORE_PASSWORD`, and `KEY_PASSWORD` securely in the local build
 environment; `KEY_ALIAS` defaults to `newme`. Do not put passwords in commands,
 repository files, chat, or logs. Release builds reject missing signing inputs or
-a keystore inside the repository. Task **NewMe: Check Release Readiness** reports
-only readiness flags and attached device status, not secret values.
+a keystore inside the repository. **NewMe: Release APK (signed)** reads signing
+inputs only from the local environment; never put secret values in task files.
 
 When the existing release key is available:
 
@@ -182,40 +183,7 @@ Those gates remain manual until checked on authorized hardware.
 
 ## Verified Phase 2 Build
 
-- Clean unit/Robolectric test run: **72 passed**, zero failures/errors/skips
-  (33 existing database/activity/reminder, 23 unit, 5 journey database,
-  5 journey workflow, and 6 component/theme screenshot tests).
-- `lintDebug` passed with warnings and no errors; `assembleDebug` passed.
-- Light/dark screenshots were recorded with enlarged text; reduced-motion,
-  module navigation, due filtering, saved state and seven-step setup checks passed.
-- Schema 6-to-7 migration preserved synthetic rows in every released table;
-  older encrypted backup restoration and the 2,000-day query-count fixture passed.
-- Merged manifest retains the application ID, disables automatic backup,
-  and contains no Internet or background-location permission.
-- The version-2.0/code-3 debug APK passed `apksigner verify` with APK Signature Scheme
-  v2 and the standard **Android Debug** certificate. Local artifact:
-  [app-debug.apk](app/build/outputs/apk/debug/app-debug.apk).
-- APK size: **23,081,013 bytes**, within the Phase 2 growth budget.
-- APK SHA-256: `D2C76502B26188DD692E4BEBBDA773E8EF2E2EA4ED050710CBD7FD01D02EC328`.
-- Public debug certificate SHA-256:
-  `60ee3aa6667bd7bf6e808c5275201f79482bb5eeea06e72acc38c776320df819`.
-- **Not release-verified:** release signing inputs/keystore were unavailable,
-  and `adb devices` reported no attached device. No signed release, public
-  release-certificate fingerprint, physical-phone run, or in-place signed
-  upgrade was produced or claimed. Nothing was published.
-
-## Lint Triage
-
-Remaining warnings are intentionally recorded, not suppressed wholesale:
-
-| Category | Count | Disposition |
-| --- | ---: | --- |
-| GradleDependency / NewerVersionAvailable / AGP version | 37 | Retain the tested toolchain; dependency upgrades need their own compatibility run. |
-| UnusedResources | 9 | Retain bundled font licence, original legacy artwork and legacy resources; no personal data or remote assets. |
-| UseKtx | 7 | Existing API-style suggestions, not correctness failures; defer unrelated mechanical changes. |
-| IconDipSize | 2 | Existing launcher sizing; review on the manual device matrix. |
-| RedundantLabel | 1 | Existing explicit activity label; harmless and consistent with application branding. |
-| DiscouragedApi | 1 | Intentional cached local poster-slot lookup for optional user-supplied raster replacements. |
-
-New context-retention and plural warnings were fixed. Original sensor, screen-off,
-TalkBack/largest-font device checks and same-key signed upgrades remain manual.
+The dated test counts, lint warning triage, APK size and SHA-256, implemented
+features and unverified manual gates live in [docs/STATUS.md](docs/STATUS.md).
+That document records the fresh clean baseline and subsequent Release A checks.
+Nothing has been published or verified as a signed release or physical upgrade.

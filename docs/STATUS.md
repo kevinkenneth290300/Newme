@@ -1,0 +1,103 @@
+# NewMe Implementation And Verification
+
+Release A is in progress on `release-a`. The audited application baseline is
+`836b6bb`; `f2b7f18` adds only the audit documents. No release was published.
+
+## Verified On 2026-12-13 At Commit f2b7f18
+
+The clean baseline ran before Release A source changes, using JDK 21 and the
+local Android SDK. Version **2.0/code 3, Room schema 7**.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:clean :app:testDebugUnitTest` | Passed | 72 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors, 57 warnings; groups below |
+| `:app:assembleDebug` | Passed | 22,975,510 bytes; normal debug signing |
+
+APK: [app-debug.apk](../app/build/outputs/apk/debug/app-debug.apk).
+SHA-256: `A7D2FB1EF3CACCBA39C44874DF0291DEF6CFD63D4C14EAC10F62209A4B4FFAB5`.
+The clean test, lint and assembly tasks completed together with exit code 0.
+
+| Suite | Tests | Failures | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| ExampleRobolectricTest | 33 | 0 | 0 | 0 |
+| ExampleUnitTest | 23 | 0 | 0 | 0 |
+| GreetingScreenshotTest | 4 | 0 | 0 | 0 |
+| JourneyRobolectricTest | 5 | 0 | 0 | 0 |
+| JourneyScreenshotTest | 2 | 0 | 0 | 0 |
+| JourneyWorkflowTest | 5 | 0 | 0 | 0 |
+
+The 71 test methods produce 72 cases because one Robolectric test runs on two
+SDK levels. Results come from `app/build/test-results/testDebugUnitTest/TEST-*.xml`.
+
+## Lint Triage
+
+Warnings are recorded, not suppressed. Dependency upgrades and visual changes
+are outside the baseline task.
+
+| Lint ID | Count | Disposition |
+| --- | ---: | --- |
+| AndroidGradlePluginVersion | 1 | Keep the tested Android toolchain; upgrade separately with compatibility checks. |
+| GradleDependency | 22 | Keep tested dependencies; unused template aliases are removed in A2. |
+| NewerVersionAvailable | 14 | Version suggestions, not correctness failures; defer upgrades. |
+| UnusedResources | 9 | Bundled font licence, artwork and legacy resources; review after the scoped A5 deletions. |
+| UseKtx | 7 | Existing API-style suggestions; defer unrelated mechanical changes. |
+| IconDipSize | 2 | Existing launcher sizing; verify on the device matrix. |
+| RedundantLabel | 1 | Explicit activity label matches application branding. |
+| DiscouragedApi | 1 | Cached local poster-slot lookup supports optional local raster replacements. |
+
+## Implemented And Checked
+
+Phase 2 packages A-F and the local portion of G are implemented. The new clean
+baseline supersedes the older recorded run, not the physical-device gates.
+
+- Onboarding and new days do not create checklist or living-space samples.
+  Meal ideas and starter packs are opt-in. Reminder delivery does not seed a day.
+- Explicit Room migration 6 to 7 and exported schema 7 retain existing history.
+  Routine templates/completions, module and Moment settings, Moment logs,
+  day summaries, dirty-date tracking and routine reminder ownership are present.
+- Daily, selected-weekday, weekly and month-end-clamped monthly recurrence;
+  starter-pack choices are remembered and completion rewards use the XP ledger.
+- Routine reminders reuse quiet hours and approximate/exact scheduling.
+  Routine/reminder form writes roll back together; packs enable only Routines.
+- Summary-backed goals, streaks and badges avoid reading every historical day
+  after each write. The migration and 2,000-day query-count fixtures pass.
+- Shared DayPart boundaries and a focused RoutinesViewModel are in use.
+
+## Visual Experience
+
+Light/dark palettes, contrast checks, extended tokens, 20dp theme shapes,
+original Ember stages/expressions and local poster fallbacks are implemented.
+Component/theme screenshots, enlarged text and reduced-motion checks pass.
+
+Today, Routines and Progress use the existing kit. Five-tab navigation hides
+disabled modules and opens Settings through the profile control. Twenty-four
+badge glyphs, pins, ranks, calendar, queued celebrations, quick logs, seven-step
+onboarding and focused Settings pages are implemented. Art provenance is in
+[ART.md](ART.md). No visual redesign is part of Release A.
+
+## Not Yet Verified
+
+- Signed release build and release-certificate verification.
+- Physical-device run on both phones, including Android 24/25 and current Android.
+- Same-key in-place upgrade with profile, XP, streaks, history and settings intact.
+- Screen-off activity tracking and physical sensor/GPS behaviour.
+- Manufacturer battery policies and alarm limits, reboot and permission changes.
+- TalkBack and largest system-font checks on real devices.
+
+A debug signature is not a private release key. Never uninstall to bypass a
+signature mismatch. Synthetic Robolectric and screenshot tests do not satisfy
+these manual gates.
+
+## Local Tasks And Terminal Reliability
+
+Use **NewMe: Test all** for the full suite, **NewMe: Quick check** for journey
+acceptance tests, **NewMe: Lint**, **NewMe: Debug APK**,
+**NewMe: Release APK (signed)** and **NewMe: Export Room schema**.
+**NewMe: Prepare Local SDK** remains a one-time setup helper.
+
+The terminal previously inserted literal Ctrl-U characters, misread PowerShell
+commands and returned incomplete Gradle output. Prefer configured VS Code tasks;
+require final completion and XML/artifact evidence before reporting success.
+If `clean` encounters a locked lint-cache JAR, run `gradlew.bat --stop` and retry.
+Do not clear app data or re-record screenshot goldens to bypass a failure.
