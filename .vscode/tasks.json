@@ -2,7 +2,7 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "NewMe: Validate Phase Two",
+			"label": "NewMe: Quick check",
 			"type": "shell",
 			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:testDebugUnitTest --tests 'com.example.Journey*' --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
 			"isBackground": false,
@@ -10,17 +10,9 @@
 			"group": "build"
 		},
 		{
-			"label": "NewMe: Export Room Schema",
+			"label": "NewMe: Export Room schema",
 			"type": "shell",
-			"command": "& { if (-not $env:JAVA_HOME) { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-17*' | Select-Object -First 1).FullName }; if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk' }; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:kspDebugKotlin --console=plain --no-configuration-cache }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Check Foundation",
-			"type": "shell",
-			"command": "& { if (-not $env:JAVA_HOME) { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-17*' | Select-Object -First 1).FullName }; if (-not $env:ANDROID_HOME) { $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk' }; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:kspDebugKotlin :app:testDebugUnitTest --tests com.example.ExampleRobolectricTest --console=plain --no-configuration-cache }",
+			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:kspDebugKotlin --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
@@ -33,107 +25,36 @@
 			"problemMatcher": []
 		},
 		{
-			"label": "NewMe: Validate Storage",
+			"label": "NewMe: Test all",
 			"type": "shell",
-			"command": "& { if (-not $env:JAVA_HOME) { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-17*' | Select-Object -First 1).FullName }; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:kspDebugKotlin :app:testDebugUnitTest --tests com.example.ExampleRobolectricTest --tests com.example.ExampleUnitTest --console=plain --no-configuration-cache }",
+			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:testDebugUnitTest --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
 		},
 		{
-			"label": "NewMe: Validate Themes",
+			"label": "NewMe: Debug APK",
 			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:compileDebugKotlin --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
+			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:assembleDebug --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
 		},
 		{
-			"label": "NewMe: Compile Theme Repair",
+			"label": "NewMe: Release APK (signed)",
 			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:compileDebugKotlin --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
+			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:assembleRelease --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
 		},
 		{
-			"label": "NewMe: Validate Appearance Companion",
+			"label": "NewMe: Lint",
 			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:testDebugUnitTest --tests com.example.ExampleUnitTest --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
+			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:lintDebug --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
 			"isBackground": false,
 			"problemMatcher": [],
 			"group": "build"
-		},
-		{
-			"label": "NewMe: Validate Bundled Design",
-			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:compileDebugKotlin --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Validate Accessible Styling",
-			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:compileDebugKotlin --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Validate Theme Screenshots",
-			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:testDebugUnitTest --tests com.example.GreetingScreenshotTest --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Record Accessible Screenshots",
-			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:testDebugUnitTest --tests com.example.GreetingScreenshotTest -Proborazzi.test.record=true --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Verify Header Screenshots",
-			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:testDebugUnitTest --tests com.example.GreetingScreenshotTest '-Proborazzi.test.record=true' --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Validate Cycle Workflow",
-			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:testDebugUnitTest --tests com.example.ExampleRobolectricTest --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Validate Tracking Rules",
-			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:testDebugUnitTest --tests com.example.ExampleUnitTest --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Verify Handoff",
-			"type": "shell",
-			"command": "& { $env:JAVA_HOME = (Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1).FullName; $env:ANDROID_HOME = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $env:JAVA_TOOL_OPTIONS = '-Djavax.net.ssl.trustStoreType=Windows-ROOT -Djavax.net.ssl.trustStore=NONE'; & .\\gradlew.bat :app:clean :app:testDebugUnitTest :app:lintDebug :app:assembleDebug --console=plain --no-configuration-cache; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": [],
-			"group": "build"
-		},
-		{
-			"label": "NewMe: Check Release Readiness",
-			"type": "shell",
-			"command": "& { $sdk = Join-Path $env:LOCALAPPDATA 'Android\\Sdk'; $signing = -not [string]::IsNullOrWhiteSpace($env:KEYSTORE_PATH) -and -not [string]::IsNullOrWhiteSpace($env:STORE_PASSWORD) -and -not [string]::IsNullOrWhiteSpace($env:KEY_PASSWORD); [PSCustomObject]@{ Jdk21Available = [bool](Get-ChildItem (Join-Path $env:LOCALAPPDATA 'NewMeTools') -Directory -Filter 'jdk-21*' | Select-Object -First 1); Platform361Installed = (Test-Path (Join-Path $sdk 'platforms\\android-36.1')); BuildTools360Installed = (Test-Path (Join-Path $sdk 'build-tools\\36.0.0')); ReleaseSigningInputsPresent = $signing; KeystoreExists = ($signing -and (Test-Path $env:KEYSTORE_PATH -PathType Leaf)) } | Format-List; & (Join-Path $sdk 'platform-tools\\adb.exe') devices -l; exit $LASTEXITCODE }",
-			"isBackground": false,
-			"problemMatcher": []
 		}
 	]
 }
