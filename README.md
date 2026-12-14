@@ -53,6 +53,10 @@ If Windows cannot delete a locked lint-cache JAR during `clean`, run
 
 ## Privacy And Backups
 
+Contributor rule: the default build must not request the `INTERNET` permission.
+API keys never belong in the repository or the APK. Any future network feature
+requires explicit approval and a separate, opt-in build variant.
+
 Room records, cycle history, and optional GPS points stay in app-private storage.
 The live database is **not password-encrypted**; protect the phone with a screen
 lock. Automatic cloud backup and device transfer are disabled in the manifest

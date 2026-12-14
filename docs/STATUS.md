@@ -30,16 +30,38 @@ The clean test, lint and assembly tasks completed together with exit code 0.
 The 71 test methods produce 72 cases because one Robolectric test runs on two
 SDK levels. Results come from `app/build/test-results/testDebugUnitTest/TEST-*.xml`.
 
+## Verified On 2026-12-14 With A2 Changes
+
+Verified the A2 working tree based on `74a9799`, still version **2.0/code 3,
+Room schema 7**. Removed unused template files, catalog aliases and commented
+dependencies without changing the compiled app's dependency set.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:cleanTestDebugUnitTest`, then `:app:testDebugUnitTest` | Passed | 74 tests, 0 failures, 0 errors, 0 skipped; includes 2 new privacy cases |
+| `:app:lintDebug` | Passed | 0 errors, 43 warnings; current groups below |
+| `:app:assembleDebug` | Passed | 22,975,510 bytes; unchanged from the baseline |
+
+APK SHA-256: `A7D2FB1EF3CACCBA39C44874DF0291DEF6CFD63D4C14EAC10F62209A4B4FFAB5`.
+`PrivacyContractTest` checks merged permissions through PackageManager and
+disabled automatic backup. Temporarily adding `INTERNET` failed the new
+permission assertion as intended; the mutation was removed. An existing alarm
+assertion also failed in that mutation run, but did not recur in the fresh
+74-case offline run. No test was weakened or skipped.
+
+Searches found no template references in build files, source, VS Code tasks or
+README. Secret-protecting ignore rules and the application ID remain unchanged.
+
 ## Lint Triage
 
-Warnings are recorded, not suppressed. Dependency upgrades and visual changes
-are outside the baseline task.
+Current A2 warnings are recorded, not suppressed. Dependency upgrades and visual
+changes are outside this task; unused catalog removal reduced warnings by 14.
 
 | Lint ID | Count | Disposition |
 | --- | ---: | --- |
 | AndroidGradlePluginVersion | 1 | Keep the tested Android toolchain; upgrade separately with compatibility checks. |
-| GradleDependency | 22 | Keep tested dependencies; unused template aliases are removed in A2. |
-| NewerVersionAvailable | 14 | Version suggestions, not correctness failures; defer upgrades. |
+| GradleDependency | 12 | Keep tested dependencies; unused template aliases were removed in A2. |
+| NewerVersionAvailable | 10 | Version suggestions, not correctness failures; defer upgrades. |
 | UnusedResources | 9 | Bundled font licence, artwork and legacy resources; review after the scoped A5 deletions. |
 | UseKtx | 7 | Existing API-style suggestions; defer unrelated mechanical changes. |
 | IconDipSize | 2 | Existing launcher sizing; verify on the device matrix. |
