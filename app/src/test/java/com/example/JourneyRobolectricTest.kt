@@ -9,6 +9,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.example.data.backup.BackupStore
 import com.example.data.local.DatabaseMigrations
 import com.example.data.local.NewMeDatabase
+import com.example.data.local.SummaryTracking
 import com.example.data.local.entity.*
 import com.example.data.moment.MomentsRepository
 import com.example.data.repository.*
@@ -36,6 +37,28 @@ class JourneyRobolectricTest {
     @get:Rule val migration = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), NewMeDatabase::class.java)
     private val context get() = ApplicationProvider.getApplicationContext<Context>()
     private val clock = Clock.fixed(Instant.parse("2020-03-01T12:00:00Z"), ZoneOffset.UTC)
+    private val summaryTables = listOf("daily_state", "daily_checklist", "meal_plans", "protein_logs", "water_logs", "sleep_logs",
+        "workout_sessions", "activity_sessions", "cardio_logs", "daily_checkins", "reward_ledger", "routine_completions", "tracking_day_totals")
+
+    private fun syntheticValues(fields: org.json.JSONArray): List<Any?> = List(fields.length()) { index ->
+        val field = fields.getJSONObject(index)
+        val column = field.getString("columnName")
+        when {
+            column == "sessionKey" -> "synthetic-session"
+            column == "date" || column == "startDate" || column == "prepDate" -> "2020-01-01"
+            column == "startEpochMillis" -> 1L
+            column == "timeOfDay" -> "MORNING"
+            column == "status" -> "PAUSED"
+            column == "currentXp" -> 1240L
+            column == "currentLevel" -> 3L
+            column == "age" -> 30L
+            column == "heightCm" -> 170.0
+            !field.optBoolean("notNull") -> null
+            field.getString("affinity") == "INTEGER" -> 1L
+            field.getString("affinity") == "REAL" -> 70.0
+            else -> "synthetic_$column"
+        }
+    }
 
     @Test
     fun `schema six upgrade preserves synthetic values in every released table`() {
@@ -52,25 +75,7 @@ class JourneyRobolectricTest {
             val table = entity.getString("tableName")
             val fields = entity.getJSONArray("fields")
             val names = List(fields.length()) { fields.getJSONObject(it).getString("columnName") }
-            val values: List<Any?> = List(fields.length()) { fieldIndex ->
-                val field = fields.getJSONObject(fieldIndex)
-                val column = field.getString("columnName")
-                when {
-                    column == "sessionKey" -> "synthetic-session"
-                    column == "date" || column == "startDate" || column == "prepDate" -> "2020-01-01"
-                    column == "startEpochMillis" -> 1L
-                    column == "timeOfDay" -> "MORNING"
-                    column == "status" -> "PAUSED"
-                    column == "currentXp" -> 1240L
-                    column == "currentLevel" -> 3L
-                    column == "age" -> 30L
-                    column == "heightCm" -> 170.0
-                    !field.optBoolean("notNull") -> null
-                    field.getString("affinity") == "INTEGER" -> 1L
-                    field.getString("affinity") == "REAL" -> 70.0
-                    else -> "synthetic_$column"
-                }
-            }
+            val values = syntheticValues(fields)
             old.execSQL("INSERT INTO `$table` (${names.joinToString(",") { "`$it`" }}) VALUES (${names.joinToString(",") { "?" }})", values.toTypedArray())
             columns[table] = names
             old.query("SELECT * FROM `$table`").use { cursor -> cursor.moveToFirst(); before[table] = names.indices.map { if (cursor.isNull(it)) null else cursor.getString(it) } }
@@ -188,6 +193,89 @@ class JourneyRobolectricTest {
             val focused = repository.answer(withManual.candidate, "mood", "Good")!!
             assertNull(repository.answer(focused.candidate, "focus", "Move"))
             assertEquals(manual, db.sleepDao().getLog("2020-03-01"))
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `summary trigger installation replaces legacy names and then performs no writes`() {
+        val reads = AtomicInteger()
+        val writes = AtomicInteger()
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries()
+            .setQueryCallback({ sql, _ ->
+                if (sql.trimStart().startsWith("SELECT", ignoreCase = true) && sql.contains("sqlite_master")) reads.incrementAndGet()
+                if (sql.startsWith("CREATE TRIGGER", ignoreCase = true) || sql.startsWith("DROP TRIGGER", ignoreCase = true)) writes.incrementAndGet()
+            }, Executor { command -> command.run() }).build()
+        try {
+            val sql = db.openHelper.writableDatabase
+            sql.execSQL("CREATE TRIGGER summary_daily_state_insert AFTER INSERT ON daily_state BEGIN INSERT OR IGNORE INTO summary_dirty(date) VALUES (NEW.date); END")
+            val expected = summaryTables.flatMap { table -> listOf("insert", "update", "delete").map { event -> "summary_v2_${table}_$event" } }.toSet()
+            fun triggerNames(): Set<String> = sql.query("SELECT name FROM sqlite_master WHERE type = 'trigger' AND name GLOB 'summary_*'").use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) }
+            }
+            fun dirtyDates(): Set<String> = sql.query("SELECT date FROM summary_dirty").use { cursor ->
+                buildSet { while (cursor.moveToNext()) add(cursor.getString(0)) }
+            }
+            SummaryTracking.install(sql)
+            assertEquals(expected, triggerNames())
+            val installedWrites = writes.get()
+            reads.set(0)
+            SummaryTracking.install(sql)
+            assertEquals(1, reads.get())
+            assertEquals(installedWrites, writes.get())
+            assertEquals(expected, triggerNames())
+            sql.execSQL("CREATE TABLE summary_extra (date TEXT NOT NULL)")
+            val extended = expected + setOf("summary_v2_summary_extra_insert", "summary_v2_summary_extra_update", "summary_v2_summary_extra_delete")
+            SummaryTracking.install(sql, listOf("summary_extra"))
+            assertEquals(extended, triggerNames())
+            val extendedWrites = writes.get()
+            reads.set(0)
+            SummaryTracking.install(sql, listOf("summary_extra"))
+            assertEquals(1, reads.get())
+            assertEquals(extendedWrites, writes.get())
+            sql.execSQL("INSERT INTO summary_extra(date) VALUES ('2020-01-01')")
+            assertEquals(setOf("2020-01-01"), dirtyDates())
+            sql.execSQL("DELETE FROM summary_dirty")
+            sql.execSQL("UPDATE summary_extra SET date = '2020-01-02'")
+            assertEquals(setOf("2020-01-01", "2020-01-02"), dirtyDates())
+            sql.execSQL("DELETE FROM summary_dirty")
+            sql.execSQL("DELETE FROM summary_extra")
+            assertEquals(setOf("2020-01-02"), dirtyDates())
+            SummaryTracking.install(sql)
+            assertEquals(expected, triggerNames())
+            assertThrows(android.database.sqlite.SQLiteException::class.java) {
+                SummaryTracking.install(sql, listOf("missing_summary_source"))
+            }
+            assertEquals(expected, triggerNames())
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `every summary source marks its date dirty`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val schema = context.assets.open("com.example.data.local.NewMeDatabase/7.json").bufferedReader()
+                .use { JSONObject(it.readText()).getJSONObject("database") }
+            val entities = schema.getJSONArray("entities")
+            val covered = mutableSetOf<String>()
+            db.withTransaction {
+                val sql = db.openHelper.writableDatabase
+                SummaryTracking.install(sql)
+                sql.execSQL("PRAGMA defer_foreign_keys = ON")
+                for (index in 0 until entities.length()) {
+                    val entity = entities.getJSONObject(index)
+                    val table = entity.getString("tableName")
+                    if (table == "summary_dirty") continue
+                    val fields = entity.getJSONArray("fields")
+                    val names = List(fields.length()) { fields.getJSONObject(it).getString("columnName") }
+                    sql.execSQL("DELETE FROM summary_dirty")
+                    sql.execSQL("INSERT INTO `$table` (${names.joinToString(",") { "`$it`" }}) VALUES (${names.joinToString(",") { "?" }})", syntheticValues(fields).toTypedArray())
+                    if (table in summaryTables) {
+                        assertEquals("Dirty date missing after writing $table", listOf("2020-01-01"), db.daySummaryDao().dirty(2))
+                        covered.add(table)
+                    }
+                }
+            }
+            assertEquals(summaryTables.toSet(), covered)
         } finally { db.close() }
     }
 
