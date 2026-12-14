@@ -22,13 +22,14 @@ object MomentRules {
     }
 
     fun next(clock: Clock, dayPart: DayPart, settings: AppSettingsEntity?, checkins: List<DailyCheckinEntity>,
-        logs: List<MomentLogEntity>, trackingActive: Boolean, onboarded: Boolean, permissionOpen: Boolean = false, breakDays: Long = 0): MomentCandidate? {
+        logs: List<MomentLogEntity>, trackingActive: Boolean, onboarded: Boolean, permissionOpen: Boolean = false, breakDays: Long = 0,
+        lastRewardDate: String? = null): MomentCandidate? {
         if (!onboarded || settings?.momentsEnabled != true || !settings.dashboardSetupDone || trackingActive || permissionOpen) return null
         val date = date(clock).toString()
         val part = dayPart.checkinPeriod
         val enabled = settings.momentTypes.split(',').toSet()
         if (breakDays >= 2 && "comeback" in enabled && logs.none { it.type == "COMEBACK" && it.status in setOf("ANSWERED", "SKIPPED") }) {
-            return MomentCandidate("$date:$part", date, part, "COMEBACK")
+            return MomentCandidate("comeback:${lastRewardDate ?: LocalDate.parse(date).minusDays(breakDays + 1)}", date, part, "COMEBACK")
         }
         if (checkins.any { it.date == date && it.timeOfDay == part && it.isCompleted }) return null
         val key = "$date:$part"

@@ -28,7 +28,7 @@ class MomentsRepository(private val database: NewMeDatabase, private val clock: 
         database.openHelper.readableDatabase.query("SELECT MAX(date) FROM reward_ledger WHERE date < ?", arrayOf(date)).use { if (it.moveToFirst() && !it.isNull(0)) lastAction = it.getString(0) }
         val breakDays = lastAction?.let { ChronoUnit.DAYS.between(LocalDate.parse(it), LocalDate.parse(date)) - 1 } ?: 0
         val candidate = MomentRules.next(clock, DayPart.at(LocalTime.now(clock).hour), settings, checkins, logs,
-            database.activityTrackingDao().getActive() != null, profile?.isOnboarded == true, permissionOpen, breakDays) ?: return@withTransaction null
+            database.activityTrackingDao().getActive() != null, profile?.isOnboarded == true, permissionOpen, breakDays, lastAction) ?: return@withTransaction null
         val previous = database.momentDao().get(candidate.key)
         if (previous?.status in setOf("ANSWERED", "SKIPPED")) return@withTransaction null
         val log = (previous ?: MomentLogEntity(candidate.key, date, candidate.part, candidate.type, updatedAt = clock.millis()))

@@ -10,6 +10,7 @@ import com.example.data.backup.BackupStore
 import com.example.data.local.DatabaseMigrations
 import com.example.data.local.NewMeDatabase
 import com.example.data.local.entity.*
+import com.example.data.moment.MomentsRepository
 import com.example.data.repository.*
 import com.example.data.routine.RoutinesRepository
 import com.example.data.reminder.ReminderRepository
@@ -22,6 +23,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Clock
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -186,6 +188,50 @@ class JourneyRobolectricTest {
             val focused = repository.answer(withManual.candidate, "mood", "Good")!!
             assertNull(repository.answer(focused.candidate, "focus", "Move"))
             assertEquals(manual, db.sleepDao().getLog("2020-03-01"))
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `comeback is offered once per absence after skip answer or three snoozes`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        fun momentsOn(day: Long) = MomentsRepository(db, Clock.offset(clock, Duration.ofDays(day)))
+        suspend fun rewardOn(day: Long) {
+            val rewardClock = Clock.offset(clock, Duration.ofDays(day))
+            assertTrue(GamificationRepository(db, rewardClock).reward("synthetic:comeback:$day", LocalDate.now(rewardClock).toString(), 10))
+        }
+        try {
+            NewMeRepository(db, clock).completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            db.settingsDao().save(AppSettingsEntity(dashboardSetupDone = true, momentTypes = "comeback"))
+            rewardOn(0)
+            val first = momentsOn(3).prepare()!!.candidate
+            assertEquals("COMEBACK", first.type)
+            val initialXp = db.userProfileDao().getUserProfileDirect()!!.currentXp
+            momentsOn(3).skip(first)
+            assertNull(momentsOn(4).prepare())
+            assertNull(momentsOn(5).prepare())
+            assertEquals(initialXp, db.userProfileDao().getUserProfileDirect()!!.currentXp)
+
+            rewardOn(5)
+            val second = momentsOn(8).prepare()!!.candidate
+            assertEquals("COMEBACK", second.type)
+            assertNotEquals(first.key, second.key)
+            for (day in 8L..10L) {
+                val candidate = momentsOn(day).prepare()!!.candidate
+                assertEquals(second.key, candidate.key)
+                momentsOn(day).later(candidate)
+            }
+            assertEquals("SKIPPED", db.momentDao().get(second.key)!!.status)
+            assertEquals(3, db.momentDao().get(second.key)!!.snoozeCount)
+            assertNull(momentsOn(11).prepare())
+
+            rewardOn(11)
+            val third = momentsOn(14).prepare()!!.candidate
+            assertEquals("COMEBACK", third.type)
+            val beforeAnswerXp = db.userProfileDao().getUserProfileDirect()!!.currentXp
+            assertNull(momentsOn(14).answer(third, "comeback", "tiny"))
+            assertEquals("ANSWERED", db.momentDao().get(third.key)!!.status)
+            assertNull(momentsOn(15).prepare())
+            assertEquals(beforeAnswerXp, db.userProfileDao().getUserProfileDirect()!!.currentXp)
         } finally { db.close() }
     }
 
