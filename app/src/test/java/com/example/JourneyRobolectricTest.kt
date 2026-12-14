@@ -192,6 +192,89 @@ class JourneyRobolectricTest {
     }
 
     @Test
+    fun `one refresh catches up 120 missing days and streaks`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            NewMeRepository(db, clock).completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            db.settingsDao().save((db.settingsDao().get() ?: AppSettingsEntity()).copy(goalChosen = true))
+            val today = LocalDate.now(clock)
+            val targets = db.dailyStateDao().get(today.toString())!!.copy(goalType = "TASKS", goalTarget = 1, goalEnabled = true)
+            val routineId = db.routineDao().insert(RoutineTemplateEntity(title = "Synthetic catch-up routine", startDate = today.minusDays(119).toString()))
+            db.withTransaction {
+                repeat(120) { offset ->
+                    val date = today.minusDays(offset.toLong()).toString()
+                    db.dailyStateDao().insert(targets.copy(date = date))
+                    db.routineDao().complete(RoutineCompletionEntity(routineId, date, clock.millis()))
+                }
+                db.openHelper.writableDatabase.execSQL("UPDATE daily_state SET goalType = 'TASKS', goalTarget = 1, goalEnabled = 1")
+                db.openHelper.writableDatabase.execSQL("DELETE FROM day_summary")
+                db.openHelper.writableDatabase.execSQL("DELETE FROM summary_dirty")
+            }
+            assertEquals(120, db.daySummaryDao().missing(120).size)
+            val gamification = GamificationRepository(db, clock)
+            var calls = 0
+            var missingAfterFirst = 0
+            do {
+                gamification.refresh()
+                calls++
+                if (calls == 1) missingAfterFirst = db.daySummaryDao().missing(120).size
+            } while (db.daySummaryDao().hasMissing() && calls < 10)
+            println("120-day catch-up: missing after first refresh=$missingAfterFirst; refresh calls=$calls")
+            assertFalse(db.daySummaryDao().hasMissing())
+            assertEquals(StreakSummary(120, 120, 120), db.daySummaryDao().streak(today.toString()))
+            val profile = db.userProfileDao().getUserProfileDirect()!!
+            assertEquals(120, profile.currentStreak)
+            assertEquals(120, profile.longestStreak)
+            assertEquals(120, profile.perfectDays)
+            assertEquals("All missing summaries and streaks must catch up in one refresh", 1, calls)
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `restore rebuilds three day summaries and streak`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val repository = NewMeRepository(db, clock)
+            repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            db.settingsDao().save((db.settingsDao().get() ?: AppSettingsEntity()).copy(goalChosen = true))
+            val summaries = DaySummaryRepository(db, clock)
+            summaries.sync()
+            val today = LocalDate.now(clock)
+            val dates = (2L downTo 0L).map { today.minusDays(it).toString() }
+            db.openHelper.writableDatabase.execSQL("UPDATE daily_state SET goalType = 'TASKS', goalTarget = 1, goalEnabled = 1")
+            val targets = db.dailyStateDao().get(today.toString())!!
+            val routineId = db.routineDao().insert(RoutineTemplateEntity(title = "Synthetic restore routine", startDate = dates.first()))
+            for ((index, date) in dates.withIndex()) {
+                db.dailyStateDao().insert(targets.copy(date = date, goalType = "TASKS", goalTarget = 1, goalEnabled = true))
+                db.waterDao().insertOrUpdateWaterLog(WaterLogEntity(date, if (index == 1) 250 else 3000))
+                db.sleepDao().insertOrUpdateSleepLog(SleepLogEntity(date, bedtime = "22:00", wakeTime = "06:00", durationMinutes = if (index == 1) 360 else 480, qualityRating = 3))
+                if (index != 1) RoutinesRepository(db, clock).complete(routineId, date, true)
+            }
+            GamificationRepository(db, clock).refresh()
+            val expected = db.daySummaryDao().getAll(today.toString())
+            assertEquals(listOf(true, false, true), expected.map { it.goalMet })
+            assertEquals(listOf(1, 0, 1), expected.map { it.routineDone })
+            val expectedStreak = db.daySummaryDao().streak(today.toString())
+            assertEquals(StreakSummary(1, 1, 2), expectedStreak)
+            val expectedProfileStreak = db.userProfileDao().getUserProfileDirect()!!.currentStreak
+            val backup = BackupStore(db, context)
+            val password = "synthetic-test-password".toCharArray()
+            val prepared = backup.prepare(backup.export(password), password)
+            repository.resetAllData()
+            backup.restore(prepared)
+            summaries.sync()
+            val restored = db.daySummaryDao().getAll(today.toString())
+            db.openHelper.writableDatabase.execSQL("DELETE FROM day_summary")
+            summaries.sync()
+            assertEquals(expected, restored)
+            assertEquals(restored, db.daySummaryDao().getAll(today.toString()))
+            assertEquals(expectedStreak, db.daySummaryDao().streak(today.toString()))
+            GamificationRepository(db, clock).refresh()
+            assertEquals(expectedProfileStreak, db.userProfileDao().getUserProfileDirect()!!.currentStreak)
+        } finally { db.close() }
+    }
+
+    @Test
     fun `comeback is offered once per absence after skip answer or three snoozes`() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
         fun momentsOn(day: Long) = MomentsRepository(db, Clock.offset(clock, Duration.ofDays(day)))

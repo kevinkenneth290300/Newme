@@ -39,7 +39,12 @@ class GamificationRepository(private val database: NewMeDatabase, private val cl
     suspend fun refresh() = database.withTransaction {
         val profile = database.userProfileDao().getUserProfileDirect()?.takeIf { it.isOnboarded } ?: return@withTransaction
         NewMeDatabase.seedInitialData(database)
-        DaySummaryRepository(database, clock).sync()
+        val summaries = DaySummaryRepository(database, clock)
+        var batches = 0
+        do {
+            summaries.sync()
+            batches++
+        } while (database.daySummaryDao().hasMissing() && batches < 128)
         val today = LocalDate.now(clock)
         val streak = database.daySummaryDao().streak(today.toString())
         val totals = database.daySummaryDao().totals(today.toString())
