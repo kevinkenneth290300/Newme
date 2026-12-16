@@ -15,6 +15,7 @@ import com.example.data.moment.MomentsRepository
 import com.example.data.repository.*
 import com.example.data.routine.RoutinesRepository
 import com.example.data.reminder.ReminderRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
@@ -104,7 +105,7 @@ class JourneyRobolectricTest {
     }
 
     @Test
-    fun `routine rewards deletion and backup persist`() = runBlocking {
+    fun `routine rewards archive and backup persist`() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
         try {
             NewMeRepository(db, clock).completeOnboarding(UserProfileEntity(name = "Synthetic User"))
@@ -122,9 +123,12 @@ class JourneyRobolectricTest {
             assertEquals(10, db.userProfileDao().getUserProfileDirect()!!.currentXp)
             ReminderRepository(db, clock).save("routine:${routine.id}", 13 * 60, true, false, routineId = routine.id)
             assertTrue(ReminderRepository(db, clock).plan().any { it.key == "routine:${routine.id}" })
-            routines.delete(routine.id)
+            // Archiving must retain completions so past days cannot be rewritten by removal.
+            routines.archive(routine.id)
             routines.applyPacks(context, setOf("morning"))
-            assertEquals(4, db.routineDao().getAll().size)
+            assertEquals(5, db.routineDao().getAll().size)
+            assertFalse(db.routineDao().get(routine.id)!!.isActive)
+            assertNotNull(db.routineDao().completion(routine.id, "2020-03-01"))
             assertNull(db.reminderDao().get("routine:${routine.id}"))
             val retained = db.routineDao().getAll().first().copy(endDate = "2020-03-10")
             db.routineDao().update(retained)
@@ -133,9 +137,80 @@ class JourneyRobolectricTest {
             val prepared = backup.prepare(backup.export(password), password)
             NewMeRepository(db, clock).resetAllData()
             backup.restore(prepared)
-            assertEquals(4, db.routineDao().getAll().size)
+            assertEquals(5, db.routineDao().getAll().size)
             assertEquals(10, db.userProfileDao().getUserProfileDirect()!!.currentXp)
             assertEquals(retained, db.routineDao().get(retained.id))
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `archive undo and restore keep past quests rewards and reminders safe`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            NewMeRepository(db, clock).completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            db.settingsDao().save(AppSettingsEntity(enabledModules = "WATER"))
+            val routines = RoutinesRepository(db, clock)
+            val today = LocalDate.now(clock)
+            val past = (1L..3L).map { today.minusDays(it).toString() }
+            val id = routines.save(RoutineTemplateEntity(title = "Synthetic history", startDate = past.last()))
+            assertEquals(setOf("WATER", "ROUTINES"), db.settingsDao().get()!!.enabledModules.split(',').toSet())
+            for (date in past) routines.complete(id, date, true)
+            val original = db.routineDao().get(id)!!
+            val history = past.associateWith { date -> routines.quests(date).first().map { it.template.id to it.completed } }
+            val xp = db.userProfileDao().getUserProfileDirect()!!.currentXp
+            val reminders = ReminderRepository(db, clock)
+            reminders.save("routine:$id", 13 * 60, true, false, routineId = id)
+            assertTrue(reminders.plan().any { it.key == "routine:$id" })
+            val archive = routines.archive(id)
+            assertEquals(today.minusDays(1).toString(), db.routineDao().get(id)!!.endDate)
+            assertFalse(db.routineDao().get(id)!!.isActive)
+            assertNull(db.reminderDao().get("routine:$id"))
+            assertTrue(reminders.plan().none { it.key == "routine:$id" })
+            for (date in past) assertEquals(history[date], routines.quests(date).first().map { it.template.id to it.completed })
+            assertEquals(xp, db.userProfileDao().getUserProfileDirect()!!.currentXp)
+            routines.undoArchive(archive)
+            assertEquals(original, db.routineDao().get(id))
+            assertTrue(reminders.plan().any { it.key == "routine:$id" })
+            routines.archive(id)
+            val restoredId = routines.restore(id)
+            assertNotEquals(id, restoredId)
+            val restored = db.routineDao().get(restoredId)!!
+            assertEquals(today.toString(), restored.startDate)
+            assertNull(restored.endDate)
+            assertTrue(restored.isActive)
+            assertTrue(db.routineDao().get(id)!!.isActive)
+            assertEquals(today.minusDays(1).toString(), db.routineDao().get(id)!!.endDate)
+            for (date in past) assertEquals(history[date], routines.quests(date).first().map { it.template.id to it.completed })
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { routines.deleteForever(id) } }
+            assertNotNull(db.routineDao().get(id))
+            val unused = routines.save(RoutineTemplateEntity(title = "Synthetic unused", startDate = today.toString()))
+            routines.archive(unused)
+            routines.deleteForever(unused)
+            assertNull(db.routineDao().get(unused))
+            assertEquals(xp, db.userProfileDao().getUserProfileDirect()!!.currentXp)
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `same day archive retains its completion and restore starts tomorrow`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            NewMeRepository(db, clock).completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            val routines = RoutinesRepository(db, clock)
+            val today = LocalDate.now(clock)
+            val id = routines.save(RoutineTemplateEntity(title = "Synthetic same day", startDate = today.toString()))
+            routines.complete(id, today.toString(), true)
+            val original = db.routineDao().get(id)!!
+            routines.archive(id)
+            assertEquals(today.toString(), db.routineDao().get(id)!!.endDate)
+            assertEquals(listOf(id), routines.quests(today.toString()).first().filter { it.completed }.map { it.template.id })
+            assertNotNull(db.routineDao().completion(id, today.toString()))
+            assertEquals(10, db.userProfileDao().getUserProfileDirect()!!.currentXp)
+            val restoredId = routines.restore(id)
+            val restored = db.routineDao().get(restoredId)!!
+            assertEquals(original.copy(id = restoredId, startDate = today.plusDays(1).toString(), createdAt = clock.millis()), restored)
+            assertEquals(listOf(id), routines.quests(today.toString()).first().map { it.template.id })
+            assertEquals(10, db.userProfileDao().getUserProfileDirect()!!.currentXp)
         } finally { db.close() }
     }
 

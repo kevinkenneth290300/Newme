@@ -90,6 +90,9 @@ interface ReminderDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun save(reminder: ReminderEntity)
 
+    @Query("DELETE FROM reminders WHERE routineId = :routineId")
+    suspend fun deleteForRoutine(routineId: Long)
+
     @Query("UPDATE reminders SET lastDeliveredToken = :token WHERE `key` = :key AND lastDeliveredToken != :token")
     suspend fun markDelivered(key: String, token: String): Int
 }

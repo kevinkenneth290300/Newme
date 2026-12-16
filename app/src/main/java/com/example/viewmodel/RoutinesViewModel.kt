@@ -6,6 +6,7 @@ import androidx.room.withTransaction
 import com.example.data.local.NewMeDatabase
 import com.example.data.local.entity.RoutineTemplateEntity
 import com.example.data.reminder.ReminderRepository
+import com.example.data.routine.RoutineArchive
 import com.example.data.routine.RoutinesRepository
 import com.example.util.UiWriteQueue
 import kotlinx.coroutines.CoroutineScope
@@ -27,7 +28,10 @@ class RoutinesViewModel(
     val saving = _saving.asStateFlow()
     fun quests(date: String) = repository.quests(date)
     fun toggle(id: Long, date: String, completed: Boolean) { writes.launch { repository.complete(id, date, completed) } }
-    fun delete(id: Long) { writes.launch { repository.delete(id) } }
+    fun archive(id: Long, onArchived: (RoutineArchive) -> Unit = {}) { writes.launch { onArchived(repository.archive(id)) } }
+    fun undoArchive(archive: RoutineArchive) { writes.launch { repository.undoArchive(archive) } }
+    fun restore(id: Long) { writes.launch { repository.restore(id) } }
+    fun deleteForever(id: Long) { writes.launch { repository.deleteForever(id) } }
     fun move(id: Long, direction: Int) { writes.launch { repository.move(id, direction) } }
     fun applyPacks(ids: Set<String>, onSaved: () -> Unit = {}) { writes.launch { repository.applyPacks(application, ids); onSaved() } }
     fun save(template: RoutineTemplateEntity, remind: Boolean, minute: Int, sensitive: Boolean, onSaved: () -> Unit) {

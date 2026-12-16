@@ -16,8 +16,10 @@ enum class AppModule { ROUTINES, MEALS, GYM, ACTIVITY, WATER, SLEEP, CYCLE }
 
 object RoutineSchedule {
     fun isDue(template: RoutineTemplateEntity, date: LocalDate): Boolean {
-        if (!template.isActive || date.isBefore(LocalDate.parse(template.startDate))) return false
+        val start = LocalDate.parse(template.startDate)
+        if (date.isBefore(start) || template.endDate?.let { date.isAfter(LocalDate.parse(it)) } == true) return false
         return when (template.recurrence) {
+            "ONCE" -> date == start
             "DAILY" -> true
             "WEEKDAYS", "WEEKLY" -> template.daysOfWeekMask and (1 shl (date.dayOfWeek.value - 1)) != 0
             "MONTHLY" -> date.dayOfMonth == template.dayOfMonth.coerceAtMost(date.lengthOfMonth())
@@ -30,14 +32,16 @@ object RoutineSchedule {
 
     fun validate(template: RoutineTemplateEntity) {
         require(template.title.isNotBlank() && template.title.length <= 80) { "Enter a routine title of 1 to 80 characters." }
-        require(template.recurrence in setOf("DAILY", "WEEKDAYS", "WEEKLY", "MONTHLY")) { "Choose a valid repeat pattern." }
+        require(template.recurrence in setOf("ONCE", "DAILY", "WEEKDAYS", "WEEKLY", "MONTHLY")) { "Choose a valid repeat pattern." }
         require(template.daysOfWeekMask in 1..127 && template.dayOfMonth in 1..31) { "Choose valid repeat days." }
         require(template.recurrence != "WEEKLY" || Integer.bitCount(template.daysOfWeekMask) == 1) { "Choose one weekly day." }
         LocalDate.parse(template.startDate)
+        template.endDate?.let { LocalDate.parse(it) }
     }
 }
 
 data class RoutineQuest(val template: RoutineTemplateEntity, val completed: Boolean)
+data class RoutineArchive(val previous: RoutineTemplateEntity, val reminders: List<ReminderEntity>)
 data class StarterItem(val titleRes: Int, val icon: String, val category: String, val recurrence: String = "DAILY", val mask: Int = 127)
 data class StarterPack(val id: String, val titleRes: Int, val items: List<StarterItem>)
 
@@ -80,6 +84,9 @@ class RoutinesRepository(private val database: NewMeDatabase, private val clock:
             database.routineDao().update(template.copy(source = existing.source, createdAt = existing.createdAt))
             template.id
         }
+        val settings = database.settingsDao().get() ?: AppSettingsEntity()
+        val modules = settings.enabledModules.split(',').filter { it.isNotBlank() }.toSet()
+        if (AppModule.ROUTINES.name !in modules) database.settingsDao().save(settings.copy(enabledModules = (modules + AppModule.ROUTINES.name).sorted().joinToString(",")))
         database.daySummaryDao().markDirty(SummaryDirtyEntity(LocalDate.now(clock).toString()))
         id
     }
@@ -96,13 +103,48 @@ class RoutinesRepository(private val database: NewMeDatabase, private val clock:
         } else database.routineDao().undo(id, date)
     }
 
-    suspend fun delete(id: Long) = database.withTransaction {
+    suspend fun archive(id: Long): RoutineArchive = database.withTransaction {
+        val previous = checkNotNull(database.routineDao().get(id)) { "This routine no longer exists." }
+        val reminders = database.reminderDao().getAll().filter { it.routineId == id }
+        val today = LocalDate.now(clock)
+        val cutoff = if (database.routineDao().completion(id, today.toString()) != null) today else today.minusDays(1)
+        val end = previous.endDate?.let { minOf(LocalDate.parse(it), cutoff) } ?: cutoff
+        database.routineDao().update(previous.copy(isActive = false, endDate = end.toString()))
+        database.reminderDao().deleteForRoutine(id)
+        database.daySummaryDao().markDirty(SummaryDirtyEntity(today.toString()))
+        RoutineArchive(previous, reminders)
+    }
+
+    suspend fun undoArchive(archive: RoutineArchive) = database.withTransaction {
+        val current = checkNotNull(database.routineDao().get(archive.previous.id)) { "This routine no longer exists." }
+        check(!current.isActive) { "This routine has already been restored." }
+        database.routineDao().update(current.copy(isActive = archive.previous.isActive, endDate = archive.previous.endDate))
+        archive.reminders.forEach { database.reminderDao().save(it) }
+        database.daySummaryDao().markDirty(SummaryDirtyEntity(LocalDate.now(clock).toString()))
+    }
+
+    suspend fun restore(id: Long): Long = database.withTransaction {
+        val previous = checkNotNull(database.routineDao().get(id)) { "This routine no longer exists." }
+        require(!previous.isActive) { "Only archived routines can be restored." }
+        val today = LocalDate.now(clock)
+        val end = previous.endDate?.let { LocalDate.parse(it) } ?: today.minusDays(1)
+        val restoredId = database.routineDao().insert(previous.copy(id = 0, isActive = true, endDate = null,
+            startDate = maxOf(today, end.plusDays(1)).toString(), createdAt = clock.millis()))
+        database.routineDao().update(previous.copy(isActive = true, endDate = end.toString()))
+        database.daySummaryDao().markDirty(SummaryDirtyEntity(today.toString()))
+        restoredId
+    }
+
+    suspend fun deleteForever(id: Long) = database.withTransaction {
+        require(!database.routineDao().hasCompletions(id)) { "A routine with completions cannot be deleted forever." }
+        database.reminderDao().deleteForRoutine(id)
         database.routineDao().delete(id)
         database.daySummaryDao().markDirty(SummaryDirtyEntity(LocalDate.now(clock).toString()))
     }
 
     suspend fun move(id: Long, direction: Int) = database.withTransaction {
-        val ordered = database.routineDao().getAll().toMutableList()
+        val today = LocalDate.now(clock)
+        val ordered = database.routineDao().getAll().filter { it.isActive && it.endDate?.let { end -> !LocalDate.parse(end).isBefore(today) } != false }.toMutableList()
         val index = ordered.indexOfFirst { it.id == id }
         val next = index + direction.coerceIn(-1, 1)
         if (index < 0 || next !in ordered.indices) return@withTransaction

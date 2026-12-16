@@ -272,6 +272,33 @@ class ExampleUnitTest {
   }
 
   @Test
+  fun `routine due dates honor inclusive bounds and once across four hundred days`() {
+    val start = LocalDate.of(2020, 1, 15)
+    val end = LocalDate.of(2020, 8, 31)
+    val base = com.example.data.local.entity.RoutineTemplateEntity(title = "Synthetic", startDate = start.toString(), endDate = end.toString(), isActive = false)
+    for (recurrence in listOf("ONCE", "DAILY", "WEEKDAYS", "WEEKLY", "MONTHLY")) {
+      val template = base.copy(recurrence = recurrence, daysOfWeekMask = if (recurrence == "WEEKLY") 32 else 31, dayOfMonth = 31)
+      com.example.data.routine.RoutineSchedule.validate(template)
+      repeat(400) { offset ->
+        val date = start.minusDays(1).plusDays(offset.toLong())
+        val matches = when (recurrence) {
+          "ONCE" -> date == start
+          "DAILY" -> true
+          "WEEKDAYS" -> date.dayOfWeek.value <= 5
+          "WEEKLY" -> date.dayOfWeek.value == 6
+          else -> date.dayOfMonth == minOf(31, date.lengthOfMonth())
+        }
+        assertEquals("$recurrence on $date", !date.isBefore(start) && !date.isAfter(end) && matches,
+          com.example.data.routine.RoutineSchedule.isDue(template, date))
+      }
+    }
+    val once = base.copy(recurrence = "ONCE", endDate = null)
+    assertEquals(start, com.example.data.routine.RoutineSchedule.next(once, start))
+    assertNull(com.example.data.routine.RoutineSchedule.next(once, start.plusDays(1)))
+    assertFalse(com.example.data.routine.RoutineSchedule.isDue(base.copy(endDate = start.minusDays(1).toString()), start))
+  }
+
+  @Test
   fun `shared day parts include all boundary hours and map night checkins to evening`() {
     assertEquals(com.example.data.model.DayPart.NIGHT, com.example.data.model.DayPart.at(3))
     assertEquals(com.example.data.model.DayPart.MORNING, com.example.data.model.DayPart.at(4))

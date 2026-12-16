@@ -324,7 +324,7 @@ class ExampleRobolectricTest {
       .addMigrations(*DatabaseMigrations.ALL).allowMainThreadQueries().build()
     try {
       val sql = db.openHelper.writableDatabase
-      assertEquals(7, sql.version)
+      assertEquals(8, sql.version)
       for ((table, rows) in before) assertEquals("Changed records in $table", rows, snapshotRows(sql, table))
       assertEquals(1240, db.userProfileDao().getUserProfileDirect()?.currentXp)
       assertEquals(4, db.userProfileDao().getUserProfileDirect()?.currentStreak)
@@ -991,7 +991,7 @@ class ExampleRobolectricTest {
       json.put("tables", legacyTables).put("schemaVersion", 5).put("identityHash", schema.getString("identityHash"))
       val older = cipher.encrypt(json.toString().toByteArray(Charsets.UTF_8), password)
       val migrated = store.prepare(older, password)
-      assertEquals(7, migrated.schemaVersion)
+      assertEquals(8, migrated.schemaVersion)
       repo.resetAllData()
       store.restore(migrated)
       assertEquals("Existing User", db.userProfileDao().getUserProfileDirect()?.name)

@@ -102,7 +102,7 @@ fun RoutinesScreen(viewModel: NewMeViewModel) {
         if (id == 0L || routine != null) key(id) { RoutineEditor(viewModel, routine) { editingId = null } }
     }
     deletingId?.let { id -> AlertDialog(onDismissRequest = { deletingId = null }, title = { Text(stringResource(R.string.delete_routine)) },
-        text = { Text(stringResource(R.string.delete_routine_hint)) }, confirmButton = { TextButton(onClick = { viewModel.routines.delete(id); deletingId = null }) { Text(stringResource(R.string.delete)) } },
+        text = { Text(stringResource(R.string.delete_routine_hint)) }, confirmButton = { TextButton(onClick = { viewModel.routines.archive(id); deletingId = null }) { Text(stringResource(R.string.delete)) } },
         dismissButton = { TextButton(onClick = { deletingId = null }) { Text(stringResource(R.string.cancel)) } }) }
 }
 
