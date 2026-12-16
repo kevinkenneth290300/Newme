@@ -76,9 +76,44 @@ The 2,000-cached-day query-count regression, existing workflows, screenshots
 and privacy tests remain green. Next is A4a: additive schema 8 and history-safe
 routine operations, followed by A4b's quest and archive screens.
 
+## Verified On 2026-12-16 At Commit 785125b
+
+A4a's data and domain layer is complete. Source is **2.0/code 3, Room schema 8**;
+the 2.1/code 4 version bump belongs to A6. Schema 8 is exported and registered
+for both live upgrades and staged backup restore. Released schemas 4-7 remain
+unchanged.
+
+- Migration fixtures compare every original value in every table for 6 to 7
+  and 7 to 8. The new nullable end date defaults to NULL and survives backup.
+- ONCE and inclusive end dates pass a 400-day recurrence sweep. Archive status
+  no longer removes a routine from its historical due dates.
+- Archive retains completions and XP, removes owned reminders, and uses the
+  existing Room-triggered alarm reconciliation. Undo restores the prior bounds
+  and reminder. Restore creates a new live row; permanent deletion refuses rows
+  with completions.
+- Protected schedule edits close the original row today and start a replacement
+  tomorrow. Reminder ownership follows the returned row ID. Unstarted and
+  cosmetic edits stay in place; ended rows are excluded from reordering.
+- Saving enables Routines without changing other modules. Invalid reminder
+  writes roll back new versions, old-row closure and reminder deletion together.
+- Two legacy test expectations intentionally changed from current schema 7 to
+  8; their record-preservation and rollback assertions were retained.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:testDebugUnitTest --tests 'com.example.Journey*'` | Passed | 22 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:testDebugUnitTest` | Passed | 85 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors, 43 warnings; existing groups unchanged |
+| `:app:assembleDebug` | Passed | 23,414,675 bytes; normal debug signing |
+
+APK SHA-256: `1DC8FE89297A6244728B3EB8CF71C07E0C0B26CDEFB355C40324881DEC3E58C9`.
+No device or signed-release gate was run. A4b's Add quest form, Archived section,
+neutral first-run hint and updated archive labels are next; the current screen
+only has the minimal wiring needed to compile against the archive API.
+
 ## Lint Triage
 
-Current A3 warnings are unchanged from A2 and are recorded, not suppressed.
+Current A4a warnings are unchanged from A2 and are recorded, not suppressed.
 Dependency upgrades and visual changes are outside these tasks; A2's unused
 catalog removal reduced warnings by 14.
 
