@@ -19,7 +19,8 @@ data class RoutineTemplateEntity(
     val sortOrder: Int = 0,
     val source: String = "USER",
     val isActive: Boolean = true,
-    val createdAt: Long = 0
+    val createdAt: Long = 0,
+    @ColumnInfo(defaultValue = "NULL") val endDate: String? = null
 )
 
 @Entity(tableName = "routine_completions", primaryKeys = ["templateId", "date"], foreignKeys = [ForeignKey(

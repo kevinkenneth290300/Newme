@@ -61,12 +61,19 @@ class JourneyRobolectricTest {
     }
 
     @Test
-    fun `schema six upgrade preserves synthetic values in every released table`() {
-        val schema = context.assets.open("com.example.data.local.NewMeDatabase/6.json").bufferedReader()
+    fun `schema six upgrade preserves synthetic values in every released table`() =
+        verifyMigration(6, 7, DatabaseMigrations.MIGRATION_6_7)
+
+    @Test
+    fun `schema seven upgrade preserves every value and adds a null end date`() =
+        verifyMigration(7, 8, DatabaseMigrations.MIGRATION_7_8)
+
+    private fun verifyMigration(fromVersion: Int, toVersion: Int, vararg migrations: androidx.room.migration.Migration) {
+        val schema = context.assets.open("com.example.data.local.NewMeDatabase/$fromVersion.json").bufferedReader()
             .use { JSONObject(it.readText()).getJSONObject("database") }
         val entities = schema.getJSONArray("entities")
-        val name = "synthetic-journey-migration.db"
-        val old = migration.createDatabase(name, 6)
+        val name = "synthetic-journey-$fromVersion-$toVersion.db"
+        val old = migration.createDatabase(name, fromVersion)
         val columns = mutableMapOf<String, List<String>>()
         val before = mutableMapOf<String, List<String?>>()
         old.execSQL("PRAGMA defer_foreign_keys = ON")
@@ -81,13 +88,17 @@ class JourneyRobolectricTest {
             old.query("SELECT * FROM `$table`").use { cursor -> cursor.moveToFirst(); before[table] = names.indices.map { if (cursor.isNull(it)) null else cursor.getString(it) } }
         }
         old.close()
-        val upgraded = migration.runMigrationsAndValidate(name, 7, true, DatabaseMigrations.MIGRATION_6_7)
+        val upgraded = migration.runMigrationsAndValidate(name, toVersion, true, *migrations)
         for ((table, names) in columns) upgraded.query("SELECT ${names.joinToString(",") { "`$it`" }} FROM `$table`").use { cursor ->
             assertTrue(cursor.moveToFirst())
             assertEquals("Changed released records in $table", before[table], names.indices.map { if (cursor.isNull(it)) null else cursor.getString(it) })
         }
-        upgraded.query("SELECT dashboardSetupDone, enabledModules FROM app_settings").use { cursor ->
+        if (fromVersion == 6) upgraded.query("SELECT dashboardSetupDone, enabledModules FROM app_settings").use { cursor ->
             cursor.moveToFirst(); assertEquals(0, cursor.getInt(0)); assertTrue(cursor.getString(1).contains("ROUTINES"))
+        }
+        if (fromVersion == 7) upgraded.query("SELECT endDate FROM routine_templates").use { cursor ->
+            assertTrue(cursor.moveToFirst())
+            assertTrue(cursor.isNull(0))
         }
         upgraded.close()
     }
@@ -115,6 +126,8 @@ class JourneyRobolectricTest {
             routines.applyPacks(context, setOf("morning"))
             assertEquals(4, db.routineDao().getAll().size)
             assertNull(db.reminderDao().get("routine:${routine.id}"))
+            val retained = db.routineDao().getAll().first().copy(endDate = "2020-03-10")
+            db.routineDao().update(retained)
             val backup = BackupStore(db, context)
             val password = "synthetic-test-password".toCharArray()
             val prepared = backup.prepare(backup.export(password), password)
@@ -122,6 +135,7 @@ class JourneyRobolectricTest {
             backup.restore(prepared)
             assertEquals(4, db.routineDao().getAll().size)
             assertEquals(10, db.userProfileDao().getUserProfileDirect()!!.currentXp)
+            assertEquals(retained, db.routineDao().get(retained.id))
         } finally { db.close() }
     }
 

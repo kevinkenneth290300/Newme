@@ -46,7 +46,7 @@ import com.example.data.local.entity.*
         SummaryDirtyEntity::class,
         MomentLogEntity::class
     ],
-    version = 7,
+    version = 8,
     exportSchema = true
 )
 abstract class NewMeDatabase : RoomDatabase() {
