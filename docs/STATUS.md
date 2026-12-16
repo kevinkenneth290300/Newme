@@ -52,10 +52,35 @@ assertion also failed in that mutation run, but did not recur in the fresh
 Searches found no template references in build files, source, VS Code tasks or
 README. Secret-protecting ignore rules and the application ID remain unchanged.
 
+## Verified On 2026-12-14 At Commit 45d8f0e
+
+A3 is complete. Source remains **2.0/code 3, Room schema 7**; no released schema
+or visual layout changed.
+
+| Check | Before production fix | Verified result |
+| --- | --- | --- |
+| A: comeback per absence | Failed: skipping on day 3 still offered a comeback on day 4 | Stable last-reward-date key; skip, answer and three Later presses suppress that absence; a later reward permits a new comeback |
+| B: restore and summaries | Passed with installed triggers; no restore defect reproduced | Three mixed days, routine completions, fresh recomputation and streak agree; BackupStore unchanged |
+| C: missing-day catch-up | Failed: 88 of 120 summaries remained after one refresh; four refresh calls required | One refresh now completes the 120-day fixture and updates all streak fields; bounded at 128 batches |
+| D: trigger upgrade | Failed: the legacy sentinel prevented the expected versioned set | Exact 39-trigger set; 42 with an additional source; one-query/no-write reinstall; atomic rollback and all 13 dirty-date sources tested |
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:testDebugUnitTest --tests 'com.example.Journey*'` | Passed | 17 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:testDebugUnitTest` | Passed | 79 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors, 43 warnings; groups unchanged from A2 |
+| `:app:assembleDebug` | Passed | 23,414,579 bytes; normal debug signing |
+
+APK SHA-256: `FEBCB9CB2BF999CE7E0791ECB69F907B9C0FD082A46489A00FE817C179B48CC1`.
+The 2,000-cached-day query-count regression, existing workflows, screenshots
+and privacy tests remain green. Next is A4a: additive schema 8 and history-safe
+routine operations, followed by A4b's quest and archive screens.
+
 ## Lint Triage
 
-Current A2 warnings are recorded, not suppressed. Dependency upgrades and visual
-changes are outside this task; unused catalog removal reduced warnings by 14.
+Current A3 warnings are unchanged from A2 and are recorded, not suppressed.
+Dependency upgrades and visual changes are outside these tasks; A2's unused
+catalog removal reduced warnings by 14.
 
 | Lint ID | Count | Disposition |
 | --- | ---: | --- |
