@@ -130,7 +130,7 @@ class JourneyRobolectricTest {
             assertFalse(db.routineDao().get(routine.id)!!.isActive)
             assertNotNull(db.routineDao().completion(routine.id, "2020-03-01"))
             assertNull(db.reminderDao().get("routine:${routine.id}"))
-            val retained = db.routineDao().getAll().first().copy(endDate = "2020-03-10")
+            val retained = db.routineDao().getAll().first { it.isActive }.copy(endDate = "2020-03-10")
             db.routineDao().update(retained)
             val backup = BackupStore(db, context)
             val password = "synthetic-test-password".toCharArray()
@@ -210,6 +210,95 @@ class JourneyRobolectricTest {
             val restored = db.routineDao().get(restoredId)!!
             assertEquals(original.copy(id = restoredId, startDate = today.plusDays(1).toString(), createdAt = clock.millis()), restored)
             assertEquals(listOf(id), routines.quests(today.toString()).first().map { it.template.id })
+            assertEquals(10, db.userProfileDao().getUserProfileDirect()!!.currentXp)
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `schedule edits preserve history and move reminders to tomorrow row`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Unconfined)
+        try {
+            NewMeRepository(db, clock).completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            val routines = RoutinesRepository(db, clock)
+            val today = LocalDate.now(clock)
+            val past = (1L..3L).map { today.minusDays(it).toString() }
+            val id = routines.save(RoutineTemplateEntity(title = "Synthetic schedule", startDate = past.last(), sortOrder = 42, source = "STARTER:synthetic"))
+            for (date in past + today.toString()) routines.complete(id, date, true)
+            val history = past.associateWith { date -> routines.quests(date).first().map { it.template.id to it.completed } }
+            ReminderRepository(db, clock).save("routine:$id", 13 * 60, true, false, routineId = id)
+            val errors = mutableListOf<String>()
+            val writes = com.example.util.UiWriteQueue(scope, errors::add)
+            val model = com.example.viewmodel.RoutinesViewModel(db, ApplicationProvider.getApplicationContext<android.app.Application>(), clock, scope, writes)
+            var saved = false
+            model.save(db.routineDao().get(id)!!.copy(recurrence = "WEEKLY", daysOfWeekMask = 1), true, 14 * 60, false) { saved = true }
+            writes.awaitIdle()
+            assertTrue(saved)
+            assertTrue(errors.toString(), errors.isEmpty())
+            val rows = db.routineDao().getAll()
+            assertEquals(2, rows.size)
+            val replacement = rows.single { it.id != id }
+            assertEquals(today.toString(), db.routineDao().get(id)!!.endDate)
+            assertEquals(today.plusDays(1).toString(), replacement.startDate)
+            assertEquals("WEEKLY", replacement.recurrence)
+            assertEquals("STARTER:synthetic", replacement.source)
+            assertEquals(42, replacement.sortOrder)
+            assertNull(db.reminderDao().get("routine:$id"))
+            assertEquals(14 * 60, db.reminderDao().get("routine:${replacement.id}")!!.minuteOfDay)
+            for (date in past) assertEquals(history[date], routines.quests(date).first().map { it.template.id to it.completed })
+            assertEquals(listOf(id), routines.quests(today.toString()).first().map { it.template.id })
+            assertEquals(listOf(replacement.id), routines.quests(today.plusDays(1).toString()).first().map { it.template.id })
+            assertEquals(40, db.userProfileDao().getUserProfileDirect()!!.currentXp)
+
+            val tomorrowClock = Clock.offset(clock, Duration.ofDays(1))
+            val tomorrowRoutines = RoutinesRepository(db, tomorrowClock)
+            repeat(2) { tomorrowRoutines.complete(replacement.id, today.plusDays(1).toString(), true) }
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { tomorrowRoutines.complete(id, today.plusDays(1).toString(), true) } }
+            assertEquals(50, db.userProfileDao().getUserProfileDirect()!!.currentXp)
+            tomorrowRoutines.save(RoutineTemplateEntity(title = "Synthetic neighbor", startDate = today.plusDays(1).toString(), sortOrder = 99))
+            tomorrowRoutines.move(replacement.id, 1)
+            assertEquals(42, db.routineDao().get(id)!!.sortOrder)
+        } finally {
+            scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+            db.close()
+        }
+    }
+
+    @Test
+    fun `only protected schedules create versions and cosmetic edits keep identity`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            NewMeRepository(db, clock).completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            val routines = RoutinesRepository(db, clock)
+            val today = LocalDate.now(clock)
+            val pendingId = routines.save(RoutineTemplateEntity(title = "Synthetic pending", startDate = today.toString()))
+            assertEquals(pendingId, routines.save(db.routineDao().get(pendingId)!!.copy(recurrence = "ONCE", startDate = today.plusDays(1).toString())))
+            assertEquals(1, db.routineDao().getAll().size)
+            val completedId = routines.save(RoutineTemplateEntity(title = "Synthetic completed", startDate = today.toString()))
+            routines.complete(completedId, today.toString(), true)
+            val completedReplacement = routines.save(db.routineDao().get(completedId)!!.copy(recurrence = "ONCE"))
+            assertNotEquals(completedId, completedReplacement)
+            assertEquals(today.toString(), db.routineDao().get(completedId)!!.endDate)
+
+            for (field in listOf("recurrence", "weekdays", "monthday", "start")) {
+                val id = routines.save(RoutineTemplateEntity(title = "Synthetic $field", startDate = today.minusDays(3).toString()))
+                val original = db.routineDao().get(id)!!
+                val edited = when (field) {
+                    "recurrence" -> original.copy(recurrence = "MONTHLY")
+                    "weekdays" -> original.copy(daysOfWeekMask = 31)
+                    "monthday" -> original.copy(dayOfMonth = 15)
+                    else -> original.copy(startDate = today.toString())
+                }
+                val replacement = routines.save(edited)
+                assertNotEquals("$field must preserve the started row", id, replacement)
+                assertEquals(original.copy(endDate = today.toString()), db.routineDao().get(id))
+                assertEquals(today.plusDays(1).toString(), db.routineDao().get(replacement)!!.startDate)
+            }
+            val before = db.routineDao().getAll().size
+            val cosmetic = db.routineDao().get(completedReplacement)!!.copy(title = "Synthetic renamed", iconKey = "moon", category = "CUSTOM", source = "changed")
+            assertEquals(completedReplacement, routines.save(cosmetic))
+            assertEquals(before, db.routineDao().getAll().size)
+            assertEquals(cosmetic.copy(source = "USER"), db.routineDao().get(completedReplacement))
             assertEquals(10, db.userProfileDao().getUserProfileDirect()!!.currentXp)
         } finally { db.close() }
     }
@@ -511,6 +600,16 @@ class JourneyRobolectricTest {
             assertEquals(1, errors.size)
             assertTrue(db.routineDao().getAll().isEmpty())
             assertTrue(db.reminderDao().getAll().isEmpty())
+            val id = RoutinesRepository(db, clock).save(RoutineTemplateEntity(title = "Synthetic protected", startDate = "2020-02-29"))
+            ReminderRepository(db, clock).save("routine:$id", 13 * 60, true, false, routineId = id)
+            val original = db.routineDao().get(id)!!
+            val reminder = db.reminderDao().get("routine:$id")!!
+            model.save(original.copy(recurrence = "ONCE"), true, -1, false) { saved = true }
+            writes.awaitIdle()
+            assertFalse(saved)
+            assertEquals(2, errors.size)
+            assertEquals(listOf(original), db.routineDao().getAll())
+            assertEquals(listOf(reminder), db.reminderDao().getAll())
         } finally {
             scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
             db.close()

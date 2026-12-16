@@ -81,8 +81,19 @@ class RoutinesRepository(private val database: NewMeDatabase, private val clock:
         val id = if (template.id == 0L) database.routineDao().insert(template.copy(createdAt = clock.millis()))
         else {
             val existing = checkNotNull(database.routineDao().get(template.id)) { "This routine no longer exists." }
-            database.routineDao().update(template.copy(source = existing.source, createdAt = existing.createdAt))
-            template.id
+            val today = LocalDate.now(clock)
+            require(existing.isActive && existing.endDate?.let { !LocalDate.parse(it).isBefore(today) } != false) { "Restore this routine before editing it." }
+            val scheduleChanged = existing.recurrence != template.recurrence || existing.daysOfWeekMask != template.daysOfWeekMask ||
+                existing.dayOfMonth != template.dayOfMonth || existing.startDate != template.startDate
+            if (scheduleChanged && (LocalDate.parse(existing.startDate).isBefore(today) || database.routineDao().hasCompletions(existing.id))) {
+                database.routineDao().update(existing.copy(title = template.title, category = template.category, iconKey = template.iconKey, endDate = today.toString()))
+                database.reminderDao().deleteForRoutine(existing.id)
+                database.routineDao().insert(template.copy(id = 0, startDate = today.plusDays(1).toString(), endDate = null, isActive = true,
+                    source = existing.source, sortOrder = existing.sortOrder, createdAt = clock.millis()))
+            } else {
+                database.routineDao().update(template.copy(source = existing.source, createdAt = existing.createdAt, isActive = existing.isActive, endDate = existing.endDate))
+                template.id
+            }
         }
         val settings = database.settingsDao().get() ?: AppSettingsEntity()
         val modules = settings.enabledModules.split(',').filter { it.isNotBlank() }.toSet()
