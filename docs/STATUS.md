@@ -143,9 +143,42 @@ APK SHA-256: `DDAD210460192FBA28827E0203D0BFE34B4D30CDA2160800BC43AADF349D61FA`.
 Physical-device and signed-release gates remain unverified. Next is A5's honest
 Gym subtitle and removal of proven-unreferenced legacy UI.
 
+## Verified On 2026-12-17 At Commit fdb2f41
+
+A5 is complete, still **2.0/code 3, Room schema 8**. Gym now says "Log your
+session. Lift with intent." through a string resource, without promising an
+unimplemented split selector or progressive-overload analysis.
+
+Each deletion followed a main/test reference check and then a passing Quick
+check that compiled main and test code. File line counts, including blank lines:
+
+| Approved candidate | Before | After | Removed |
+| --- | ---: | ---: | ---: |
+| Legacy onboarding file (deleted) | 1,481 | 0 | 1,481 |
+| SystemScreen: legacy details and private helpers | 576 | 119 | 457 |
+| TodayScreen: first-morning welcome dialog | 1,229 | 1,077 | 152 |
+| Environment maintenance UI file (deleted) | 334 | 0 | 334 |
+| Total | 3,620 | 1,196 | 2,424 |
+
+Live onboarding, EditProfileDialog, LegacyTodayDetails, LegacyProgressDetails,
+DisciplineBreakdownDialog, DailyReflectionCard and FriendAccountabilityCard
+remain. No entity, DAO, repository, schema or test was removed or changed in
+the cleanup. Lint found no newly unused resources; pre-existing resources stay.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:testDebugUnitTest --tests 'com.example.Journey*'` | Passed | 27 tests, 0 failures, 0 errors, 0 skipped after each deletion |
+| `:app:testDebugUnitTest` | Passed | 90 tests, 0 failures, 0 errors, 0 skipped; unchanged from A4b |
+| `:app:lintDebug` | Passed | 0 errors, 43 warnings; existing groups unchanged |
+| `:app:assembleDebug` | Passed | 23,526,583 bytes; normal debug signing |
+
+APK SHA-256: `AAAB490BF3483A606959AAE6FC4715F9493F6B3E37F198DE22866D48EC50ECE9`.
+Next is A6's version bump, clean gates and device checklist. Signed-release and
+physical-device verification are still pending.
+
 ## Lint Triage
 
-Current A4b warnings are unchanged from A2 and are recorded, not suppressed.
+Current A5 warnings are unchanged from A2 and are recorded, not suppressed.
 Dependency upgrades and visual changes are outside these tasks; A2's unused
 catalog removal reduced warnings by 14.
 
@@ -154,7 +187,7 @@ catalog removal reduced warnings by 14.
 | AndroidGradlePluginVersion | 1 | Keep the tested Android toolchain; upgrade separately with compatibility checks. |
 | GradleDependency | 12 | Keep tested dependencies; unused template aliases were removed in A2. |
 | NewerVersionAvailable | 10 | Version suggestions, not correctness failures; defer upgrades. |
-| UnusedResources | 9 | Bundled font licence, artwork and legacy resources; review after the scoped A5 deletions. |
+| UnusedResources | 9 | Bundled font licence and pre-existing colour/reminder resources; none introduced by A5. |
 | UseKtx | 7 | Existing API-style suggestions; defer unrelated mechanical changes. |
 | IconDipSize | 2 | Existing launcher sizing; verify on the device matrix. |
 | RedundantLabel | 1 | Explicit activity label matches application branding. |
