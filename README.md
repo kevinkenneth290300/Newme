@@ -3,15 +3,17 @@
 Private, offline Android habit tracking for separate installations. No accounts,
 analytics, synchronization, automatic upload, or remote map service. Each phone
 keeps its own records. The application ID remains `com.aistudio.newme.trkfit`.
-Current source version: **2.0, version code 3, Room schema 7**.
+Current source version: **2.1, version code 4, Room schema 8**.
 
 ## Training Arc
 
 Today uses Ember, up to five due quests, real goal/XP progress and illustrated
-quick logs. Routines have daily, selected-weekday, weekly and clamped monthly
-recurrence; a new installation has no sample quests. Starter packs and meal
-ideas are opt-in. Adding a routine pack enables its Routines module without
-changing unrelated module choices. Routine/reminder form writes are atomic.
+quick logs. Add quest opens a one-time task for today; more than five quests
+link to Routines. Routines support once, daily, selected-weekday, weekly and
+clamped monthly recurrence. Archive keeps past completions and XP, and protected
+schedule edits start tomorrow. A new installation has no sample quests. Starter
+packs and meal ideas are opt-in. Adding a routine or pack enables Routines
+without changing unrelated module choices. Routine/reminder form writes are atomic.
 Settings opens from the profile control; enabled modules
 determine which of the five tabs are visible.
 
@@ -19,6 +21,7 @@ Moments are optional illustrated morning/midday/evening questions, at most one
 per eligible open. Later and Skip are always available; opening/skipping earns
 no XP. Partial answers persist locally, and a completed check-in pays its
 existing reward once. Night belongs to the preceding evening until 04:00.
+Comeback prompts are offered once per absence, with Later and Skip retained.
 The 24-badge collection keeps existing IDs/unlocks, supports three pins, and
 uses local summaries rather than loading every historical day's records after
 each write. Artwork and poster replacements are documented in [docs/ART.md](docs/ART.md).
@@ -73,7 +76,7 @@ PBKDF2-HMAC-SHA256 (600,000 iterations). Maximum plaintext size is 64 MiB.
 
 Restore authenticates the archive first, reconstructs a private temporary
 database from a bundled schema, applies explicit Room migrations, and checks
-constraints before offering replacement. Schema versions **4 through 7** are
+constraints before offering replacement. Schema versions **4 through 8** are
 supported. Unknown versions/hashes, damaged archives, wrong passwords, failed
 writes, and cancellation must not replace live records. Confirmation replaces
 all user tables atomically. Temporary files are removed after preparation and
@@ -137,8 +140,9 @@ day can reset the current streak, not the accumulated XP.
 ## Migrations And Signing
 
 Keep [schemas 4](app/schemas/com.example.data.local.NewMeDatabase/4.json),
-[5](app/schemas/com.example.data.local.NewMeDatabase/5.json), and
-[6](app/schemas/com.example.data.local.NewMeDatabase/6.json) immutable once
+[5](app/schemas/com.example.data.local.NewMeDatabase/5.json),
+[6](app/schemas/com.example.data.local.NewMeDatabase/6.json), and
+[7](app/schemas/com.example.data.local.NewMeDatabase/7.json) immutable once
 distributed. Every schema change needs a new version, an explicit migration in
 [DatabaseMigrations](app/src/main/java/com/example/data/local/DatabaseMigrations.kt),
 and an exported schema. Register the same migration list for live upgrades and
@@ -185,9 +189,11 @@ Robolectric and screenshots do not establish physical sensor, screen-off,
 manufacturer scheduling, signed-upgrade, or real-device accessibility behavior.
 Those gates remain manual until checked on authorized hardware.
 
-## Verified Phase 2 Build
+## Verified Builds
 
 The dated test counts, lint warning triage, APK size and SHA-256, implemented
 features and unverified manual gates live in [docs/STATUS.md](docs/STATUS.md).
 That document records the fresh clean baseline and subsequent Release A checks.
+The unchecked [Release A phone checklist](docs/RELEASE_A_CHECKLIST.md) records
+the remaining in-place upgrade and device checks.
 Nothing has been published or verified as a signed release or physical upgrade.
