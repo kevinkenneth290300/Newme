@@ -111,9 +111,41 @@ No device or signed-release gate was run. A4b's Add quest form, Archived section
 neutral first-run hint and updated archive labels are next; the current screen
 only has the minimal wiring needed to compile against the archive API.
 
+## Verified On 2026-12-17 At Commit 0ea7abd
+
+A4b is complete, still **2.0/code 3, Room schema 8**.
+
+- Today opens the shared editor with Once/today defaults. The empty state offers
+  Add quest and starter packs without the old red goal warning. Nonempty days
+  use a neutral, plural-aware goal hint; more than five quests link to Routines.
+- The editor has start-date chips and native date/time pickers. An API-36
+  measurement/OOM regression reproduced in both the editor alone and Today;
+  matching MomentHost's explicit dialog-width handling fixed both unchanged
+  tests without increasing memory limits or weakening assertions.
+- The 320dp, 2x-font editor test keeps Save visible. The Today workflow covers
+  open/title/save, enabling Routines when off, once-only XP and no due date
+  tomorrow. Six quests render five cards plus working See all navigation.
+- Routines now offers archive confirmation, a short Undo, collapsed Archived
+  rows and Restore. Ended historical rows stay out of All. Permanent deletion
+  is offered only for archived rows without completions and requires another
+  confirmation; the repository still enforces the same guard.
+- UI archive/undo/restore tests retain yesterday's records and XP. No schema,
+  permission or dependency change was needed.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:testDebugUnitTest --tests 'com.example.Journey*'` | Passed | 27 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:testDebugUnitTest` | Passed | 90 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors, 43 warnings; existing groups unchanged |
+| `:app:assembleDebug` | Passed | 23,526,147 bytes; normal debug signing |
+
+APK SHA-256: `DDAD210460192FBA28827E0203D0BFE34B4D30CDA2160800BC43AADF349D61FA`.
+Physical-device and signed-release gates remain unverified. Next is A5's honest
+Gym subtitle and removal of proven-unreferenced legacy UI.
+
 ## Lint Triage
 
-Current A4a warnings are unchanged from A2 and are recorded, not suppressed.
+Current A4b warnings are unchanged from A2 and are recorded, not suppressed.
 Dependency upgrades and visual changes are outside these tasks; A2's unused
 catalog removal reduced warnings by 14.
 
