@@ -132,7 +132,7 @@ class JourneyWorkflowTest {
             assertEquals("USER", quest.source)
             assertEquals(LocalDate.now().toString(), quest.startDate)
             await { model.appSettings.value?.enabledModules?.split(',')?.contains("ROUTINES") == true && model.dailyGoal.value.questsAvailable == 1 }
-            compose.onNodeWithTag("goal_quest_hint").assertTextEquals(application.getString(R.string.goal_exceeds_quests, 2))
+            compose.onNodeWithTag("goal_quest_hint").assertTextEquals(application.resources.getQuantityString(R.plurals.goal_exceeds_quests, 2, 2))
             compose.onNodeWithText("Call the bank").performScrollTo().performClick()
             await { runBlocking { database.routineDao().completion(quest.id, quest.startDate) != null } }
             compose.onNodeWithText("Call the bank").performClick()
@@ -167,6 +167,68 @@ class JourneyWorkflowTest {
             compose.onNodeWithTag("routines_screen").assertIsDisplayed()
             compose.onNodeWithTag("routines_screen").performScrollToNode(hasText("Synthetic quest 6"))
             compose.onNodeWithText("Synthetic quest 6").assertIsDisplayed()
+        } finally { store.clear() }
+    }
+
+    @Test
+    fun `archive undo and restore keep yesterday intact`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-archive", model) }
+        val yesterday = LocalDate.now().minusDays(1).toString()
+        val routineId = runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            val id = database.routineDao().insert(RoutineTemplateEntity(title = "Synthetic archive routine", startDate = yesterday))
+            com.example.data.routine.RoutinesRepository(database).complete(id, yesterday, true)
+            id
+        }
+        val yesterdayRecords = runBlocking { com.example.data.repository.DailyProgressRepository(database).records(yesterday) }
+        compose.setContent { NewMeTheme(reducedMotion = true) { RoutinesScreen(model) } }
+        try {
+            await { model.routines.templates.value.any { it.id == routineId } }
+            compose.onNodeWithContentDescription(application.getString(R.string.archive_routine)).performClick()
+            compose.onNodeWithText(application.getString(R.string.archive)).performClick()
+            await { runBlocking { database.routineDao().get(routineId)?.isActive == false } }
+            compose.onNodeWithText(application.getString(R.string.undo)).performClick()
+            await { runBlocking { database.routineDao().get(routineId)?.isActive == true } }
+            compose.onNodeWithContentDescription(application.getString(R.string.archive_routine)).performClick()
+            compose.onNodeWithText(application.getString(R.string.archive)).performClick()
+            await { model.routines.templates.value.any { it.id == routineId && !it.isActive } }
+            compose.onNodeWithTag("routines_screen").performScrollToNode(hasTestTag("section_routines:archived"))
+            compose.onNodeWithTag("archived_routine:$routineId").assertDoesNotExist()
+            compose.onNodeWithTag("section_routines:archived").performClick()
+            compose.onNodeWithTag("archived_routine:$routineId").assertIsDisplayed()
+            compose.onNodeWithTag("delete_forever_routine:$routineId").assertDoesNotExist()
+            compose.onNodeWithTag("restore_routine:$routineId").performClick()
+            await { model.routines.templates.value.size == 2 && model.routines.templates.value.all { it.isActive } }
+            compose.onNodeWithText(application.getString(R.string.filter_all)).performClick()
+            compose.onAllNodesWithText("Synthetic archive routine").assertCountEquals(1)
+            assertEquals(yesterdayRecords, runBlocking { com.example.data.repository.DailyProgressRepository(database).records(yesterday) })
+            assertEquals(10, runBlocking { database.userProfileDao().getUserProfileDirect()!!.currentXp })
+        } finally { store.clear() }
+    }
+
+    @Test
+    fun `uncompleted archived routine can be deleted after confirmation`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-delete-archive", model) }
+        val routineId = runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            val id = database.routineDao().insert(RoutineTemplateEntity(title = "Synthetic unused routine", startDate = LocalDate.now().toString()))
+            com.example.data.routine.RoutinesRepository(database).archive(id)
+            id
+        }
+        compose.setContent { NewMeTheme(reducedMotion = true) { RoutinesScreen(model) } }
+        try {
+            await { routineId in model.routines.deletableArchivedIds.value }
+            compose.onNodeWithTag("routines_screen").performScrollToNode(hasTestTag("section_routines:archived"))
+            compose.onNodeWithTag("section_routines:archived").performClick()
+            compose.onNodeWithTag("delete_forever_routine:$routineId").performClick()
+            assertNotNull(runBlocking { database.routineDao().get(routineId) })
+            compose.onNodeWithTag("confirm_delete_routine").performClick()
+            await { runBlocking { database.routineDao().get(routineId) == null } }
+            assertEquals(0, runBlocking { database.userProfileDao().getUserProfileDirect()!!.currentXp })
         } finally { store.clear() }
     }
 

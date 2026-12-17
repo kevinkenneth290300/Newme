@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.Flow
 interface RoutineDao {
     @Query("SELECT * FROM routine_templates ORDER BY sortOrder, id") fun observe(): Flow<List<RoutineTemplateEntity>>
     @Query("SELECT * FROM routine_templates ORDER BY sortOrder, id") suspend fun getAll(): List<RoutineTemplateEntity>
+    @Query("SELECT id FROM routine_templates WHERE isActive = 0 AND NOT EXISTS(SELECT 1 FROM routine_completions WHERE templateId = routine_templates.id)")
+    fun observeDeletableArchivedIds(): Flow<List<Long>>
     @Query("SELECT * FROM routine_templates WHERE id = :id") suspend fun get(id: Long): RoutineTemplateEntity?
     @Query("SELECT EXISTS(SELECT 1 FROM routine_completions WHERE templateId = :id)") suspend fun hasCompletions(id: Long): Boolean
     @Insert(onConflict = OnConflictStrategy.ABORT) suspend fun insert(template: RoutineTemplateEntity): Long

@@ -23,6 +23,7 @@ class RoutinesViewModel(
     private val repository = RoutinesRepository(database, clock)
     private val reminders = ReminderRepository(database, clock)
     val templates = repository.templates.stateIn(scope, SharingStarted.WhileSubscribed(5000), emptyList())
+    val deletableArchivedIds = database.routineDao().observeDeletableArchivedIds().stateIn(scope, SharingStarted.WhileSubscribed(5000), emptyList())
     val schedules = database.reminderDao().observe().stateIn(scope, SharingStarted.WhileSubscribed(5000), emptyList())
     private val _saving = MutableStateFlow(false)
     val saving = _saving.asStateFlow()

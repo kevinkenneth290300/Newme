@@ -16,6 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -85,8 +86,11 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.todays_quests), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(if (goal.met) R.string.companion_goal_met else if (todayCount == 0) R.string.companion_empty else R.string.companion_next), style = MaterialTheme.typography.bodySmall)
-                    if (todayCount > 0 && goal.exceedsQuests) Text(stringResource(R.string.goal_exceeds_quests, (goal.target - todayCount).coerceAtLeast(1)),
-                        modifier = Modifier.testTag("goal_quest_hint"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (todayCount > 0 && goal.exceedsQuests) {
+                        val remaining = (goal.target - todayCount).coerceAtLeast(1)
+                        Text(pluralStringResource(R.plurals.goal_exceeds_quests, remaining, remaining),
+                            modifier = Modifier.testTag("goal_quest_hint"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 if (goal.available) GoalRing(goal.current, goal.target)
             }

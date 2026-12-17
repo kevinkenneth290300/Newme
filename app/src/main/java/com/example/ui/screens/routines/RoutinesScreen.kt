@@ -28,6 +28,7 @@ import com.example.data.routine.RoutineSchedule
 import com.example.data.routine.StarterPacks
 import com.example.viewmodel.RoutinesViewModel
 import com.example.ui.components.notificationConsent
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.DayOfWeek
 
@@ -36,17 +37,26 @@ import java.time.DayOfWeek
 fun RoutinesScreen(viewModel: NewMeViewModel) {
     val date = LocalDate.now().toString()
     val templates by viewModel.routines.templates.collectAsStateWithLifecycle()
+    val deletableArchivedIds by viewModel.routines.deletableArchivedIds.collectAsStateWithLifecycle()
     val quests by remember(date) { viewModel.routines.quests(date) }.collectAsStateWithLifecycle(initialValue = emptyList())
     var filter by rememberSaveable { mutableIntStateOf(0) }
     var editingId by rememberSaveable { mutableStateOf<Long?>(null) }
     var packs by rememberSaveable { mutableStateOf(false) }
-    var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var archivingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletingForeverId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val snackbarHost = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val archivedMessage = stringResource(R.string.routine_archived)
+    val undoLabel = stringResource(R.string.undo)
     val today = LocalDate.parse(date)
-    val visible = templates.filter { routine -> when (filter) {
+    val current = templates.filter { routine -> routine.isActive && routine.endDate?.let { !LocalDate.parse(it).isBefore(today) } != false }
+    val archived = templates.filter { !it.isActive }
+    val visible = current.filter { routine -> when (filter) {
         0 -> RoutineSchedule.isDue(routine, today)
         1 -> (0L..6L).any { RoutineSchedule.isDue(routine, today.plusDays(it)) }
         else -> true
     } }
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("routines_screen"), contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -64,7 +74,7 @@ fun RoutinesScreen(viewModel: NewMeViewModel) {
                 }
             }
         }
-        if (templates.isEmpty()) item {
+        if (current.isEmpty()) item {
             EmptyState(stringResource(R.string.empty_routines), stringResource(R.string.empty_routines_hint), PosterSlot.EMPTY_ROUTINES,
                 stringResource(R.string.add_my_own), { editingId = 0 }, stringResource(R.string.browse_packs), { packs = true })
         } else {
@@ -85,7 +95,7 @@ fun RoutinesScreen(viewModel: NewMeViewModel) {
                                     IconButton(onClick = { viewModel.routines.move(routine.id, -1) }) { Icon(Icons.Default.ArrowUpward, stringResource(R.string.move_up)) }
                                     IconButton(onClick = { viewModel.routines.move(routine.id, 1) }) { Icon(Icons.Default.ArrowDownward, stringResource(R.string.move_down)) }
                                     IconButton(onClick = { editingId = routine.id }) { Icon(Icons.Default.Edit, stringResource(R.string.edit_routine)) }
-                                    IconButton(onClick = { deletingId = routine.id }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_routine)) }
+                                    IconButton(onClick = { archivingId = routine.id }) { Icon(Icons.Default.Archive, stringResource(R.string.archive_routine)) }
                                 }
                             }
                         }
@@ -97,15 +107,56 @@ fun RoutinesScreen(viewModel: NewMeViewModel) {
                 TextButton(onClick = { packs = true }) { Text(stringResource(R.string.browse_packs)) }
             } }
         }
+        if (archived.isNotEmpty()) item(key = "archived") {
+            CollapsibleSection("routines:archived", stringResource(R.string.archived_routines), archived.size.toString()) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    archived.forEach { routine ->
+                        Column(Modifier.fillMaxWidth().testTag("archived_routine:${routine.id}")) {
+                            Text(routine.title, style = MaterialTheme.typography.titleSmall)
+                            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                TextButton(onClick = {
+                                    snackbarHost.currentSnackbarData?.dismiss()
+                                    viewModel.routines.restore(routine.id)
+                                }, modifier = Modifier.testTag("restore_routine:${routine.id}")) {
+                                    Icon(Icons.Default.Restore, null)
+                                    Text(stringResource(R.string.restore_routine))
+                                }
+                                if (routine.id in deletableArchivedIds) TextButton(onClick = { deletingForeverId = routine.id },
+                                    modifier = Modifier.testTag("delete_forever_routine:${routine.id}")) {
+                                    Icon(Icons.Default.DeleteForever, null)
+                                    Text(stringResource(R.string.delete_forever))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    SnackbarHost(snackbarHost, Modifier.align(Alignment.BottomCenter))
     }
     if (packs) StarterPacksDialog(viewModel.routines) { packs = false }
     editingId?.let { id ->
         val routine = templates.firstOrNull { it.id == id }
         if (id == 0L || routine != null) key(id) { RoutineEditor(viewModel, routine) { editingId = null } }
     }
-    deletingId?.let { id -> AlertDialog(onDismissRequest = { deletingId = null }, title = { Text(stringResource(R.string.delete_routine)) },
-        text = { Text(stringResource(R.string.delete_routine_hint)) }, confirmButton = { TextButton(onClick = { viewModel.routines.archive(id); deletingId = null }) { Text(stringResource(R.string.delete)) } },
-        dismissButton = { TextButton(onClick = { deletingId = null }) { Text(stringResource(R.string.cancel)) } }) }
+    archivingId?.let { id -> AlertDialog(onDismissRequest = { archivingId = null }, title = { Text(stringResource(R.string.archive_routine)) },
+        text = { Text(stringResource(R.string.archive_routine_hint)) }, confirmButton = { TextButton(onClick = {
+            viewModel.routines.archive(id) { archive -> scope.launch {
+                if (snackbarHost.showSnackbar(archivedMessage, undoLabel, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) {
+                    viewModel.routines.undoArchive(archive)
+                }
+            } }
+            archivingId = null
+        }) { Text(stringResource(R.string.archive)) } },
+        dismissButton = { TextButton(onClick = { archivingId = null }) { Text(stringResource(R.string.cancel)) } }) }
+    deletingForeverId?.let { id -> AlertDialog(onDismissRequest = { deletingForeverId = null }, title = { Text(stringResource(R.string.delete_forever)) },
+        text = { Text(stringResource(R.string.delete_forever_hint)) }, confirmButton = { TextButton(onClick = {
+            snackbarHost.currentSnackbarData?.dismiss()
+            viewModel.routines.deleteForever(id)
+            deletingForeverId = null
+        }, modifier = Modifier.testTag("confirm_delete_routine")) { Text(stringResource(R.string.delete_forever)) } },
+        dismissButton = { TextButton(onClick = { deletingForeverId = null }) { Text(stringResource(R.string.cancel)) } }) }
 }
 
 fun categoryLabel(category: String): Int = when (category) {
