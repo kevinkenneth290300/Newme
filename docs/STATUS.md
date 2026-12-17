@@ -1,7 +1,9 @@
 # NewMe Implementation And Verification
 
-Release A is in progress on `release-a`. The audited application baseline is
-`836b6bb`; `f2b7f18` adds only the audit documents. No release was published.
+Release A's implementation and automated gates are complete on `release-a`:
+**2.1/code 4, Room schema 8**. Physical-device checks remain pending in
+[RELEASE_A_CHECKLIST.md](RELEASE_A_CHECKLIST.md). The audited application baseline
+is `836b6bb`; `f2b7f18` adds only the audit documents. Nothing was published.
 
 ## Verified On 2026-12-13 At Commit f2b7f18
 
@@ -176,9 +178,45 @@ APK SHA-256: `AAAB490BF3483A606959AAE6FC4715F9493F6B3E37F198DE22866D48EC50ECE9`.
 Next is A6's version bump, clean gates and device checklist. Signed-release and
 physical-device verification are still pending.
 
+## Verified On 2026-12-17 At Commit edfc3f5
+
+A6's automated gates ran on a clean working tree at `edfc3f5`, with no source
+edits between clean, tests, lint and assembly. Candidate: **2.1/code 4, Room
+schema 8**, application ID `com.aistudio.newme.trkfit`. This final status record
+is documentation-only; the local `v2.1` checkpoint includes the verified source.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:clean` | Passed | Initial Windows lint-cache JAR lock resolved with `gradlew.bat --stop`, then clean succeeded |
+| `:app:testDebugUnitTest` | Passed | 90 tests, 0 failures, 0 errors, 0 skipped; test task executed after clean |
+| `:app:lintDebug` | Passed | 0 errors, 43 warnings; current groups below |
+| `:app:assembleDebug` | Passed | 22,825,342 bytes; normal debug signing, not private release signing |
+
+APK: [app-debug.apk](../app/build/outputs/apk/debug/app-debug.apk).
+SHA-256: `478F2F9F954CB91FF641F5619F06A7BAC7404B464BFBC4AA9419E241CE504E4C`.
+Measured at 23:45 +05:30 on 2026-12-17. Version metadata confirms 2.1/code 4;
+the merged default manifest requests no INTERNET and disables automatic backup.
+Released schema files 4-7 match the audited revision. Both audit documents remain.
+
+| Suite | Tests | Failures | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| ExampleRobolectricTest | 33 | 0 | 0 | 0 |
+| ExampleUnitTest | 24 | 0 | 0 | 0 |
+| GreetingScreenshotTest | 4 | 0 | 0 | 0 |
+| JourneyRobolectricTest | 15 | 0 | 0 | 0 |
+| JourneyScreenshotTest | 2 | 0 | 0 | 0 |
+| JourneyWorkflowTest | 10 | 0 | 0 | 0 |
+| PrivacyContractTest | 2 | 0 | 0 | 0 |
+
+[RELEASE_A_CHECKLIST.md](RELEASE_A_CHECKLIST.md) intentionally has no checked
+device results. No signed release build, real-device run, certificate-matched
+in-place upgrade or two-phone smoke test was performed. No push, GitHub release
+or network capability was added. Release B remains gated on reviewing those
+device results; deferred AI, Alexa integration and visual work were not started.
+
 ## Lint Triage
 
-Current A5 warnings are unchanged from A2 and are recorded, not suppressed.
+Current A6 warnings are unchanged from A2 and are recorded, not suppressed.
 Dependency upgrades and visual changes are outside these tasks; A2's unused
 catalog removal reduced warnings by 14.
 
@@ -195,15 +233,15 @@ catalog removal reduced warnings by 14.
 
 ## Implemented And Checked
 
-Phase 2 packages A-F and the local portion of G are implemented. The new clean
-baseline supersedes the older recorded run, not the physical-device gates.
+Phase 2 packages A-F, the local portion of G and Release A are implemented.
+The recorded automated runs do not replace the physical-device gates.
 
 - Onboarding and new days do not create checklist or living-space samples.
   Meal ideas and starter packs are opt-in. Reminder delivery does not seed a day.
-- Explicit Room migration 6 to 7 and exported schema 7 retain existing history.
+- Explicit Room migrations through 8 and exported schema 8 retain existing history.
   Routine templates/completions, module and Moment settings, Moment logs,
   day summaries, dirty-date tracking and routine reminder ownership are present.
-- Daily, selected-weekday, weekly and month-end-clamped monthly recurrence;
+- Once, daily, selected-weekday, weekly and month-end-clamped monthly recurrence;
   starter-pack choices are remembered and completion rewards use the XP ledger.
 - Routine reminders reuse quiet hours and approximate/exact scheduling.
   Routine/reminder form writes roll back together; packs enable only Routines.
