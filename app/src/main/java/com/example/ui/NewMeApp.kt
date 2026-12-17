@@ -256,6 +256,13 @@ fun NewMeApp(
                                 launchSingleTop = true
                                 restoreState = true
                             }
+                        },
+                        onNavigateToRoutines = {
+                            navController.navigate(Screen.Routines.route) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
                     )
                 }

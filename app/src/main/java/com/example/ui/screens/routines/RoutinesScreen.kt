@@ -17,6 +17,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.ui.components.journey.*
@@ -130,7 +132,7 @@ fun StarterPacksDialog(model: RoutinesViewModel, onDismiss: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RoutineEditor(viewModel: NewMeViewModel, existing: RoutineTemplateEntity?, onDismiss: () -> Unit) {
+internal fun RoutineEditor(viewModel: NewMeViewModel, existing: RoutineTemplateEntity?, oneTime: Boolean = false, onDismiss: () -> Unit) {
     val model = viewModel.routines
     val consent = notificationConsent(viewModel)
     val context = LocalContext.current
@@ -138,53 +140,82 @@ private fun RoutineEditor(viewModel: NewMeViewModel, existing: RoutineTemplateEn
     val saving by model.saving.collectAsStateWithLifecycle()
     val schedule = schedules.firstOrNull { it.routineId == existing?.id }
     var title by rememberSaveable { mutableStateOf(existing?.title.orEmpty()) }
-    var category by rememberSaveable { mutableStateOf(existing?.category ?: "MORNING") }
+    var category by rememberSaveable { mutableStateOf(existing?.category ?: if (oneTime) "CUSTOM" else "MORNING") }
     var icon by rememberSaveable { mutableStateOf(existing?.iconKey ?: "sun") }
-    var recurrence by rememberSaveable { mutableStateOf(existing?.recurrence ?: "DAILY") }
+    var recurrence by rememberSaveable { mutableStateOf(existing?.recurrence ?: if (oneTime) "ONCE" else "DAILY") }
+    var startDate by rememberSaveable { mutableStateOf(existing?.startDate ?: LocalDate.now().toString()) }
     var mask by rememberSaveable { mutableIntStateOf(existing?.daysOfWeekMask ?: 127) }
     var monthDay by rememberSaveable { mutableIntStateOf(existing?.dayOfMonth ?: 1) }
     var remind by rememberSaveable { mutableStateOf(schedule?.enabled ?: false) }
     var minute by rememberSaveable { mutableIntStateOf(schedule?.minuteOfDay ?: 540) }
     var sensitive by rememberSaveable { mutableStateOf(schedule?.timeSensitive ?: false) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
-    AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text(stringResource(if (existing == null) R.string.add_routine else R.string.edit_routine)) }, text = {
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            OutlinedTextField(title, { title = it }, label = { Text(stringResource(R.string.title)) }, enabled = !saving, singleLine = true)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                JourneyIcons.keys.take(10).forEach { key -> IconToggleButton(icon == key, { icon = key }) { Icon(JourneyIcons.get(key), key) } }
-            }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("MORNING", "LEAVING_HOME", "AFTER_WORK", "BEFORE_SLEEP", "WEEKLY", "MONTHLY", "CUSTOM").forEach { value ->
-                    FilterChip(category == value, { category = value }, label = { Text(stringResource(categoryLabel(value))) })
+    Dialog(onDismissRequest = { if (!saving) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.widthIn(max = 560.dp).fillMaxWidth(0.94f).heightIn(max = 560.dp), shape = AlertDialogDefaults.shape,
+            color = AlertDialogDefaults.containerColor, tonalElevation = AlertDialogDefaults.TonalElevation) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(stringResource(if (existing != null) R.string.edit_routine else if (oneTime) R.string.add_quest else R.string.add_routine),
+                    style = MaterialTheme.typography.headlineSmall)
+                Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedTextField(title, { title = it }, modifier = Modifier.fillMaxWidth().testTag("routine_title"), label = { Text(stringResource(R.string.title)) }, enabled = !saving, singleLine = true)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        JourneyIcons.keys.take(10).forEach { key -> IconToggleButton(icon == key, { icon = key }) { Icon(JourneyIcons.get(key), key) } }
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("MORNING", "LEAVING_HOME", "AFTER_WORK", "BEFORE_SLEEP", "WEEKLY", "MONTHLY", "CUSTOM").forEach { value ->
+                            FilterChip(category == value, { category = value }, label = { Text(stringResource(categoryLabel(value))) })
+                        }
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf("ONCE" to R.string.repeat_once, "DAILY" to R.string.repeat_daily, "WEEKDAYS" to R.string.repeat_weekdays, "WEEKLY" to R.string.repeat_weekly, "MONTHLY" to R.string.repeat_monthly).forEach { value ->
+                            FilterChip(recurrence == value.first, { recurrence = value.first; if (recurrence == "WEEKLY") mask = 1 shl (LocalDate.now().dayOfWeek.value - 1) }, label = { Text(stringResource(value.second)) })
+                        }
+                    }
+                    Text(stringResource(R.string.start_date), style = MaterialTheme.typography.labelLarge)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        val today = LocalDate.now()
+                        val tomorrow = today.plusDays(1)
+                        val custom = startDate !in setOf(today.toString(), tomorrow.toString())
+                        FilterChip(startDate == today.toString(), { startDate = today.toString() }, enabled = !saving,
+                            label = { Text(stringResource(R.string.filter_today)) }, modifier = Modifier.testTag("routine_start_today"))
+                        FilterChip(startDate == tomorrow.toString(), { startDate = tomorrow.toString() }, enabled = !saving,
+                            label = { Text(stringResource(R.string.start_tomorrow)) }, modifier = Modifier.testTag("routine_start_tomorrow"))
+                        FilterChip(custom, {
+                            val date = LocalDate.parse(startDate)
+                            android.app.DatePickerDialog(context, { _, year, month, day -> startDate = LocalDate.of(year, month + 1, day).toString() },
+                                date.year, date.monthValue - 1, date.dayOfMonth).apply {
+                                datePicker.minDate = today.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                            }.show()
+                        }, enabled = !saving, label = { Text(if (custom) startDate else stringResource(R.string.pick_date)) })
+                    }
+                    if (recurrence in setOf("WEEKDAYS", "WEEKLY")) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        DayOfWeek.entries.forEach { day ->
+                            val bit = 1 shl (day.value - 1)
+                            FilterChip(mask and bit != 0, { mask = if (recurrence == "WEEKLY") bit else mask xor bit }, label = { Text(day.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())) })
+                        }
+                    }
+                    if (recurrence == "MONTHLY") Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { monthDay = (monthDay - 1).coerceAtLeast(1) }) { Icon(Icons.Default.Remove, stringResource(R.string.decrease)) }
+                        Text(stringResource(R.string.month_day, monthDay), Modifier.weight(1f))
+                        IconButton(onClick = { monthDay = (monthDay + 1).coerceAtMost(31) }) { Icon(Icons.Default.Add, stringResource(R.string.increase)) }
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(remind, { remind = it }); Text(stringResource(R.string.reminder), Modifier.weight(1f)) }
+                    if (remind) {
+                        TextButton(onClick = { android.app.TimePickerDialog(context, { _, hour, minutes -> minute = hour * 60 + minutes }, minute / 60, minute % 60, true).show() }) { Text(java.time.LocalTime.ofSecondOfDay(minute * 60L).toString()) }
+                        Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(sensitive, { sensitive = it }); Text(stringResource(R.string.time_sensitive), Modifier.weight(1f)) }
+                    }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                    TextButton(enabled = !saving, modifier = Modifier.testTag("routine_save"), onClick = {
+                        val routine = (existing ?: RoutineTemplateEntity(title = title, startDate = startDate)).copy(title = title.trim(), category = category, iconKey = icon, startDate = startDate,
+                            recurrence = recurrence, daysOfWeekMask = if (recurrence in setOf("ONCE", "DAILY", "MONTHLY")) 127 else mask, dayOfMonth = monthDay)
+                        try { RoutineSchedule.validate(routine); if (remind) consent { model.save(routine, remind, minute, sensitive, onDismiss) } else model.save(routine, remind, minute, sensitive, onDismiss) }
+                        catch (failure: IllegalArgumentException) { error = context.getString(R.string.invalid_routine) }
+                    }) { Text(stringResource(if (saving) R.string.saving else R.string.save)) }
                 }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("DAILY" to R.string.repeat_daily, "WEEKDAYS" to R.string.repeat_weekdays, "WEEKLY" to R.string.repeat_weekly, "MONTHLY" to R.string.repeat_monthly).forEach { value ->
-                    FilterChip(recurrence == value.first, { recurrence = value.first; if (recurrence == "WEEKLY") mask = 1 shl (LocalDate.now().dayOfWeek.value - 1) }, label = { Text(stringResource(value.second)) })
-                }
-            }
-            if (recurrence in setOf("WEEKDAYS", "WEEKLY")) FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                DayOfWeek.entries.forEach { day ->
-                    val bit = 1 shl (day.value - 1)
-                    FilterChip(mask and bit != 0, { mask = if (recurrence == "WEEKLY") bit else mask xor bit }, label = { Text(day.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.getDefault())) })
-                }
-            }
-            if (recurrence == "MONTHLY") Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { monthDay = (monthDay - 1).coerceAtLeast(1) }) { Icon(Icons.Default.Remove, stringResource(R.string.decrease)) }
-                Text(stringResource(R.string.month_day, monthDay), Modifier.weight(1f))
-                IconButton(onClick = { monthDay = (monthDay + 1).coerceAtMost(31) }) { Icon(Icons.Default.Add, stringResource(R.string.increase)) }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(remind, { remind = it }); Text(stringResource(R.string.reminder), Modifier.weight(1f)) }
-            if (remind) {
-                TextButton(onClick = { android.app.TimePickerDialog(context, { _, hour, minutes -> minute = hour * 60 + minutes }, minute / 60, minute % 60, true).show() }) { Text(java.time.LocalTime.ofSecondOfDay(minute * 60L).toString()) }
-                Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(sensitive, { sensitive = it }); Text(stringResource(R.string.time_sensitive), Modifier.weight(1f)) }
-            }
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
-    }, confirmButton = { TextButton(enabled = !saving, onClick = {
-        val routine = (existing ?: RoutineTemplateEntity(title = title, startDate = LocalDate.now().toString())).copy(title = title.trim(), category = category, iconKey = icon,
-            recurrence = recurrence, daysOfWeekMask = if (recurrence in setOf("DAILY", "MONTHLY")) 127 else mask, dayOfMonth = monthDay)
-        try { RoutineSchedule.validate(routine); if (remind) consent { model.save(routine, remind, minute, sensitive, onDismiss) } else model.save(routine, remind, minute, sensitive, onDismiss) }
-        catch (failure: IllegalArgumentException) { error = context.getString(R.string.invalid_routine) }
-    }) { Text(stringResource(if (saving) R.string.saving else R.string.save)) } }, dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
+    }
 }

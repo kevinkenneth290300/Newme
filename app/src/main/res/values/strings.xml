@@ -72,6 +72,8 @@
     <string name="add_my_own">Add my own</string>
     <string name="browse_packs">Starter packs</string>
     <string name="add_routine">Add routine</string>
+    <string name="add_quest">Add quest</string>
+    <string name="see_all_quests">See all %1$d</string>
     <string name="edit_routine">Edit routine</string>
     <string name="delete_routine">Delete routine</string>
     <string name="delete_routine_hint">This routine will not return automatically. Earned XP stays.</string>
@@ -91,10 +93,14 @@
     <string name="category_weekly">Weekly</string>
     <string name="category_monthly">Monthly</string>
     <string name="category_custom">Custom</string>
+    <string name="repeat_once">Once</string>
     <string name="repeat_daily">Daily</string>
     <string name="repeat_weekdays">Weekdays</string>
     <string name="repeat_weekly">Weekly</string>
     <string name="repeat_monthly">Monthly</string>
+    <string name="start_date">Start date</string>
+    <string name="start_tomorrow">Tomorrow</string>
+    <string name="pick_date">Pick a date</string>
     <string name="month_day">Day %1$d</string>
     <string name="decrease">Decrease</string>
     <string name="increase">Increase</string>
@@ -111,7 +117,7 @@
     <string name="companion_goal_met">Your goal is met. Rest counts too.</string>
     <string name="companion_empty">A little space for your next step.</string>
     <string name="companion_next">One manageable step is enough to begin.</string>
-    <string name="goal_exceeds_quests">Goal exceeds available quests</string>
+    <string name="goal_exceeds_quests">Add %1$d more to reach today\'s goal.</string>
     <string name="empty_quests">A fresh page</string>
     <string name="empty_quests_hint">No quests added for this date</string>
     <string name="task_reward">Task · +%1$d XP</string>

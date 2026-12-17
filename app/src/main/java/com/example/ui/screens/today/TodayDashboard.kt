@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,6 +24,7 @@ import com.example.data.model.DayPart
 import com.example.data.repository.BadgeCatalog
 import com.example.ui.components.*
 import com.example.ui.components.journey.*
+import com.example.ui.screens.routines.RoutineEditor
 import com.example.ui.screens.routines.StarterPacksDialog
 import com.example.viewmodel.NewMeViewModel
 import java.time.LocalDate
@@ -30,7 +32,7 @@ import java.time.LocalTime
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, onNavigateToGym: () -> Unit = {}) {
+fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, onNavigateToGym: () -> Unit = {}, onNavigateToRoutines: () -> Unit = {}) {
     val profile by viewModel.userProfile.collectAsStateWithLifecycle()
     val settings by viewModel.appSettings.collectAsStateWithLifecycle()
     val date by viewModel.selectedDate.collectAsStateWithLifecycle()
@@ -48,6 +50,7 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
     var rough by rememberSaveable { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var packs by rememberSaveable { mutableStateOf(false) }
+    var addingQuest by rememberSaveable { mutableStateOf(false) }
     val haptic = rememberJourneyHaptic(settings?.hapticsEnabled == true)
     val canComplete = !LocalDate.parse(date).isAfter(LocalDate.now())
     val due = routines.filter { "ROUTINES" in modules }
@@ -82,13 +85,21 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.todays_quests), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(if (goal.met) R.string.companion_goal_met else if (todayCount == 0) R.string.companion_empty else R.string.companion_next), style = MaterialTheme.typography.bodySmall)
-                    if (goal.exceedsQuests) Text(stringResource(R.string.goal_exceeds_quests), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    if (todayCount > 0 && goal.exceedsQuests) Text(stringResource(R.string.goal_exceeds_quests, (goal.target - todayCount).coerceAtLeast(1)),
+                        modifier = Modifier.testTag("goal_quest_hint"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 if (goal.available) GoalRing(goal.current, goal.target)
             }
         }
+        if (todayCount > 0) item {
+            TextButton(onClick = { viewModel.selectDate(LocalDate.now().toString()); addingQuest = true }, modifier = Modifier.testTag("add_quest")) {
+                Icon(Icons.Default.Add, null)
+                Text(stringResource(R.string.add_quest))
+            }
+        }
         if (todayCount == 0) item {
             EmptyState(stringResource(R.string.empty_quests), stringResource(R.string.empty_quests_hint), PosterSlot.EMPTY_ROUTINES,
+                stringResource(R.string.add_quest), { viewModel.selectDate(LocalDate.now().toString()); addingQuest = true },
                 stringResource(R.string.browse_packs), { packs = true })
         }
         tasks.take(5).forEach { task -> item(key = "task:${task.id}") {
@@ -99,6 +110,12 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
             QuestCard(quest.template.title, stringResource(R.string.routine_reward), quest.template.iconKey, quest.completed,
                 { haptic(); viewModel.routines.toggle(quest.template.id, date, !quest.completed) }, enabled = canComplete)
         } }
+        if (todayCount > 5) item {
+            TextButton(onClick = onNavigateToRoutines, modifier = Modifier.testTag("see_all_quests")) {
+                Text(stringResource(R.string.see_all_quests, todayCount))
+                Icon(Icons.AutoMirrored.Filled.ArrowForward, null)
+            }
+        }
         item {
             Text(stringResource(R.string.quick_log), style = MaterialTheme.typography.titleMedium)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -115,6 +132,7 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
             }
         }
     }
+    if (addingQuest) RoutineEditor(viewModel, null, oneTime = true) { addingQuest = false }
     if (packs) StarterPacksDialog(viewModel.routines) { packs = false }
     if (rough) FallingOffMinimumViableDayDialog({ rough = false }, { reason -> viewModel.applyMinimumViableDay(reason); rough = false })
     if (log == "water") AlertDialog(onDismissRequest = { log = null }, title = { Text(stringResource(R.string.log_water)) }, text = {

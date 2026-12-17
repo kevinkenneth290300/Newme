@@ -15,7 +15,9 @@ import com.example.ui.NavigationRules
 import com.example.ui.Screen
 import com.example.ui.components.journey.CollapsibleSection
 import com.example.ui.screens.onboarding.OnboardingScreen
+import com.example.ui.screens.routines.RoutineEditor
 import com.example.ui.screens.routines.RoutinesScreen
+import com.example.ui.screens.today.TodayScreen
 import com.example.ui.theme.NewMeTheme
 import com.example.viewmodel.NewMeViewModel
 import kotlinx.coroutines.runBlocking
@@ -82,6 +84,89 @@ class JourneyWorkflowTest {
             compose.onNodeWithText("Future synthetic routine").assertDoesNotExist()
             compose.onNodeWithText(application.getString(R.string.filter_all)).performClick()
             compose.onNodeWithText("Future synthetic routine").performScrollTo().assertIsDisplayed()
+        } finally { store.clear() }
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-mdpi")
+    fun `shared quest editor opens with stable defaults`() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-quest-editor", model) }
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+        }
+        try {
+            compose.setContent { NewMeTheme(reducedMotion = true) { RoutineEditor(model, null, oneTime = true) {} } }
+            compose.onNodeWithText(application.getString(R.string.repeat_once)).assertIsSelected()
+            compose.onNodeWithTag("routine_start_today").assertIsSelected()
+            compose.onNodeWithTag("routine_title").assertIsDisplayed()
+            compose.onNodeWithTag("routine_save").assertIsDisplayed()
+        } finally { store.clear() }
+    }
+
+    @Test
+    fun `fresh Today adds a once quest enables routines and rewards once`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-once-quest", model) }
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"), OnboardingPreferences(DailyGoalKind.TASKS, 3))
+            database.settingsDao().save(database.settingsDao().get()!!.copy(enabledModules = "WATER", dashboardSetupDone = true, momentsEnabled = false))
+        }
+        compose.setContent { NewMeTheme(reducedMotion = true) { TodayScreen(model) } }
+        try {
+            await { model.appSettings.value?.enabledModules == "WATER" && model.dailyGoal.value.available }
+            compose.onNodeWithTag("goal_quest_hint").assertDoesNotExist()
+            compose.onNodeWithText("Goal exceeds available quests").assertDoesNotExist()
+            compose.onNodeWithText(application.getString(R.string.add_quest)).performScrollTo().performClick()
+            compose.onNodeWithText(application.getString(R.string.repeat_once)).assertIsSelected()
+            compose.onNodeWithTag("routine_start_today").assertIsSelected()
+            compose.onNodeWithTag("routine_title").performClick().performTextInput("Call the bank")
+            compose.onNodeWithTag("routine_save").performClick()
+            await { runBlocking { database.routineDao().getAll().any { it.title == "Call the bank" } } }
+            val quest = runBlocking { database.routineDao().getAll().single() }
+            assertEquals("ONCE", quest.recurrence)
+            assertEquals("CUSTOM", quest.category)
+            assertEquals("USER", quest.source)
+            assertEquals(LocalDate.now().toString(), quest.startDate)
+            await { model.appSettings.value?.enabledModules?.split(',')?.contains("ROUTINES") == true && model.dailyGoal.value.questsAvailable == 1 }
+            compose.onNodeWithTag("goal_quest_hint").assertTextEquals(application.getString(R.string.goal_exceeds_quests, 2))
+            compose.onNodeWithText("Call the bank").performScrollTo().performClick()
+            await { runBlocking { database.routineDao().completion(quest.id, quest.startDate) != null } }
+            compose.onNodeWithText("Call the bank").performClick()
+            await { runBlocking { database.routineDao().completion(quest.id, quest.startDate) == null } }
+            compose.onNodeWithText("Call the bank").performClick()
+            await { runBlocking { database.routineDao().completion(quest.id, quest.startDate) != null } }
+            assertEquals(10, runBlocking { database.userProfileDao().getUserProfileDirect()!!.currentXp })
+            assertFalse(com.example.data.routine.RoutineSchedule.isDue(quest, LocalDate.now().plusDays(1)))
+        } finally { store.clear() }
+    }
+
+    @Test
+    fun `six due quests show five and see all opens Routines`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-six-quests", model) }
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"), OnboardingPreferences(DailyGoalKind.TASKS, 3))
+            database.settingsDao().save(database.settingsDao().get()!!.copy(enabledModules = "ROUTINES", dashboardSetupDone = true, momentsEnabled = false))
+            for (index in 1..6) database.routineDao().insert(RoutineTemplateEntity(title = "Synthetic quest $index", startDate = LocalDate.now().toString()))
+        }
+        compose.setContent { NewMeTheme(reducedMotion = true) { NewMeApp(model, Screen.Today.route) } }
+        try {
+            await { model.dailyGoal.value.questsAvailable == 6 }
+            for (index in 1..5) {
+                compose.onNodeWithTag("today_dashboard").performScrollToNode(hasText("Synthetic quest $index"))
+                compose.onNodeWithText("Synthetic quest $index").assertIsDisplayed()
+            }
+            compose.onNodeWithText("Synthetic quest 6").assertDoesNotExist()
+            compose.onNodeWithTag("today_dashboard").performScrollToNode(hasTestTag("see_all_quests"))
+            compose.onNodeWithTag("see_all_quests").assertTextEquals(application.getString(R.string.see_all_quests, 6)).performClick()
+            compose.onNodeWithTag("routines_screen").assertIsDisplayed()
+            compose.onNodeWithTag("routines_screen").performScrollToNode(hasText("Synthetic quest 6"))
+            compose.onNodeWithText("Synthetic quest 6").assertIsDisplayed()
         } finally { store.clear() }
     }
 
