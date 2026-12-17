@@ -17,11 +17,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.data.local.entity.ExerciseLogEntity
 import com.example.ui.theme.*
 import com.example.viewmodel.NewMeViewModel
@@ -64,7 +66,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
             ) {
                 Column {
                     Text("GYM & TRAINING", color = NewMePurple, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 0.sp)
-                    Text("Track progressive overload. Lift with intent.", color = NewMeTextSecondary, fontSize = 12.sp)
+                    Text(stringResource(R.string.gym_session_subtitle), color = NewMeTextSecondary, fontSize = 12.sp)
                 }
 
                 Surface(
@@ -83,7 +85,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
             }
         }
 
-        // Active Split Selector & Overview Card
+        // Session overview card
         item {
             Surface(
                 color = NewMeSurface,

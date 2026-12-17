@@ -54,6 +54,7 @@
     <string name="nav_routines">Routines</string>
     <string name="nav_plan">Plan</string>
     <string name="nav_gym">Gym</string>
+    <string name="gym_session_subtitle">Log your session. Lift with intent.</string>
     <string name="nav_progress">Progress</string>
     <string name="nav_settings">Settings</string>
     <string name="back">Back</string>
