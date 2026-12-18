@@ -384,6 +384,30 @@ with a fixed `-Duser.timezone` offset. Counts are from the fresh test XML.
 | `WorkoutPlanRepository.savePlan` | [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L27) |
 | `WorkoutPlanRepository.weekProgress` | [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L42) |
 
+## Release C Inventory
+
+The fresh C1 baseline on `release-c` matched C0: 140 tests across 12 suites,
+0 failures, 0 errors, 0 skipped. The coach reuses these Release B APIs as shipped.
+
+| Source | Verified signature |
+| --- | --- |
+| [CoachProfile.kt](../app/src/main/java/com/example/data/coach/CoachProfile.kt#L50) | `CoachProfile.from(profile: UserProfileEntity, settings: AppSettingsEntity?): CoachProfile` |
+| [CoachProfile.kt](../app/src/main/java/com/example/data/coach/CoachProfile.kt#L17) | `DietPreference.parse(stored: String?): DietPreference` |
+| [NewMeRepository.kt](../app/src/main/java/com/example/data/repository/NewMeRepository.kt#L99) | `suspend NewMeRepository.saveMealPreferences(diet: DietPreference, avoided: List<String>, suggestsMeals: Boolean): Unit` |
+| [WeightTrends.kt](../app/src/main/java/com/example/data/repository/WeightTrends.kt#L25) | `WeightTrends.compute(measurements: List<BodyMeasurementEntity>, today: LocalDate, window: TrendWindow, targetKg: Float?): WeightTrend` |
+| [NewMeRepository.kt](../app/src/main/java/com/example/data/repository/NewMeRepository.kt#L425) | `suspend NewMeRepository.logWeight(date: String, kg: Float): Unit` |
+| [MealCatalogue.kt](../app/src/main/java/com/example/data/nutrition/MealCatalogue.kt#L42) | `MealCatalogue.all: List<CatalogMeal>` |
+| [MealSelector.kt](../app/src/main/java/com/example/data/nutrition/MealSelector.kt#L31) | `MealSelector.suggest(slot: MealSlot, budget: MacroBudget, prefs: FoodPrefs, recentIds: List<String>, date: LocalDate, exclude: Set<String> = emptySet()): MealSuggestion?` |
+| [MealSelector.kt](../app/src/main/java/com/example/data/nutrition/MealSelector.kt#L42) | `MealSelector.planDay(date: LocalDate, calorieTarget: Int, proteinTarget: Int, prefs: FoodPrefs, recentIds: List<String>): List<MealSuggestion>` |
+| [NewMeRepository.kt](../app/src/main/java/com/example/data/repository/NewMeRepository.kt#L230) | `suspend NewMeRepository.planMeals(date: String, force: Boolean = false): Boolean` |
+| [NewMeRepository.kt](../app/src/main/java/com/example/data/repository/NewMeRepository.kt#L243) | `suspend NewMeRepository.swapMeal(meal: MealPlanEntity): Boolean` |
+| [DailyProgressRepository.kt](../app/src/main/java/com/example/data/repository/DailyProgressRepository.kt#L27) | `DailyProgressRules.calories(records: DayRecords): CalorieProgress` |
+| [WorkoutPlanRules.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRules.kt#L9) | `WorkoutPlanRules.plannedFor(rows: List<WorkoutPlanDayEntity>, date: LocalDate): PlannedWorkout?` |
+| [WorkoutPlanRules.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRules.kt#L18) | `WorkoutPlanRules.suggestLayout(workoutsPerWeek: Int): Map<Int, PlannedWorkout>` |
+| [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L18) | `suspend WorkoutPlanRepository.plannedFor(date: LocalDate): PlannedWorkout?` |
+| [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L27) | `suspend WorkoutPlanRepository.savePlan(days: Map<Int, PlannedWorkout?>): Unit` |
+| [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L42) | `suspend WorkoutPlanRepository.weekProgress(date: LocalDate): WorkoutWeekProgress` |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
