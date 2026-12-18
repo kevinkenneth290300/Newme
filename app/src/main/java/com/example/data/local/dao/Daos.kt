@@ -72,6 +72,9 @@ interface NutritionDao {
     @Query("SELECT * FROM meal_plans WHERE date = :date ORDER BY id ASC")
     suspend fun getMealsForDateDirect(date: String): List<MealPlanEntity>
 
+    @Query("SELECT * FROM meal_plans WHERE date BETWEEN :from AND :to ORDER BY date, id")
+    suspend fun getMealsBetween(from: String, to: String): List<MealPlanEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertMeal(meal: MealPlanEntity): Long
 

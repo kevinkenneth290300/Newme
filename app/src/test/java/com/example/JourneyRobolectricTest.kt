@@ -13,6 +13,7 @@ import com.example.data.local.NewMeDatabase
 import com.example.data.local.SummaryTracking
 import com.example.data.local.entity.*
 import com.example.data.moment.MomentsRepository
+import com.example.data.nutrition.MealCatalogue
 import com.example.data.repository.*
 import com.example.data.routine.RoutinesRepository
 import com.example.data.reminder.ReminderRepository
@@ -145,6 +146,63 @@ class JourneyRobolectricTest {
             repository.resetAllData()
             store.restore(prepared)
             assertEquals(expected, db.userProfileDao().getUserProfileDirect())
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `opening an unrecorded past day never creates suggested meals`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val repository = NewMeRepository(db, clock)
+            val yesterday = LocalDate.now(clock).minusDays(1).toString()
+            repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", usesRecommendedPlan = true, startDate = yesterday))
+            assertTrue(db.nutritionDao().getMealsForDateDirect(yesterday).isEmpty())
+            repository.ensureDateInitialized(yesterday)
+            assertTrue("Browsing yesterday must not invent a meal plan", db.nutritionDao().getMealsForDateDirect(yesterday).isEmpty())
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `only opted-in today seeds a confirmed vegan menu`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val repository = NewMeRepository(db, clock)
+            val today = LocalDate.now(clock)
+            val vegan = UserProfileEntity(name = "Synthetic User", dietaryPreference = "Vegan", dietConfirmed = true, avoidedFoods = "tofu")
+            repository.completeOnboarding(vegan)
+            assertTrue(db.nutritionDao().getMealsForDateDirect(today.toString()).isEmpty())
+            repository.resetAllData()
+            repository.completeOnboarding(vegan.copy(usesRecommendedPlan = true))
+            val meals = db.nutritionDao().getMealsForDateDirect(today.toString())
+            assertTrue(meals.size >= 3)
+            assertTrue(meals.all { row -> MealCatalogue.all.any { it.name == row.name && it.minDiet == DietPreference.VEGAN && "firm tofu" !in it.ingredients } })
+            assertFalse(repository.planMeals(today.toString()))
+            assertEquals(meals, db.nutritionDao().getMealsForDateDirect(today.toString()))
+            val tomorrow = today.plusDays(1).toString()
+            repository.ensureDateInitialized(tomorrow)
+            assertTrue(db.nutritionDao().getMealsForDateDirect(tomorrow).isEmpty())
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `meal swap preserves slot and cannot replace manual or completed rows`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val repository = NewMeRepository(db, clock)
+            val today = LocalDate.now(clock).toString()
+            repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", usesRecommendedPlan = true))
+            val original = db.nutritionDao().getMealsForDateDirect(today).first { it.slot == "Lunch" }
+            val manual = original.copy(id = 0, name = "My lunch", source = "Manual")
+            val manualId = repository.addMeal(manual)
+            assertFalse(repository.swapMeal(manual.copy(id = manualId)))
+            assertEquals(manual.copy(id = manualId), db.nutritionDao().getMeal(manualId))
+            assertTrue(repository.swapMeal(original))
+            val swapped = checkNotNull(db.nutritionDao().getMeal(original.id))
+            assertEquals(original.slot, swapped.slot)
+            assertNotEquals(original.name, swapped.name)
+            repository.toggleMealCompleted(swapped)
+            assertFalse(repository.swapMeal(swapped))
+            assertEquals(swapped.copy(isCompleted = true), db.nutritionDao().getMeal(original.id))
         } finally { db.close() }
     }
 

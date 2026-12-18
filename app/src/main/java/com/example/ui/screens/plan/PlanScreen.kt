@@ -25,12 +25,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.coach.DietPreference
 import com.example.data.local.entity.MealPlanEntity
 import com.example.data.local.entity.MealPrepItemEntity
 import com.example.data.local.entity.SupplementEntity
+import com.example.data.nutrition.MealSuggestion
 import com.example.ui.components.QuickProteinDialog
 import com.example.ui.theme.*
 import com.example.viewmodel.NewMeViewModel
+import java.time.LocalDate
 
 @Composable
 fun PlanScreen(viewModel: NewMeViewModel) {
@@ -45,6 +48,7 @@ fun PlanScreen(viewModel: NewMeViewModel) {
     val savingMealPreferences by viewModel.savingMealPreferences.collectAsStateWithLifecycle()
 
     var showMealPreferences by rememberSaveable { mutableStateOf(false) }
+    var planAfterPreferences by rememberSaveable { mutableStateOf(false) }
     var showAddMealDialog by remember { mutableStateOf(false) }
     var editingMeal by remember { mutableStateOf<MealPlanEntity?>(null) }
     var showQuickProteinDialog by remember { mutableStateOf(false) }
@@ -183,34 +187,14 @@ fun PlanScreen(viewModel: NewMeViewModel) {
                         }
                     }
 
-                    // Indian Foundation Blueprint Banner
-                    if (userProfile?.usesRecommendedPlan == true) {
+                    userProfile?.let { profile ->
                         item {
-                            Surface(
-                                color = NewMeSurfaceVariant,
-                                shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(1.dp, NewMeTertiary.copy(alpha = 0.5f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(modifier = Modifier.padding(14.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text("🇮🇳", fontSize = 16.sp)
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            "INDIAN FOUNDATION PROTOCOL (${userProfile?.dietaryPreference?.uppercase() ?: "VEGETARIAN"})",
-                                            color = NewMeTertiary,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Black,
-                                            letterSpacing = 0.sp
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    Text(
-                                        "• Breakfast: 25-30g protein anchor (Besan Chilla / Eggs / Whey)\n• Lunch: Generous Dal Bowl + 200g Seasonal Sabzi + Curd\n• Dinner: Protein Focus (Paneer / Soya / Lean meat) + Salad",
-                                        color = NewMeTextSecondary,
-                                        fontSize = 11.sp,
-                                        lineHeight = 16.sp
-                                    )
+                            val diet = if (profile.dietConfirmed) DietPreference.parse(profile.dietaryPreference) else DietPreference.VEGETARIAN
+                            OutlinedCard(Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    Text(stringResource(R.string.meal_plan_summary, meals.sumOf { it.approxCalories }, meals.sumOf { it.proteinGrams },
+                                        profile.calorieTarget, profile.proteinTargetGrams, stringResource(diet.labelResource())))
+                                    if (!profile.dietConfirmed) Text(stringResource(R.string.meal_plan_assumption), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }
@@ -250,22 +234,21 @@ fun PlanScreen(viewModel: NewMeViewModel) {
                                     modifier = Modifier.padding(18.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    Text("No Meals Planned for Today", color = NewMeTextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    Text(
-                                        "Start by adding your first meal or populate recommended Indian foundation meals with high protein and 200g veg anchors.",
-                                        color = NewMeTextMuted,
-                                        fontSize = 11.sp,
-                                        lineHeight = 15.sp
-                                    )
+                                    Text(stringResource(R.string.no_planned_meals), color = NewMeTextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                     Spacer(modifier = Modifier.height(12.dp))
                                     Button(
-                                        onClick = { viewModel.applyIndianFoundationMeals() },
+                                        onClick = {
+                                            if (userProfile?.dietConfirmed == true) viewModel.planMyMeals() else {
+                                                planAfterPreferences = true
+                                                showMealPreferences = true
+                                            }
+                                        },
+                                        enabled = userProfile != null,
                                         colors = ButtonDefaults.buttonColors(containerColor = NewMePrimary),
                                         shape = RoundedCornerShape(8.dp),
-                                        modifier = Modifier.testTag("apply_foundation_meals_button")
+                                        modifier = Modifier.testTag("plan_my_meals")
                                     ) {
-                                        Text("LOAD INDIAN FOUNDATION MEALS", color = NewMePrimaryDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                        Text(stringResource(R.string.plan_my_meals), color = NewMePrimaryDark, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                                     }
                                 }
                             }
@@ -279,7 +262,10 @@ fun PlanScreen(viewModel: NewMeViewModel) {
                             onToggle = { viewModel.toggleMealCompleted(meal) },
                             onEdit = { editingMeal = meal },
                             onDuplicate = { viewModel.duplicateMeal(meal) },
-                            onDelete = { viewModel.deleteMeal(meal) }
+                            onDelete = { viewModel.deleteMeal(meal) },
+                            onSwap = if (!meal.isCompleted && meal.source == MealSuggestion.SUGGESTED_PLAN && meal.date >= LocalDate.now().toString()) {
+                                { viewModel.swapMeal(meal) }
+                            } else null
                         )
                     }
                 }
@@ -434,8 +420,12 @@ fun PlanScreen(viewModel: NewMeViewModel) {
 
     // Dialogs
     if (showMealPreferences) userProfile?.let { profile ->
-        MealPreferencesDialog(profile, savingMealPreferences, onDismiss = { showMealPreferences = false }) { diet, avoided, suggest ->
-            viewModel.saveMealPreferences(diet, avoided, suggest) { showMealPreferences = false }
+        MealPreferencesDialog(profile, savingMealPreferences, onDismiss = { showMealPreferences = false; planAfterPreferences = false }) { diet, avoided, suggest ->
+            viewModel.saveMealPreferences(diet, avoided, suggest) {
+                showMealPreferences = false
+                if (planAfterPreferences) viewModel.planMyMeals()
+                planAfterPreferences = false
+            }
         }
     }
     if (showQuickProteinDialog) {
@@ -517,7 +507,8 @@ private fun MealCard(
     onToggle: () -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onSwap: (() -> Unit)?
 ) {
     Surface(
         color = if (meal.isCompleted) NewMeSurfaceVariant else NewMeSurface,
@@ -531,7 +522,7 @@ private fun MealCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(
                         checked = meal.isCompleted,
                         onCheckedChange = { onToggle() },
@@ -574,6 +565,11 @@ private fun MealCard(
                 MacroTag(label = "CARBS", value = "${meal.carbsGrams}g", color = NewMeSecondary)
                 MacroTag(label = "FATS", value = "${meal.fatsGrams}g", color = NewMeTertiary)
                 MacroTag(label = "CALORIES", value = "~${meal.approxCalories} kcal", color = NewMeTextSecondary)
+            }
+            if (onSwap != null) TextButton(onClick = onSwap, modifier = Modifier.align(Alignment.End).testTag("swap_meal_${meal.id}")) {
+                Icon(Icons.Default.SwapHoriz, null)
+                Spacer(Modifier.width(4.dp))
+                Text(stringResource(R.string.swap_meal))
             }
         }
     }

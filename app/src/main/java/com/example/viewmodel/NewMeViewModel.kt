@@ -427,70 +427,14 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun applyIndianFoundationMeals() {
-        val isVeg = userProfile.value?.dietaryPreference?.contains("Non", ignoreCase = true) != true
+    fun planMyMeals() {
         val date = _selectedDate.value
+        writes.launch { repository.planMeals(date) }
+    }
+
+    fun swapMeal(meal: MealPlanEntity) {
         writes.launch {
-            repository.addMeal(
-                MealPlanEntity(
-                    date = date,
-                    slot = "Morning",
-                    name = if (isVeg) "Besan Paneer Chilla" else "Egg Bhurji & Multigrain Roti",
-                    time = "08:30 AM",
-                    foodsDescription = if (isVeg) "2 Besan chillas with 60g paneer filling + mint coriander chutney" else "3 whole eggs bhurji with onions and tomatoes + 1 multigrain roti",
-                    approxCalories = 360,
-                    proteinGrams = 28,
-                    carbsGrams = 32,
-                    fatsGrams = 12,
-                    isCompleted = false,
-                    source = "Recommended Plan"
-                )
-            )
-            repository.addMeal(
-                MealPlanEntity(
-                    date = date,
-                    slot = "Lunch",
-                    name = "Foundation Dal Bowl & Sabzi",
-                    time = "01:30 PM",
-                    foodsDescription = "1 generous bowl yellow dal / rajma + 200g seasonal vegetable sabzi + 100g fresh curd",
-                    approxCalories = 450,
-                    proteinGrams = 26,
-                    carbsGrams = 55,
-                    fatsGrams = 14,
-                    isCompleted = false,
-                    source = "Recommended Plan"
-                )
-            )
-            repository.addMeal(
-                MealPlanEntity(
-                    date = date,
-                    slot = "Post-workout",
-                    name = "Protein Booster Anchor",
-                    time = "05:30 PM",
-                    foodsDescription = "1 scoop Whey Protein in water or roasted chana / sattu drink",
-                    approxCalories = 180,
-                    proteinGrams = 24,
-                    carbsGrams = 10,
-                    fatsGrams = 3,
-                    isCompleted = false,
-                    source = "Recommended Plan"
-                )
-            )
-            repository.addMeal(
-                MealPlanEntity(
-                    date = date,
-                    slot = "Dinner",
-                    name = if (isVeg) "Paneer / Soya Tikka & Green Salad" else "Grilled Chicken Breast & Steamed Veg",
-                    time = "08:30 PM",
-                    foodsDescription = if (isVeg) "150g grilled low-fat paneer / spiced soya chunks + cucumber tomato salad" else "160g tandoori / pan-seared chicken breast + tossed green salad",
-                    approxCalories = 390,
-                    proteinGrams = 32,
-                    carbsGrams = 18,
-                    fatsGrams = 14,
-                    isCompleted = false,
-                    source = "Recommended Plan"
-                )
-            )
+            if (!repository.swapMeal(meal)) _operationError.value = getApplication<Application>().getString(com.example.R.string.no_meal_swap)
         }
     }
 

@@ -240,6 +240,45 @@ install Release B on a phone until the in-place upgrade and encrypted backup
 round-trip checks (rows 1 and 6 of [RELEASE_A_CHECKLIST.md](RELEASE_A_CHECKLIST.md))
 pass. No device checks were performed in B1.
 
+## Release B implementation checks
+
+| Checkpoint | Focused result | Full tests | Lint errors / warnings | Debug APK bytes |
+| --- | --- | ---: | ---: | ---: |
+| B2 (`92d8749`) | 25 migration, backup and database tests passed | 92 | 0 / 43 | 23,238,428 |
+| B3 (`aa0e16f`) | 5 profile and 3 preference workflow tests passed | 100 | 0 / 43 | 23,381,138 |
+| B4 (`0561d9a`) | 15 trend and 3 repository/UI quick-weight tests passed | 118 | 0 / 43 | 23,386,098 |
+
+These full runs had zero failures, errors or skips. B2 left released schemas
+4-8 unchanged and bundled the new schema 9 in the APK. B3 left preferences
+unconfirmed until saved or selected in meal-idea onboarding. B4 preserves
+the other measurements and notes on a quick weight update.
+
+### B5 meal catalogue and selection
+
+The 57 bundled recipes use approximate ingredient portions and USDA FoodData
+Central staple values. The previous chicken stir-fry lunch (440 listed kcal;
+308 from its macros) and grilled chicken dinner (310 listed kcal; 240 from
+its macros) were replaced with portion-derived grilled chicken and sabzi, and
+grilled chicken and greens with roti. The dal, paneer and egg recipes were
+recomputed from their listed portions; the whey-only dinner was not included.
+All 57 entries passed the energy and diet-tag checks.
+
+Protein coverage below is minimum / mean percent of the synthetic 90 g target
+over 14 days per case. It measures the selector, not individual nutrition
+needs. All 336 planned days met the calorie and rotation checks.
+
+| Diet | 1,300 kcal | 1,500 kcal | 1,800 kcal | 2,000 kcal | 2,400 kcal | 3,000 kcal |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Vegan | 58 / 75 | 85 / 94 | 103 / 115 | 106 / 122 | 125 / 135 | 157 / 178 |
+| Vegetarian | 58 / 75 | 74 / 97 | 93 / 112 | 106 / 120 | 125 / 135 | 151 / 177 |
+| Eggetarian | 60 / 75 | 91 / 97 | 95 / 110 | 104 / 115 | 118 / 130 | 140 / 177 |
+| Non-vegetarian | 60 / 76 | 92 / 99 | 102 / 122 | 117 / 130 | 118 / 143 | 160 / 199 |
+
+The past-date test failed on the old planner: opening yesterday created meals.
+The same test passed with today-only seeding. Both planning entry points now
+use the selector. The focused run also confirmed vegan filtering, safe swaps,
+and preservation of manual and completed meals.
+
 ## Lint Triage
 
 Current A6 warnings are unchanged from A2 and are recorded, not suppressed.

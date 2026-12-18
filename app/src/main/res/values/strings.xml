@@ -293,6 +293,12 @@
     <string name="daily_target">Daily target</string>
     <string name="meal_ideas">Meal ideas</string>
     <string name="meal_preferences">Meal preferences</string>
+    <string name="meal_plan_summary">Planned: %1$d kcal, %2$d g protein. Targets: %3$d kcal, %4$d g protein. Diet: %5$s.</string>
+    <string name="meal_plan_assumption">Assuming vegetarian. Change it in Meal preferences.</string>
+    <string name="no_planned_meals">No meals planned for this date</string>
+    <string name="plan_my_meals">Plan my meals</string>
+    <string name="swap_meal">Swap</string>
+    <string name="no_meal_swap">No other suggestion matches your preferences for this meal.</string>
     <string name="check_meal_preferences">Check your food preferences so meal ideas fit you.</string>
     <string name="diet_vegan">Vegan</string>
     <string name="diet_vegetarian">Vegetarian</string>
