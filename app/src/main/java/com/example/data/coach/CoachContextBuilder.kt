@@ -42,7 +42,7 @@ class CoachContextBuilder(private val database: NewMeDatabase, private val clock
         }
         CoachContext(
             date, name, questList.take(25).map { it.copy(title = it.title.take(40)) }, questList.size, questList.count { !it.done },
-            records.nutrition.meals.map { CoachMeal(it.slot.take(32), it.name.take(80), it.approxCalories.takeIf { kcal -> kcal > 0 }, it.isCompleted) },
+            coachMeals(records),
             DailyProgressRules.goal(records).takeIf(DailyGoalProgress::available), nutrition, workout(records, date), week, month,
             user?.let { CoachStreak(it.currentStreak, it.longestStreak, it.currentXp, it.currentLevel) },
             summaries.map { CoachDay(it.date, it.goalMet, it.tasksDone, it.tasksTotal, it.xpEarned, moods[it.date]) },
@@ -73,8 +73,9 @@ class CoachContextBuilder(private val database: NewMeDatabase, private val clock
 
     internal suspend fun workout(records: DayRecords, date: LocalDate): CoachWorkout {
         val week = planner.weekProgress(date)
+        val weekTarget = week.target.takeIf { it > 0 && database.userProfileDao().getUserProfileDirect()?.isOnboarded == true }
         return CoachWorkout(planner.plannedFor(date), records.movement.workout?.isCompleted == true,
-            week.completed, week.target.takeIf { it > 0 })
+            week.completed, weekTarget)
     }
 
     internal suspend fun moods(from: String, to: String, summaries: List<DaySummaryEntity>): Map<String, CoachMood> {
@@ -86,6 +87,10 @@ class CoachContextBuilder(private val database: NewMeDatabase, private val clock
     }
 
     private fun fixedChoice(value: String?, vararg options: String): String? = options.firstOrNull { it.equals(value, ignoreCase = true) }
+}
+
+internal fun coachMeals(records: DayRecords): List<CoachMeal> = records.nutrition.meals.map {
+    CoachMeal(it.slot.take(32), it.name.take(80), it.approxCalories.takeIf { kcal -> kcal > 0 }, it.isCompleted)
 }
 
 internal fun nutrition(records: DayRecords): CoachNutrition {

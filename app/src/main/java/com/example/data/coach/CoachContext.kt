@@ -16,7 +16,9 @@ data class CoachQuest(val id: Long, val kind: CoachQuestKind, val title: String,
 data class CoachMeal(val slot: String, val name: String, val kcal: Int?, val done: Boolean)
 data class CoachMetric(val logged: Int?, val target: Int?)
 data class CoachNutrition(val protein: CoachMetric, val water: CoachMetric, val sleep: CoachMetric, val calories: CalorieProgress)
-data class CoachWorkout(val planned: PlannedWorkout?, val done: Boolean, val weekDone: Int, val weekTarget: Int?)
+data class CoachWorkout(val planned: PlannedWorkout?, val done: Boolean, val weekDone: Int, val weekTarget: Int?) {
+    val restDay: Boolean get() = planned?.isRest == true
+}
 data class CoachStreak(val current: Int, val longest: Int, val xp: Int, val level: Int)
 data class CoachDay(val date: String, val goalMet: Boolean, val tasksDone: Int, val tasksTotal: Int, val xp: Int, val mood: CoachMood?)
 data class CoachSignals(val diet: DietPreference?, val tone: CompanionTone, val goal: NutritionGoal?, val reason: String?, val workType: String?)

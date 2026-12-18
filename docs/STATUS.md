@@ -436,6 +436,31 @@ checks that private tracking, reflection and free-form profile text stay out.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,107,512-byte debug APK |
 
+## Release C3 Read Tools
+
+Eight typed tools return recorded data or an explicit unknown. Misses include
+unopened days and use the scheduled versions from those dates. Meal ideas
+share the Plan screen's dietary preferences and recent-meal inputs, use the
+remaining targets, and flag an assumed diet or partial calorie total. The
+empty and populated tests verify all tools leave every table's counts unchanged.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| Focused coach context, reads and meal selector tests | Passed | 13 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:testDebugUnitTest` | Passed | 156 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,201,905-byte debug APK |
+
+## Release C4 Write Blocker
+
+No coach writes are implemented. The prescribed food write and undo paths
+cannot also redo the same event without awarding XP again. `logProteinFood`
+inserts a new auto-incremented ID and awards `protein:<id>`; `deleteProteinLog`
+removes the log, not the reward. A new call on redo earns a reward with a new
+ID, while retrying the original action ID must remain a no-op. The proposed
+resolution is a repository redo path that restores the original record and
+keeps its existing reward key, without changing the schema or removing XP.
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on

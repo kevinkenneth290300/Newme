@@ -100,12 +100,6 @@ class CoachContextTest {
         }
     }
 
-    private fun withDatabase(block: suspend (NewMeDatabase) -> Unit) = runBlocking {
-        val app = ApplicationProvider.getApplicationContext<Context>()
-        val db = Room.inMemoryDatabaseBuilder(app, NewMeDatabase::class.java).build()
-        try { block(db) } finally { db.close() }
-    }
-
     private fun golden(name: String): String = checkNotNull(javaClass.getResourceAsStream("/coach/context_$name.json"))
         .bufferedReader().use { it.readText().trimEnd() }
 
@@ -113,14 +107,21 @@ class CoachContextTest {
         MealPlanEntity(date = date, slot = slot, name = name, time = "", foodsDescription = "",
             approxCalories = kcal, proteinGrams = protein, carbsGrams = 0, fatsGrams = 0, isCompleted = done)
 
-    private fun tableCounts(db: NewMeDatabase): Map<String, Int> {
-        val sql = db.openHelper.readableDatabase
-        val names = sql.query("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").use { cursor ->
-            buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
-        }
-        return names.associateWith { table -> sql.query("SELECT COUNT(*) FROM `${table.replace("`", "``")}`").use { cursor ->
-            check(cursor.moveToFirst())
-            cursor.getInt(0)
-        } }
+}
+
+internal fun withDatabase(block: suspend (NewMeDatabase) -> Unit) = runBlocking {
+    val app = ApplicationProvider.getApplicationContext<Context>()
+    val db = Room.inMemoryDatabaseBuilder(app, NewMeDatabase::class.java).build()
+    try { block(db) } finally { db.close() }
+}
+
+internal fun tableCounts(db: NewMeDatabase): Map<String, Int> {
+    val sql = db.openHelper.readableDatabase
+    val names = sql.query("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").use { cursor ->
+        buildList { while (cursor.moveToNext()) add(cursor.getString(0)) }
     }
+    return names.associateWith { table -> sql.query("SELECT COUNT(*) FROM `${table.replace("`", "``")}`").use { cursor ->
+        check(cursor.moveToFirst())
+        cursor.getInt(0)
+    } }
 }

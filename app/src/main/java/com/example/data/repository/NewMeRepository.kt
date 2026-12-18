@@ -10,12 +10,13 @@ import com.example.data.local.entity.*
 import com.example.data.model.OnboardingPreferences
 import com.example.data.model.DailyGoalKind
 import com.example.data.model.ActivityKind
-import com.example.data.nutrition.FoodPrefs
 import com.example.data.nutrition.MacroBudget
 import com.example.data.nutrition.MealCatalogue
 import com.example.data.nutrition.MealSelector
 import com.example.data.nutrition.MealSlot
 import com.example.data.nutrition.MealSuggestion
+import com.example.data.nutrition.foodPrefs
+import com.example.data.nutrition.recentMealIds
 import com.example.data.workout.WorkoutPlanRules
 import com.example.util.NutritionCalculator
 import com.example.util.DeviceClock
@@ -233,7 +234,7 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
         if (existing.isNotEmpty() && !force) return@withTransaction false
         val profile = mealProfile() ?: return@withTransaction false
         val usedSlots = existing.mapNotNull { MealSlot.fromStored(it.slot) }.toSet()
-        val suggestions = MealSelector.planDay(day, profile.calorieTarget, profile.proteinTargetGrams, profile.foodPrefs(), recentMealIds(day))
+        val suggestions = MealSelector.planDay(day, profile.calorieTarget, profile.proteinTargetGrams, profile.foodPrefs(), nutritionDao.recentMealIds(day))
             .filterNot { it.meal.slot in usedSlots }.map { it.toEntity(date) }
         if (suggestions.isEmpty()) return@withTransaction false
         nutritionDao.insertMeals(suggestions)
@@ -248,18 +249,13 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
         val profile = mealProfile() ?: return@withTransaction false
         val excluded = nutritionDao.getMealsForDateDirect(stored.date).mapNotNull { MealCatalogue.idFor(it.name) }.toSet()
         val replacement = MealSelector.suggest(slot, MacroBudget(stored.approxCalories, stored.proteinGrams),
-            profile.foodPrefs(), recentMealIds(day), day, excluded) ?: return@withTransaction false
+            profile.foodPrefs(), nutritionDao.recentMealIds(day), day, excluded) ?: return@withTransaction false
         nutritionDao.updateMeal(replacement.toEntity(stored.date).copy(id = stored.id, slot = stored.slot, time = stored.time))
         true
     }
 
     private suspend fun mealProfile(): CoachProfile? = userProfileDao.getUserProfileDirect()?.takeIf { it.isOnboarded }
         ?.let { CoachProfile.from(it, database.settingsDao().get()) }
-
-    private fun CoachProfile.foodPrefs() = FoodPrefs(if (dietConfirmed) diet else DietPreference.VEGETARIAN, avoidedFoods)
-
-    private suspend fun recentMealIds(day: LocalDate): List<String> =
-        nutritionDao.getMealsBetween(day.minusDays(3).toString(), day.minusDays(1).toString()).mapNotNull { MealCatalogue.idFor(it.name) }
 
     suspend fun toggleMealCompleted(meal: MealPlanEntity) = database.withTransaction {
         val stored = nutritionDao.getMeal(meal.id) ?: return@withTransaction

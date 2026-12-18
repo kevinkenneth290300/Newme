@@ -28,6 +28,9 @@ data class MealSuggestion(val meal: CatalogMeal, val servings: Float) {
 object MealSelector {
     private val servingSizes = listOf(0.75f, 1f, 1.25f, 1.5f)
 
+    internal fun fitsWithinOneStep(suggestion: MealSuggestion, budget: MacroBudget): Boolean =
+        suggestion.kcal <= budget.kcal.toLong() + (suggestion.meal.kcal * (servingSizes[1] - servingSizes[0])).roundToInt()
+
     fun suggest(slot: MealSlot, budget: MacroBudget, prefs: FoodPrefs, recentIds: List<String>, date: LocalDate,
         exclude: Set<String> = emptySet()): MealSuggestion? {
         val scored = candidates(slot, prefs, recentIds, exclude).map { meal ->

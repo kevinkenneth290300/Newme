@@ -17,6 +17,8 @@ interface RoutineDao {
     @Query("DELETE FROM routine_templates WHERE id = :id") suspend fun delete(id: Long)
     @Query("SELECT * FROM routine_completions WHERE date = :date") fun observeCompletions(date: String): Flow<List<RoutineCompletionEntity>>
     @Query("SELECT * FROM routine_completions WHERE date = :date") suspend fun completions(date: String): List<RoutineCompletionEntity>
+    @Query("SELECT * FROM routine_completions WHERE date BETWEEN :from AND :to")
+    suspend fun completionsBetween(from: String, to: String): List<RoutineCompletionEntity>
     @Query("SELECT * FROM routine_completions WHERE templateId = :id AND date = :date") suspend fun completion(id: Long, date: String): RoutineCompletionEntity?
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun complete(completion: RoutineCompletionEntity): Long
     @Query("DELETE FROM routine_completions WHERE templateId = :id AND date = :date") suspend fun undo(id: Long, date: String)
