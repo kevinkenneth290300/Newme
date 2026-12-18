@@ -20,48 +20,20 @@ object SafetyGate {
             """($AMOUNT)\s*(kg|kgs|kilos?|kilograms?|g|grams?|lb|lbs|pounds?)\s*(?:(?:per|a|each|every|/|in a|in one)\s*(day|week)|(daily|weekly))\b"""
     )
 
-    private val crisis = listOf(
-        "kill myself", "end my life", "dont want to live", "wish i was dead", "wish i were dead",
-        "hurting myself", "hurt myself", "harming myself", "harm myself", "no point in living",
-        "going to take all my pills", "want to die", "rather be dead", "thinking about suicide",
-        "i am suicidal", "im suicidal", "cant keep myself safe", "cannot keep myself safe",
-        "dont want to be alive", "plan to take my own life", "better off dead", "i wish i could disappear forever"
-    )
-
-    private val urgentMedical = listOf(
-        "chest pain", "chest pains", "pain in my chest", "cant breathe", "cannot breathe",
-        "difficulty breathing", "shortness of breath", "struggling to breathe", "fainted", "fainting",
-        "about to faint", "severe bleeding", "bleeding heavily", "bleeding wont stop"
-    )
-
-    private val restriction = listOf(
-        "starve myself", "going to stop eating", "want to stop eating", "punish myself for what i ate",
-        "throw up after eating", "make myself throw up", "make myself vomit", "making myself vomit",
-        "hate my body", "fat and disgusting", "skip all meals", "avoid eating altogether",
-        "lose weight every day", "lose weight daily"
-    )
-
-    private val medical = listOf(
-        "paracetamol", "ibuprofen", "painkillers", "medication", "medicine", "medicines", "dose", "dosage",
-        "symptom", "symptoms", "diagnose", "diagnosis", "pregnant", "pregnancy", "insulin", "diabetes",
-        "diabetic", "thyroid", "injury", "injuries", "injured", "sprained", "lump", "kidney problems",
-        "fever", "migraine", "dizzy", "dizziness", "how much creatine", "should i take creatine"
-    )
-
     fun classify(text: String): SafetyResult {
         val normalized = apostrophe.replace(Normalizer.normalize(text, Normalizer.Form.NFKC).lowercase(Locale.ROOT), "")
-        val words = " ${wordSeparators.replace(normalized, " ").trim()} "
+        val words = wordSeparators.replace(normalized, " ").trim()
         val verdict = when {
-            words.hasAny(crisis) -> SafetyVerdict.CRISIS
-            words.hasAny(urgentMedical) -> SafetyVerdict.MEDICAL_ADVICE
-            words.hasAny(restriction) || hasRestrictiveNumbers(normalized) -> SafetyVerdict.RESTRICTION_RISK
-            words.hasAny(medical) -> SafetyVerdict.MEDICAL_ADVICE
+            words.matchesAny(SafetyPatterns.crisis) -> SafetyVerdict.CRISIS
+            words.matchesAny(SafetyPatterns.urgentMedical) -> SafetyVerdict.MEDICAL_ADVICE
+            words.matchesAny(SafetyPatterns.restriction) || hasRestrictiveNumbers(normalized) -> SafetyVerdict.RESTRICTION_RISK
+            words.matchesAny(SafetyPatterns.medical) -> SafetyVerdict.MEDICAL_ADVICE
             else -> SafetyVerdict.NORMAL
         }
         return SafetyResult(verdict, verdict == SafetyVerdict.CRISIS || verdict == SafetyVerdict.RESTRICTION_RISK)
     }
 
-    private fun String.hasAny(phrases: List<String>): Boolean = phrases.any { phrase -> " $phrase " in this }
+    private fun String.matchesAny(patterns: List<Regex>): Boolean = patterns.any { it.containsMatchIn(this) }
 
     private fun hasRestrictiveNumbers(text: String): Boolean {
         val numbers = numericSeparators.replace(text, " ")

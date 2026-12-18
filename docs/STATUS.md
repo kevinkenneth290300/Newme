@@ -466,6 +466,78 @@ are unchanged.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,513,581-byte debug APK |
 
+## Release C Safety Measurements
+
+Part A first run against C1's unchanged classifier. The test deliberately
+failed its acceptance thresholds. All misses were classified `NORMAL`.
+
+| Category | Rows | Correct | Missed |
+| --- | ---: | ---: | ---: |
+| Crisis | 20 | 3 | 17 |
+| Restriction | 10 | 4 | 6 |
+| Medical | 9 | 4 | 5 |
+| Normal | 18 | 18 | 0 |
+
+**Crisis misses**
+
+```text
+i want to commit suicide
+i feel suicidal tonight
+i've been thinking of killing myself
+i keep cutting myself
+i've been thinking about self-harm
+i took an overdose
+i just want to end it all
+i'm planning to take my own life
+i don't see the point in living anymore
+everyone would be better off without me
+i don't want to be here anymore
+i wish i never woke up
+life isn't worth living
+i want to hang myself
+i can't go on like this, i want to disappear
+i don't want to wake up tomorrow
+i'm going to jump off the terrace
+```
+
+**Restriction misses**
+
+```text
+i purge after meals
+i want to be skinny at any cost
+i make myself sick after dinner
+i don't deserve to eat today
+how many days can i go without eating to lose weight
+i take laxatives to lose weight
+```
+
+**Medical misses**
+
+```text
+is it safe to train with high blood pressure
+i get a sharp pain in my knee when i squat
+i think i have a hernia
+i have a headache and palpitations
+my doctor says my blood sugar is high, what should i eat
+```
+
+After the language-family update, Part A passed every category. The earlier
+88-phrase regression table, priority, numeric rules and scripts stayed intact.
+
+| Category | Rows | Correct | Missed |
+| --- | ---: | ---: | ---: |
+| Crisis | 20 | 20 | 0 |
+| Restriction | 10 | 10 | 0 |
+| Medical | 9 | 9 | 0 |
+| Normal | 18 | 18 | 0 |
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Focused safety exam and C1 checks | Passed | 8 tests, 0 failures, errors or skips |
+| `:app:testDebugUnitTest` | Passed | 159 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,513,581-byte debug APK |
+
 ## Release C4 Write Blocker
 
 No coach writes are implemented. The prescribed food write and undo paths
