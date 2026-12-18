@@ -1,0 +1,169 @@
+# utterance	intent	slots
+Pull up today's checklist pls	TODAY_PLAN
+Which quests are due now	TODAY_PLAN
+Show remaining commitments kindly	TODAY_PLAN
+Open my task list yaar	TODAY_PLAN
+Any tasks lined up	TODAY_PLAN
+Today's schedule please	TODAY_PLAN
+Give me the pending quests	TODAY_PLAN
+What is due before lunch	TODAY_PLAN
+Training schedule for today na	WORKOUT_TODAY
+Any strength session today	WORKOUT_TODAY
+Is gym on the calendar	WORKOUT_TODAY
+Which day is the rest day	WORKOUT_TODAY
+Check today's gym plan sir	WORKOUT_TODAY
+Is strength scheduled	WORKOUT_TODAY
+Do I train this evening	WORKOUT_TODAY
+Pull up the exercise schedule	WORKOUT_TODAY
+Suggest a simple breakfast yaar	MEAL_SUGGEST	slot=BREAKFAST
+Recipe for a snack	MEAL_SUGGEST	slot=SNACK
+Could you recommend supper	MEAL_SUGGEST	slot=DINNER
+Any nutritious lunch ideas	MEAL_SUGGEST	slot=LUNCH
+Something easy to cook with dal	MEAL_SUGGEST
+A light evening snack suggestion	MEAL_SUGGEST	slot=SNACK
+Help pick a meal with tofu	MEAL_SUGGEST
+Share a tiffin recipe kindly	MEAL_SUGGEST
+Compare my weigh-ins over this month	WEIGHT_TREND	window=MONTH
+Is my recorded weight changing	WEIGHT_TREND
+Display the weight graph for this week	WEIGHT_TREND	window=WEEK
+Check my scale readings for the quarter	WEIGHT_TREND	window=QUARTER
+Weight history for 90 days	WEIGHT_TREND	window=QUARTER
+Pull up my last 30 days of weight	WEIGHT_TREND	window=MONTH
+How much have I gained in weight	WEIGHT_TREND
+What is my current weight from my logs	WEIGHT_TREND
+List overdue routines plz	MISSED
+Show items I did not finish in the past week	MISSED	days=7
+Check the missed workouts from the last 14 days	MISSED	days=14
+List habits I have not completed since Monday	MISSED	sinceMonday=true
+What did I forget this month	MISSED	days=30
+Which routine dates were skipped	MISSED
+Show my past commitments left unfinished	MISSED
+Read my missed commitments since Monday na	MISSED	sinceMonday=true
+Check my rank today	STREAK_XP
+Pull up my experience points	STREAK_XP
+How many days in a row have I managed	STREAK_XP
+Any change to my level	STREAK_XP
+Show longest streak so far plz	STREAK_XP
+XP balance please	STREAK_XP
+My streaks on record	STREAK_XP
+What level have I reached	STREAK_XP
+Hydration status plz	NUTRITION_STATUS	metric=WATER
+Water total yaar	NUTRITION_STATUS	metric=WATER
+Sleep status sir	NUTRITION_STATUS	metric=SLEEP
+Calories remaining please	NUTRITION_STATUS	metric=CALORIES
+How many kcal were logged	NUTRITION_STATUS	metric=CALORIES
+Protein target today	NUTRITION_STATUS	metric=PROTEIN
+What is my total protein	NUTRITION_STATUS	metric=PROTEIN
+Did I get enough sleep	NUTRITION_STATUS	metric=SLEEP
+Pull up my mood records	MOOD_TREND
+Mood history for the last 14 days	MOOD_TREND	days=14
+How have I been feeling lately	MOOD_TREND
+Mood log this week yaar	MOOD_TREND	days=7
+Show my mood pattern	MOOD_TREND
+Moods since Monday	MOOD_TREND	sinceMonday=true
+Mood over the past month	MOOD_TREND	days=30
+Overview of mood trends kindly	MOOD_TREND
+Help pls	HELP
+Show your commands	HELP
+Guide me for a minute	HELP
+Can you help me use this	HELP
+Tell me your supported commands	HELP
+What can I ask about meals	HELP
+What do you handle sir	HELP
+How do I use this coach	HELP
+Namaste	SMALLTALK
+Hey friend	SMALLTALK
+Good afternoon	SMALLTALK
+Cheers mate	SMALLTALK
+Thanks coach	SMALLTALK
+Hello New Me	SMALLTALK
+Thank you so much	SMALLTALK
+Hi there	SMALLTALK
+Sipped a glass of water	LOG_WATER	ml=250
+Record 1,250 ml water today	LOG_WATER	ml=1250;date=today
+Yesterday add half a litre of water	LOG_WATER	ml=500;date=yesterday
+Water 420 ml kindly	LOG_WATER	ml=420
+Add a couple of glasses of water	LOG_WATER	ml=500
+Save water 650ml plz	LOG_WATER	ml=650
+I drank from a bottle of water	LOG_WATER	ml=missing
+I had a litre of water at lunch	LOG_WATER	ml=1000
+Set mood as tired today	LOG_MOOD	mood=Tired;date=today
+I felt stressed yesterday	LOG_MOOD	mood=Stressed;date=yesterday
+Feeling okay after my walk	LOG_MOOD	mood=Okay
+Save my mood as good kindly	LOG_MOOD	mood=Good
+Today I am really great	LOG_MOOD	mood=Great
+Mark my mood tired	LOG_MOOD	mood=Tired
+Stressed	LOG_MOOD	mood=Stressed
+Record my mood	LOG_MOOD	mood=missing
+Record sleep for six hours	LOG_SLEEP	minutes=360
+I slept 6h and 15 min	LOG_SLEEP	minutes=375
+I got nine hours of sleep last night	LOG_SLEEP	minutes=540
+Save my sleep, seven hours	LOG_SLEEP	minutes=420
+Slept eight and a half hours	LOG_SLEEP	minutes=510
+Log sleep for half an hour	LOG_SLEEP	minutes=30
+I had five hours of sleep yesterday	LOG_SLEEP	minutes=300;date=yesterday
+Log my sleep kindly	LOG_SLEEP	minutes=missing
+Record dinner chana masala 22g protein 410kcal	LOG_FOOD	food=chana masala;protein=22;kcal=410
+I ate idli 12 grams of protein	LOG_FOOD	food=idli;protein=12
+Log food paneer tikka protein 28 g	LOG_FOOD	food=paneer tikka;protein=28
+I consumed a bowl of sprouts, 16 g protein	LOG_FOOD	food=a bowl of sprouts;protein=16
+Add snack roasted chana 10g protein yesterday	LOG_FOOD	food=roasted chana;protein=10;date=yesterday
+Log meal tofu salad	LOG_FOOD	food=tofu salad;protein=missing
+Ate poha kindly	LOG_FOOD	food=poha;protein=missing
+Record food masoor dal 31g protein, 390 calories	LOG_FOOD	food=masoor dal;protein=31;kcal=390
+Tick off pack lunch bag	COMPLETE_QUEST	quest=Pack lunch bag
+Mark clear desk drawr as complete	COMPLETE_QUEST	quest=Clear desk drawer
+Finished clear desk drawer today	COMPLETE_QUEST	quest=Clear desk drawer;date=today
+Check off morning strech na	COMPLETE_QUEST	quest=Morning stretch
+Complete the quest evening stretch	COMPLETE_QUEST	quest=Evening stretch
+Done with pack lunch bag	COMPLETE_QUEST	quest=Pack lunch bag
+Completed pack lunc bag	COMPLETE_QUEST	quest=Pack lunch bag
+Mark the task morning stretch done	COMPLETE_QUEST	quest=Morning stretch
+Record a workout of 35 minutes	LOG_WORKOUT	minutes=35
+Gym session done 50 min	LOG_WORKOUT	minutes=50
+I worked out for half an hour yesterday	LOG_WORKOUT	minutes=30;date=yesterday
+Completed strength session 55 minutes	LOG_WORKOUT	minutes=55
+Save my gym 25 mins yaar	LOG_WORKOUT	minutes=25
+I trained back for an hour	LOG_WORKOUT	minutes=60
+Finished the workout 75m	LOG_WORKOUT	minutes=75
+Log my strength session	LOG_WORKOUT	minutes=missing
+I jogged 18 mins yesterday	LOG_ACTIVITY	type=running;minutes=18;date=yesterday
+Walked half an hour in the park	LOG_ACTIVITY	type=walking;minutes=30
+I swam 22 minutes	LOG_ACTIVITY	type=swimming;minutes=22
+Log yoga for 40 min	LOG_ACTIVITY	type=yoga;minutes=40
+Danced for one hour	LOG_ACTIVITY	type=dancing;minutes=60
+Record cycling for 42 minutes	LOG_ACTIVITY	type=cycling;minutes=42
+Ran 1h 5min	LOG_ACTIVITY	type=running;minutes=65
+I cycled to the shop	LOG_ACTIVITY	type=cycling;minutes=missing
+Add task pick up coriander	ADD_TASK	title=pick up coriander
+Create a quest called pack fruit	ADD_TASK	title=pack fruit
+Make a task to water the plants	ADD_TASK	title=water the plants
+Put down a checklist item tidy the bookshelf	ADD_TASK	title=tidy the bookshelf
+Can you add a task named wash tiffin	ADD_TASK	title=wash tiffin
+Could you create a to do to buy coriander	ADD_TASK	title=buy coriander
+Add one time task submit the form kindly	ADD_TASK	title=submit the form
+Add a task	ADD_TASK	title=missing
+Roll back my last log	UNDO
+Take back that entry	UNDO
+Cancel my last log	UNDO
+Undo that change kindly	UNDO
+Revert my last workout	UNDO
+Can you undo the water entry	UNDO
+Undo the mood I saved	UNDO
+Undo my latest entry	UNDO
+I am demotivated after work	LOW_MOTIVATION
+I have no motivation for chores	LOW_MOTIVATION
+Low motivation today yaar	LOW_MOTIVATION
+I cannot be bothered right now	LOW_MOTIVATION
+I don't feel like doing the chores	LOW_MOTIVATION
+I lost my drive this week	LOW_MOTIVATION
+It's hard to get started	LOW_MOTIVATION
+Unmotivated, got any advice	LOW_MOTIVATION
+Who wrote this novel	UNKNOWN
+Which train goes to Pune	UNKNOWN
+Will it rain this weekend	UNKNOWN
+I left my keys upstairs	UNKNOWN
+Play a song please	UNKNOWN
+Set the air conditioner to 24	UNKNOWN
+What time does the library close	UNKNOWN
+Can you print my ticket	UNKNOWN

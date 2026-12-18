@@ -605,6 +605,20 @@ respectively, just like Plan or Activity. There is no redo.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
 
+## Release C5 Offline Router
+
+The pure Kotlin router uses scored intents, typed slots and a single pending
+question. It asks for missing amounts and refuses to choose between tied quest
+names. The original training set passed 168 of 168 rows across 21 intents
+before opening the separate C6 exam.
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Focused router tests | Passed | 6 tests, including all 168 training rows |
+| `:app:testDebugUnitTest` | Passed | 179 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
