@@ -107,6 +107,7 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     })
     val routines = RoutinesViewModel(database, getApplication(), clock, viewModelScope, writes)
     val moments = MomentsViewModel(database, clock, viewModelScope, writes) { _operationError.value = it }
+    val coach = CoachViewModel(database, application, clock, viewModelScope, writes)
     val daySummaries = database.daySummaryDao().observe()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     private val _loadState = MutableStateFlow<AppLoadState>(AppLoadState.Loading)

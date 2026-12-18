@@ -399,4 +399,7 @@
     <string name="foods_plant">Plant-based</string>
     <string name="foods_mixed">Mixed</string>
     <string name="foods_vegetarian">Vegetarian</string>
+    <string name="coach_not_saved">Nothing was saved.</string>
+    <string name="coach_nothing_to_undo">There is no recent coach change to undo.</string>
+    <string name="coach_error">Could not finish that request. Please try again.</string>
 </resources>
