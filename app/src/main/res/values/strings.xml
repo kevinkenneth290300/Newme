@@ -280,6 +280,17 @@
     <string name="goal_minutes">Movement minutes</string>
     <string name="daily_target">Daily target</string>
     <string name="meal_ideas">Meal ideas</string>
+    <string name="meal_preferences">Meal preferences</string>
+    <string name="check_meal_preferences">Check your food preferences so meal ideas fit you.</string>
+    <string name="diet_vegan">Vegan</string>
+    <string name="diet_vegetarian">Vegetarian</string>
+    <string name="diet_eggetarian">Eggetarian</string>
+    <string name="diet_non_vegetarian">Non-vegetarian</string>
+    <string name="foods_to_avoid">Foods to avoid</string>
+    <string name="avoid_food_separator">Separate with commas</string>
+    <string name="avoid_food_limits">Enter up to 10 foods to avoid, with at most 40 characters each.</string>
+    <string name="suggest_meals_each_day">Suggest meals for me each day</string>
+    <string name="meal_avoidance_note">Suggestions skip items containing these words. This is not allergy protection; always check ingredients.</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_system">System</string>

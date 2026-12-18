@@ -12,16 +12,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.R
 import com.example.data.local.entity.MealPlanEntity
 import com.example.data.local.entity.MealPrepItemEntity
 import com.example.data.local.entity.SupplementEntity
@@ -39,7 +42,9 @@ fun PlanScreen(viewModel: NewMeViewModel) {
     val mealPrepItems by viewModel.mealPrepItems.collectAsStateWithLifecycle()
     val allSupplements by viewModel.allSupplements.collectAsStateWithLifecycle()
     val supplementLogs by viewModel.supplementLogs.collectAsStateWithLifecycle()
+    val savingMealPreferences by viewModel.savingMealPreferences.collectAsStateWithLifecycle()
 
+    var showMealPreferences by rememberSaveable { mutableStateOf(false) }
     var showAddMealDialog by remember { mutableStateOf(false) }
     var editingMeal by remember { mutableStateOf<MealPlanEntity?>(null) }
     var showQuickProteinDialog by remember { mutableStateOf(false) }
@@ -113,6 +118,16 @@ fun PlanScreen(viewModel: NewMeViewModel) {
                     contentPadding = PaddingValues(bottom = 96.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
+                    if (userProfile?.let { it.usesRecommendedPlan && !it.dietConfirmed } == true) item {
+                        OutlinedCard(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(stringResource(R.string.check_meal_preferences))
+                                TextButton(onClick = { showMealPreferences = true }, modifier = Modifier.testTag("check_meal_preferences")) {
+                                    Text(stringResource(R.string.meal_preferences))
+                                }
+                            }
+                        }
+                    }
                     // Protein Summary Card
                     item {
                         Surface(
@@ -208,7 +223,10 @@ fun PlanScreen(viewModel: NewMeViewModel) {
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text("PLANNED MEALS", color = NewMeTextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text("PLANNED MEALS", color = NewMeTextPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                            if (userProfile != null) IconButton(onClick = { showMealPreferences = true }, modifier = Modifier.testTag("meal_preferences")) {
+                                Icon(Icons.Default.Tune, stringResource(R.string.meal_preferences))
+                            }
                             TextButton(
                                 onClick = { showAddMealDialog = true },
                                 modifier = Modifier.testTag("add_meal_button")
@@ -415,6 +433,11 @@ fun PlanScreen(viewModel: NewMeViewModel) {
     }
 
     // Dialogs
+    if (showMealPreferences) userProfile?.let { profile ->
+        MealPreferencesDialog(profile, savingMealPreferences, onDismiss = { showMealPreferences = false }) { diet, avoided, suggest ->
+            viewModel.saveMealPreferences(diet, avoided, suggest) { showMealPreferences = false }
+        }
+    }
     if (showQuickProteinDialog) {
         QuickProteinDialog(
             onLogProtein = { name, portion, grams ->

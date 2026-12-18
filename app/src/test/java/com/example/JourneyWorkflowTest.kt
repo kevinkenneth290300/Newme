@@ -15,6 +15,7 @@ import com.example.ui.NavigationRules
 import com.example.ui.Screen
 import com.example.ui.components.journey.CollapsibleSection
 import com.example.ui.screens.onboarding.OnboardingScreen
+import com.example.ui.screens.plan.PlanScreen
 import com.example.ui.screens.routines.RoutineEditor
 import com.example.ui.screens.routines.RoutinesScreen
 import com.example.ui.screens.today.TodayScreen
@@ -243,6 +244,53 @@ class JourneyWorkflowTest {
     }
 
     @Test
+    fun `Plan requests confirmation and saves diet and avoided words`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-meal-prefs", model) }
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", usesRecommendedPlan = true))
+        }
+        compose.setContent { NewMeTheme(reducedMotion = true) { PlanScreen(model) } }
+        try {
+            await { model.userProfile.value?.usesRecommendedPlan == true }
+            compose.onNodeWithTag("check_meal_preferences").performClick()
+            compose.onNodeWithTag("diet_NON_VEGETARIAN").performClick()
+            compose.onNodeWithTag("meal_avoided_foods").performTextReplacement("Peanut; Curd, peanut")
+            compose.onNodeWithTag("meal_suggestions_switch").performScrollTo().performClick()
+            compose.onNodeWithTag("save_meal_preferences").performClick()
+            await { model.userProfile.value?.dietConfirmed == true && !model.savingMealPreferences.value }
+            val profile = checkNotNull(model.userProfile.value)
+            assertEquals("Non-vegetarian", profile.dietaryPreference)
+            assertEquals("peanut,curd", profile.avoidedFoods)
+            assertFalse(profile.usesRecommendedPlan)
+            compose.onNodeWithTag("check_meal_preferences").assertDoesNotExist()
+        } finally { store.clear() }
+    }
+
+    @Test
+    fun `onboarding meal ideas reveal and save an explicit diet`() {
+        runBlocking { com.example.data.repository.NewMeRepository(database).resetAllData() }
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-onboarding-diet", model) }
+        compose.setContent { NewMeTheme(reducedMotion = true) { OnboardingScreen(model) {} } }
+        try {
+            compose.onNode(hasSetTextAction()).performTextReplacement("Synthetic User")
+            repeat(5) { compose.onNodeWithTag("onboarding_next").performClick() }
+            compose.onNodeWithTag("diet_VEGAN").assertDoesNotExist()
+            compose.onNodeWithTag("onboarding_meal_ideas").performScrollTo().performClick()
+            compose.onNodeWithTag("diet_VEGETARIAN").assertIsSelected()
+            compose.onNodeWithTag("diet_VEGAN").performScrollTo().performClick()
+            repeat(2) { compose.onNodeWithTag("onboarding_next").performClick() }
+            await { model.userProfile.value?.isOnboarded == true }
+            val profile = checkNotNull(model.userProfile.value)
+            assertTrue(profile.usesRecommendedPlan)
+            assertTrue(profile.dietConfirmed)
+            assertEquals("Vegan", profile.dietaryPreference)
+        } finally { store.clear() }
+    }
+
+    @Test
     fun `seven step onboarding creates explicit profile without sample quests`() {
         runBlocking { com.example.data.repository.NewMeRepository(database).resetAllData() }
         val model = model()
@@ -254,6 +302,7 @@ class JourneyWorkflowTest {
             compose.onNodeWithTag("onboarding_next").performClick()
             await { model.userProfile.value?.isOnboarded == true }
             assertEquals("Synthetic User", runBlocking { database.userProfileDao().getUserProfileDirect()!!.name })
+            assertFalse(checkNotNull(model.userProfile.value).dietConfirmed)
             assertTrue(runBlocking { database.routineDao().getAll().isEmpty() })
             assertTrue(runBlocking { database.dailyChecklistDao().getChecklistForDateDirect(LocalDate.now().toString()).isEmpty() })
             assertTrue(runBlocking { database.settingsDao().get()!!.dashboardSetupDone })

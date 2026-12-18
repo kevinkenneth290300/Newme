@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
+import com.example.data.coach.DietPreference
 import com.example.data.local.entity.UserProfileEntity
 import com.example.data.model.*
 import com.example.ui.components.journey.*
@@ -24,6 +25,7 @@ import com.example.util.NutritionCalculator
 import com.example.viewmodel.NewMeViewModel
 import com.example.ui.theme.NewMeTheme
 import com.example.ui.components.notificationConsent
+import com.example.ui.screens.plan.DietChoices
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -46,6 +48,7 @@ fun OnboardingScreen(viewModel: NewMeViewModel, onLaunchToday: () -> Unit) {
     var dailyTarget by rememberSaveable { mutableIntStateOf(initialSettings?.dailyGoalTarget ?: 3) }
     var packs by rememberSaveable { mutableStateOf("") }
     var mealIdeas by rememberSaveable { mutableStateOf(initial?.usesRecommendedPlan ?: false) }
+    var diet by rememberSaveable { mutableStateOf(DietPreference.parse(initial?.dietaryPreference).name) }
     var cycle by rememberSaveable { mutableStateOf(initialSettings?.cycleEnabled ?: false) }
     var theme by rememberSaveable { mutableStateOf(initialSettings?.themeMode ?: ThemeMode.SYSTEM.name) }
     var reduced by rememberSaveable { mutableStateOf(initialSettings?.reducedMotion ?: false) }
@@ -91,7 +94,11 @@ fun OnboardingScreen(viewModel: NewMeViewModel, onLaunchToday: () -> Unit) {
                 }
                 5 -> {
                     StarterChoices(packs.split(',').filter { it.isNotBlank() }.toSet(), { packs = it.joinToString(",") })
-                    Row(verticalAlignment = Alignment.CenterVertically) { Checkbox(mealIdeas, { mealIdeas = it }); Text(stringResource(R.string.meal_ideas), Modifier.weight(1f)) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(mealIdeas, { mealIdeas = it }, modifier = Modifier.testTag("onboarding_meal_ideas"))
+                        Text(stringResource(R.string.meal_ideas), Modifier.weight(1f))
+                    }
+                    if (mealIdeas) DietChoices(DietPreference.valueOf(diet), !saving) { diet = it.name }
                 }
                 6 -> {
                     NewMeTheme(themeMode = ThemeMode.valueOf(theme), reducedMotion = true) {
@@ -133,7 +140,9 @@ fun OnboardingScreen(viewModel: NewMeViewModel, onLaunchToday: () -> Unit) {
                             currentWeightKg = weight, initialWeightKg = initial?.initialWeightKg ?: weight, targetWeightKg = if (goal == "TARGET_WEIGHT") targetWeight else initial?.targetWeightKg,
                             primaryGoal = goal, primaryActivityType = activity.name, selectedActivities = initial?.selectedActivities?.takeIf { it.isNotBlank() } ?: if (activity != ActivityKind.NONE) activity.name else "",
                             bmr = targets.bmr, tdee = targets.tdee, calorieTarget = targets.calorieTarget, proteinTargetGrams = targets.proteinGrams, carbsTargetGrams = targets.carbsGrams,
-                            fatTargetGrams = targets.fatGrams, waterTargetLiters = targets.waterLiters, usesRecommendedPlan = mealIdeas, voiceEnabled = voice, companionTone = tone)
+                            fatTargetGrams = targets.fatGrams, waterTargetLiters = targets.waterLiters, usesRecommendedPlan = mealIdeas,
+                            dietaryPreference = if (mealIdeas) DietPreference.valueOf(diet).label else initial?.dietaryPreference ?: DietPreference.VEGETARIAN.label,
+                            dietConfirmed = mealIdeas, voiceEnabled = voice, companionTone = tone)
                         viewModel.completeJourneyOnboarding(profile, OnboardingPreferences(DailyGoalKind.valueOf(dailyKind), dailyTarget, cycle && sex == "Female"), selected,
                             packs.split(',').filter { it.isNotBlank() }.toSet(), ThemeMode.valueOf(theme), reduced, haptics, reminders, onLaunchToday)
                     }

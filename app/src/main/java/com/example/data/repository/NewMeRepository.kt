@@ -1,6 +1,8 @@
 package com.example.data.repository
 
 import androidx.room.withTransaction
+import com.example.data.coach.CoachProfile
+import com.example.data.coach.DietPreference
 import com.example.data.local.NewMeDatabase
 import com.example.data.local.content.ReflectionLibrary
 import com.example.data.local.content.ReflectionItem
@@ -85,6 +87,17 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
             isOnboarded = existing.isOnboarded
         ))
         updateTodayTargets(profile)
+    }
+
+    suspend fun saveMealPreferences(diet: DietPreference, avoided: List<String>, suggestsMeals: Boolean) = database.withTransaction {
+        val words = CoachProfile.validateAvoidedFoods(avoided.joinToString(","))
+        val profile = checkNotNull(userProfileDao.getUserProfileDirect()) { "Finish setting up your profile first." }
+        userProfileDao.insertOrUpdateProfile(profile.copy(
+            dietaryPreference = diet.label,
+            avoidedFoods = words.joinToString(","),
+            usesRecommendedPlan = suggestsMeals,
+            dietConfirmed = true
+        ))
     }
 
     suspend fun completeOnboarding(profile: UserProfileEntity, preferences: OnboardingPreferences? = null) = database.withTransaction {

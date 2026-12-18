@@ -7,6 +7,7 @@ import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.data.backup.BackupStore
+import com.example.data.coach.DietPreference
 import com.example.data.local.DatabaseMigrations
 import com.example.data.local.NewMeDatabase
 import com.example.data.local.SummaryTracking
@@ -121,6 +122,30 @@ class JourneyRobolectricTest {
             }
         }
         upgraded.close()
+    }
+
+    @Test
+    fun `meal preferences save the latest profile and survive backup`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val repository = NewMeRepository(db, clock)
+            repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", dietType = "Original diet type"))
+            val original = checkNotNull(db.userProfileDao().getUserProfileDirect())
+            assertFalse(original.dietConfirmed)
+            repository.saveMealPreferences(DietPreference.VEGAN, listOf(" Coconut ", "coconut", " milk"), true)
+            val expected = original.copy(dietaryPreference = "Vegan", dietConfirmed = true, avoidedFoods = "coconut,milk", usesRecommendedPlan = true)
+            assertEquals(expected, db.userProfileDao().getUserProfileDirect())
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { repository.saveMealPreferences(DietPreference.VEGETARIAN, listOf("a".repeat(41)), false) }
+            }
+            assertEquals(expected, db.userProfileDao().getUserProfileDirect())
+            val store = BackupStore(db, context)
+            val password = "synthetic-test-password".toCharArray()
+            val prepared = store.prepare(store.export(password), password)
+            repository.resetAllData()
+            store.restore(prepared)
+            assertEquals(expected, db.userProfileDao().getUserProfileDirect())
+        } finally { db.close() }
     }
 
     @Test

@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.room.withTransaction
 import com.example.data.local.NewMeDatabase
 import com.example.data.backup.BackupStore
+import com.example.data.coach.DietPreference
 import com.example.data.local.content.ReflectionItem
 import com.example.data.local.entity.*
 import com.example.data.model.OnboardingPreferences
@@ -78,6 +79,8 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     val savingActivityDistance = _savingActivityDistance.asStateFlow()
     private val _savingQuickLog = MutableStateFlow(false)
     val savingQuickLog = _savingQuickLog.asStateFlow()
+    private val _savingMealPreferences = MutableStateFlow(false)
+    val savingMealPreferences = _savingMealPreferences.asStateFlow()
     val cycleEntries = cycleRepository.entries.catch { error ->
         if (error is CancellationException) throw error
         _operationError.value = "Cycle history could not be opened. Existing data was kept."
@@ -681,6 +684,14 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
         writes.launch {
             repository.saveProfile(profile)
         }
+    }
+
+    fun saveMealPreferences(diet: DietPreference, avoided: List<String>, suggestsMeals: Boolean, onSaved: () -> Unit = {}) {
+        if (writes.isMaintaining || !_savingMealPreferences.compareAndSet(false, true)) return
+        writes.launch {
+            repository.saveMealPreferences(diet, avoided, suggestsMeals)
+            onSaved()
+        }.invokeOnCompletion { _savingMealPreferences.value = false }
     }
 
     fun setDailyGoal(kind: DailyGoalKind, target: Int) {
