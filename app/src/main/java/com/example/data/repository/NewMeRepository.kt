@@ -362,7 +362,19 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
         require(measurement.bmi == null || (measurement.bmi.isFinite() && measurement.bmi > 0f)) { "Enter a valid BMI or leave it unknown." }
         require(measurement.visceralFat == null || (measurement.visceralFat.isFinite() && measurement.visceralFat >= 0f)) { "Enter a valid optional measurement." }
         val existing = bodyMeasurementDao.getMeasurementForDateDirect(measurement.date)
-        bodyMeasurementDao.insertMeasurement(measurement.copy(id = measurement.id.takeIf { it > 0 } ?: existing?.id ?: 0))
+        persistMeasurement(measurement.copy(id = measurement.id.takeIf { it > 0 } ?: existing?.id ?: 0), currentProfile)
+    }
+
+    suspend fun logWeight(date: String, kg: Float) = database.withTransaction {
+        validateLoggedDate(date)
+        val profile = checkNotNull(userProfileDao.getUserProfileDirect()) { "Complete setup before recording measurements." }
+        NutritionCalculator.validateMetrics(profile.age, profile.heightCm, kg)
+        val previous = bodyMeasurementDao.getMeasurementForDateDirect(date)
+        persistMeasurement(previous?.copy(weightKg = kg) ?: BodyMeasurementEntity(date = date, weightKg = kg), profile)
+    }
+
+    private suspend fun persistMeasurement(measurement: BodyMeasurementEntity, currentProfile: UserProfileEntity) {
+        bodyMeasurementDao.insertMeasurement(measurement)
         val latest = bodyMeasurementDao.getLatestMeasurement()
         if (latest?.date == measurement.date) {
             userProfileDao.insertOrUpdateProfile(

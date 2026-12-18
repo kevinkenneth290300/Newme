@@ -16,11 +16,13 @@ import com.example.ui.Screen
 import com.example.ui.components.journey.CollapsibleSection
 import com.example.ui.screens.onboarding.OnboardingScreen
 import com.example.ui.screens.plan.PlanScreen
+import com.example.ui.screens.progress.WeightTrendCard
 import com.example.ui.screens.routines.RoutineEditor
 import com.example.ui.screens.routines.RoutinesScreen
 import com.example.ui.screens.today.TodayScreen
 import com.example.ui.theme.NewMeTheme
 import com.example.viewmodel.NewMeViewModel
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
@@ -241,6 +243,62 @@ class JourneyWorkflowTest {
         compose.onNodeWithText("Saved section body").assertIsDisplayed()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Saved section body").assertIsDisplayed()
+    }
+
+    @Test
+    fun `weight card is empty until a quick log saves and updates it`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-quick-weight", model) }
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            val measurements = database.bodyMeasurementDao()
+            measurements.getAllMeasurements().first().forEach { measurements.deleteMeasurement(it) }
+        }
+        compose.setContent { NewMeTheme(themeMode = ThemeMode.DARK, reducedMotion = true) { WeightTrendCard(model) } }
+        try {
+            await { model.userProfile.value?.isOnboarded == true }
+            compose.onNodeWithTag("weight_latest").assertDoesNotExist()
+            compose.onNodeWithTag("weight_window_MONTH").assertDoesNotExist()
+            compose.onNodeWithTag("log_weight").performClick()
+            compose.onNodeWithTag("weight_value").performTextReplacement("20")
+            compose.onNodeWithTag("save_weight").assertIsNotEnabled()
+            compose.onNodeWithText(application.getString(R.string.weight_invalid)).assertIsDisplayed()
+            compose.onNodeWithTag("weight_value").performTextReplacement("71.5")
+            compose.onNodeWithTag("save_weight").performClick()
+            await { model.bodyMeasurements.value.any { it.weightKg == 71.5f } }
+            compose.onNodeWithTag("weight_latest").assertTextEquals(application.getString(R.string.weight_latest, 71.5f))
+            compose.onNodeWithText(application.getString(R.string.weight_trend_need_logs)).assertIsDisplayed()
+        } finally { store.clear() }
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp-mdpi")
+    fun `weight window changes the numbers and keeps controls visible at large font`() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-weight-window", model) }
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            val measurements = database.bodyMeasurementDao()
+            measurements.getAllMeasurements().first().forEach { measurements.deleteMeasurement(it) }
+            val today = LocalDate.now()
+            for ((ago, kg) in listOf(50L to 80f, 27L to 79f, 10L to 77f, 6L to 75f, 2L to 71f)) {
+                measurements.insertMeasurement(BodyMeasurementEntity(date = today.minusDays(ago).toString(), weightKg = kg))
+            }
+        }
+        compose.setContent { NewMeTheme(themeMode = ThemeMode.LIGHT, reducedMotion = true) { WeightTrendCard(model) } }
+        try {
+            await { model.bodyMeasurements.value.size == 5 }
+            compose.onNodeWithTag("weight_change").assertTextEquals(application.getString(R.string.weight_change, -8f))
+            compose.onNodeWithTag("weight_window_WEEK").performClick()
+            compose.onNodeWithTag("weight_change").assertTextEquals(application.getString(R.string.weight_change, -4f))
+            compose.onNodeWithTag("weight_window_QUARTER").performClick()
+            compose.onNodeWithTag("weight_change").assertTextEquals(application.getString(R.string.weight_change, -9f))
+            compose.onNodeWithTag("log_weight").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("save_weight").assertIsDisplayed()
+        } finally { store.clear() }
     }
 
     @Test

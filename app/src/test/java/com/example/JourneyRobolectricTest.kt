@@ -149,6 +149,29 @@ class JourneyRobolectricTest {
     }
 
     @Test
+    fun `quick weight logging keeps optional measurements and notes`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val repository = NewMeRepository(db, clock)
+            val today = LocalDate.now(clock).toString()
+            val earlier = LocalDate.now(clock).minusDays(1).toString()
+            repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", startDate = earlier))
+            repository.saveMeasurement(BodyMeasurementEntity(date = today, weightKg = 70f, bodyFatPercent = 25f,
+                skeletalMuscleKg = 32f, waistCm = 83f, bmi = 24f, notes = "Synthetic note"))
+            val original = checkNotNull(db.bodyMeasurementDao().getMeasurementForDateDirect(today))
+            repository.logWeight(today, 69f)
+            assertEquals(original.copy(weightKg = 69f), db.bodyMeasurementDao().getMeasurementForDateDirect(today))
+            assertEquals(69f, db.userProfileDao().getUserProfileDirect()?.currentWeightKg)
+            repository.logWeight(earlier, 72f)
+            assertEquals(72f, db.bodyMeasurementDao().getMeasurementForDateDirect(earlier)?.weightKg)
+            assertEquals(69f, db.userProfileDao().getUserProfileDirect()?.currentWeightKg)
+            val error = assertThrows(IllegalArgumentException::class.java) { runBlocking { repository.logWeight(today, 20f) } }
+            assertEquals("Enter a weight from 30 to 300 kg.", error.message)
+            assertEquals(original.copy(weightKg = 69f), db.bodyMeasurementDao().getMeasurementForDateDirect(today))
+        } finally { db.close() }
+    }
+
+    @Test
     fun `routine rewards archive and backup persist`() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
         try {

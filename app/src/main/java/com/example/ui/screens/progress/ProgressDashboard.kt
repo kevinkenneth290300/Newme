@@ -88,6 +88,7 @@ fun ProgressScreen(viewModel: NewMeViewModel) {
             }
             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
         } } }
+        item(key = "weight_trend") { WeightTrendCard(viewModel) }
         item {
             val paired = summaries.filter { it.sleepMinutes > 0 && it.mood.isNotBlank() }
             if (paired.size >= 3) Text(pluralStringResource(R.plurals.sleep_mood_observation, paired.size, paired.size), style = MaterialTheme.typography.bodySmall)

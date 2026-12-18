@@ -81,6 +81,8 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     val savingQuickLog = _savingQuickLog.asStateFlow()
     private val _savingMealPreferences = MutableStateFlow(false)
     val savingMealPreferences = _savingMealPreferences.asStateFlow()
+    private val _savingWeight = MutableStateFlow(false)
+    val savingWeight = _savingWeight.asStateFlow()
     val cycleEntries = cycleRepository.entries.catch { error ->
         if (error is CancellationException) throw error
         _operationError.value = "Cycle history could not be opened. Existing data was kept."
@@ -631,6 +633,15 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
             repository.saveMeasurement(measurement)
             onSaved()
         }
+    }
+
+    fun logWeight(kg: Float, onSaved: () -> Unit = {}) {
+        if (writes.isMaintaining || !_savingWeight.compareAndSet(false, true)) return
+        val date = LocalDate.now(clock).toString()
+        writes.launch {
+            repository.logWeight(date, kg)
+            onSaved()
+        }.invokeOnCompletion { _savingWeight.value = false }
     }
 
     fun deleteMeasurement(measurement: BodyMeasurementEntity) {
