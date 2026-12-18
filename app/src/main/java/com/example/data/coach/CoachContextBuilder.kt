@@ -1,6 +1,7 @@
 package com.example.data.coach
 
 import androidx.room.withTransaction
+import com.example.data.companion.RecoveryRules
 import com.example.data.local.NewMeDatabase
 import com.example.data.local.entity.DaySummaryEntity
 import com.example.data.model.NutritionGoal
@@ -46,7 +47,8 @@ class CoachContextBuilder(private val database: NewMeDatabase, private val clock
             DailyProgressRules.goal(records).takeIf(DailyGoalProgress::available), nutrition, workout(records, date), week, month,
             user?.let { CoachStreak(it.currentStreak, it.longestStreak, it.currentXp, it.currentLevel) },
             summaries.map { CoachDay(it.date, it.goalMet, it.tasksDone, it.tasksTotal, it.xpEarned, moods[it.date]) },
-            moods.values.groupingBy { it }.eachCount(), moods.values.lastOrNull(), user?.isRecoveryActive, signals,
+            moods.values.groupingBy { it }.eachCount(), moods.values.lastOrNull(),
+            user?.let { RecoveryRules.isActive(database.recoveryDao().getLog(today)) }, signals,
             buildList {
                 if (name == null) add("name")
                 if (month.latest == null) add("weight")

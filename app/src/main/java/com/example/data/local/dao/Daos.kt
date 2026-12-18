@@ -278,6 +278,9 @@ interface RecoveryDao {
     @Query("SELECT * FROM recovery_logs WHERE date = :date LIMIT 1")
     fun getRecoveryForDate(date: String): Flow<RecoveryLogEntity?>
 
+    @Query("SELECT COUNT(DISTINCT date) FROM recovery_logs")
+    fun countDays(): Flow<Int>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateRecovery(recovery: RecoveryLogEntity): Long
 }

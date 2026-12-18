@@ -186,6 +186,25 @@ class ExampleUnitTest {
   }
 
   @Test
+  fun `recovery needs a dated log and yields to history and a completed goal`() {
+    val log = com.example.data.local.entity.RecoveryLogEntity(date = "2020-03-01", obstacleReason = "Obstacle", planSelected = "Plan")
+    assertTrue(com.example.data.companion.RecoveryRules.isActive(log))
+    assertFalse(com.example.data.companion.RecoveryRules.isActive(null))
+    val profile = UserProfileEntity(name = "Synthetic User")
+    val goal = DailyGoalProgress(DailyGoalKind.TASKS, 1, 1, true)
+    val historical = CompanionEngine.generateCompanionMessage(profile, currentHour = 8, rotationSeed = 123,
+      dailyGoal = goal, isHistorical = true, isRecoveryMode = true)
+    assertTrue(historical.message.contains("saved records"))
+    val met = CompanionEngine.generateCompanionMessage(profile, currentHour = 8, rotationSeed = 123,
+      dailyGoal = goal, isRecoveryMode = true)
+    assertTrue(met.message.contains("goal is met"))
+    val recovery = CompanionEngine.generateCompanionMessage(profile, currentHour = 8, rotationSeed = 123, isRecoveryMode = true)
+    assertTrue(recovery.message.startsWith("Restart with one manageable action"))
+    val ordinary = CompanionEngine.generateCompanionMessage(profile, currentHour = 8, rotationSeed = 123, isRecoveryMode = false)
+    assertNotEquals(recovery.message, ordinary.message)
+  }
+
+  @Test
   fun `cycle estimates require three reliable starts and never invent future cycles`() {
     val today = LocalDate.of(2020, 3, 1)
     val regular = listOf("2020-01-01", "2020-01-29", "2020-02-26").map { CycleEntryEntity(startDate = it) }

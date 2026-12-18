@@ -245,6 +245,7 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     val recoveryLog: StateFlow<RecoveryLogEntity?> = _selectedDate.flatMapLatest { date ->
         repository.getRecoveryForDate(date)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val recoveryDays = repository.countRecoveryDays().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val dayRecords = _selectedDate.flatMapLatest(progressRepository::observeDay)
@@ -264,9 +265,10 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     private val _currentMood = MutableStateFlow<String>("Okay")
     val currentMood: StateFlow<String> = _currentMood.asStateFlow()
 
-    private val companionContext = combine(userProfile, dayRecords, disciplineScore, dailyGoal) { profile, records, score, goal ->
+    private val companionContext = combine(userProfile, dayRecords, disciplineScore, dailyGoal, recoveryLog) { profile, records, score, goal, recovery ->
         CompanionContext(profile, score, records?.nutrition?.protein?.sumOf { it.proteinGrams } ?: 0,
-            records?.rest?.water?.amountMl ?: 0, records?.movement?.workout?.isCompleted == true, records?.rest?.sleep != null, goal)
+            records?.rest?.water?.amountMl ?: 0, records?.movement?.workout?.isCompleted == true, records?.rest?.sleep != null, goal,
+            RecoveryRules.isActive(recovery?.takeIf { it.date == _selectedDate.value }))
     }
     val companionMessage: StateFlow<CompanionMessage> = combine(companionContext, _currentMood, now, _selectedDate, dailyTargets) { context, moodStr, instant, date, targets ->
         val profile = context.profile
@@ -276,7 +278,7 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
             currentMood = CompanionEngine.parseMoodState(moodStr), progressPercent = context.score.totalScore,
             proteinLoggedGrams = context.protein, waterLoggedMl = context.water,
             hasCompletedWorkout = context.workoutDone, hasLoggedSleep = context.sleepLogged,
-            isRecoveryMode = profile?.isRecoveryActive == true,
+            isRecoveryMode = context.recoveryToday,
             rotationSeed = LocalDate.parse(date).toEpochDay(), dailyGoal = context.goal,
             targetProteinGrams = targets?.takeIf { it.targetsKnown }?.proteinTargetGrams ?: 0,
             targetWaterMl = targets?.takeIf { it.targetsKnown }?.waterTargetMl ?: 0,
@@ -634,12 +636,6 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     fun applyFallingOffPlan(obstacle: String, planText: String) {
         writes.launch {
             repository.applyRecoveryPlan(_selectedDate.value, obstacle, planText)
-        }
-    }
-
-    fun restoreMomentum() {
-        writes.launch {
-            repository.restoreMomentum()
         }
     }
 

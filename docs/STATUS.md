@@ -451,6 +451,21 @@ empty and populated tests verify all tools leave every table's counts unchanged.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,201,905-byte debug APK |
 
+## Release C3b Daily Recovery
+
+The fixed-clock regression failed on the old code: a stale profile flag made
+today active without a plan. The same test now passes. Today and the coach use
+the saved plan for the requested date, and Progress counts distinct plan dates.
+Only legacy-field preservation remains; the schema and both context goldens
+are unchanged.
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Focused recovery checks | Passed | 6 tests, 0 failures, errors or skips |
+| `:app:testDebugUnitTest` | Passed | 158 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,513,581-byte debug APK |
+
 ## Release C4 Write Blocker
 
 No coach writes are implemented. The prescribed food write and undo paths

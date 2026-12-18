@@ -31,14 +31,29 @@ class CoachContextTest {
         assertNull(context.weightMonth.latest)
         assertTrue("weight" in context.unknown)
         assertNull(context.nutrition.calories.target)
+        assertNull(context.recovering)
         assertEquals(golden("empty"), context.toJson())
+    }
+
+    @Test
+    fun `recovery belongs to the saved date not the legacy profile flag`() = withDatabase { db ->
+        db.userProfileDao().insertOrUpdateProfile(UserProfileEntity(name = "Synthetic", isOnboarded = true, isRecoveryActive = true))
+        val builder = CoachContextBuilder(db, clock)
+        assertEquals(false, builder.build().recovering)
+        val yesterday = today.minusDays(1)
+        db.recoveryDao().insertOrUpdateRecovery(RecoveryLogEntity(date = yesterday.toString(), obstacleReason = "Obstacle", planSelected = "Plan"))
+        assertEquals(false, builder.build().recovering)
+        assertEquals(true, builder.build(yesterday).recovering)
+        db.recoveryDao().insertOrUpdateRecovery(RecoveryLogEntity(date = date, obstacleReason = "Obstacle", planSelected = "Plan"))
+        assertEquals(true, builder.build().recovering)
     }
 
     @Test
     fun `busy context matches golden and stays within the size budget`() = withDatabase { db ->
         db.userProfileDao().insertOrUpdateProfile(UserProfileEntity(name = "Synthetic Person", isOnboarded = true,
             primaryGoal = "Muscle gain", startingReason = "Energy", workType = "Flexible", dietaryPreference = "Vegan",
-            dietConfirmed = true, currentStreak = 4, longestStreak = 6, currentXp = 320, currentLevel = 2, isRecoveryActive = true))
+            dietConfirmed = true, currentStreak = 4, longestStreak = 6, currentXp = 320, currentLevel = 2))
+        db.recoveryDao().insertOrUpdateRecovery(RecoveryLogEntity(date = date, obstacleReason = "Obstacle", planSelected = "Plan"))
         db.dailyStateDao().insert(DailyStateEntity(date, "TASKS", 1, true, 2000, 100, 2000, 480))
         for (number in 1..26) {
             val title = if (number == 1) "Quest 1 " + "0123456789".repeat(6) else "Quest $number"

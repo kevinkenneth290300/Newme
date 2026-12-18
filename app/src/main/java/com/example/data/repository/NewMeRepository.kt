@@ -467,31 +467,13 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
 
     // Recovery & Falling Off
     fun getRecoveryForDate(date: String): Flow<RecoveryLogEntity?> = recoveryDao.getRecoveryForDate(date)
+    fun countRecoveryDays(): Flow<Int> = recoveryDao.countDays()
 
-    suspend fun applyRecoveryPlan(date: String, obstacle: String, planText: String) = database.withTransaction {
+    suspend fun applyRecoveryPlan(date: String, obstacle: String, planText: String): Unit = database.withTransaction {
         validateLoggedDate(date)
         val existing = recoveryDao.getLog(date)
         recoveryDao.insertOrUpdateRecovery(
             RecoveryLogEntity(id = existing?.id ?: 0, date = date, obstacleReason = obstacle, planSelected = planText, isCompleted = false)
-        )
-        val profile = userProfileDao.getUserProfileDirect() ?: return@withTransaction
-        userProfileDao.updateStreakStats(
-            streak = profile.currentStreak,
-            longest = profile.longestStreak,
-            perfect = profile.perfectDays,
-            recovery = profile.recoveryDays,
-            recoveryActive = true
-        )
-    }
-
-    suspend fun restoreMomentum() = database.withTransaction {
-        val profile = userProfileDao.getUserProfileDirect() ?: return@withTransaction
-        userProfileDao.updateStreakStats(
-            streak = profile.currentStreak,
-            longest = profile.longestStreak,
-            perfect = profile.perfectDays,
-            recovery = profile.recoveryDays,
-            recoveryActive = false
         )
     }
 

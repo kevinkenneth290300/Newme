@@ -42,6 +42,7 @@ internal fun LegacyProgressDetails(viewModel: NewMeViewModel) {
     val userProfile by viewModel.userProfile.collectAsStateWithLifecycle()
     val achievements by viewModel.achievements.collectAsStateWithLifecycle()
     val achievementProgress by viewModel.achievementProgress.collectAsStateWithLifecycle()
+    val recoveryDays by viewModel.recoveryDays.collectAsStateWithLifecycle()
 
     var showAddCheckInDialog by remember { mutableStateOf(false) }
 
@@ -209,7 +210,7 @@ internal fun LegacyProgressDetails(viewModel: NewMeViewModel) {
                         StatPill("CURRENT STREAK", "${userProfile?.currentStreak ?: 0} Days", NewMePrimary)
                         StatPill("LONGEST STREAK", "${userProfile?.longestStreak ?: 0} Days", NewMeSecondary)
                         StatPill("GOAL DAYS", "${userProfile?.perfectDays ?: 0}", NewMeTertiary)
-                        StatPill("RECOVERY DAYS", "${userProfile?.recoveryDays ?: 0}", NewMeSecondary)
+                        StatPill("RECOVERY DAYS", recoveryDays.toString(), NewMeSecondary)
                     }
                 }
             }

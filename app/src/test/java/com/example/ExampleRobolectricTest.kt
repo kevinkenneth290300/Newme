@@ -608,13 +608,19 @@ class ExampleRobolectricTest {
     val db = androidx.room.Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java)
       .allowMainThreadQueries().build()
     try {
-      val repo = NewMeRepository(db)
+      val clock = java.time.Clock.fixed(java.time.Instant.parse("2020-03-01T12:00:00Z"), java.time.ZoneOffset.UTC)
+      val repo = NewMeRepository(db, clock)
       repo.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
-      val date = java.time.LocalDate.now().toString()
+      val today = java.time.LocalDate.now(clock)
+      val date = today.toString()
       repeat(3) { repo.applyRecoveryPlan(date, "Synthetic obstacle", "Synthetic plan") }
-      repo.restoreMomentum()
+      assertEquals(1, tableCounts(db)["recovery_logs"])
+      assertEquals(1, repo.countRecoveryDays().first())
+      repo.applyRecoveryPlan(today.minusDays(1).toString(), "Other obstacle", "Other plan")
+      assertEquals(2, repo.countRecoveryDays().first())
       assertEquals(0, db.userProfileDao().getUserProfileDirect()?.currentXp)
       assertEquals(0, db.userProfileDao().getUserProfileDirect()?.currentStreak)
+      assertFalse(db.userProfileDao().getUserProfileDirect()!!.isRecoveryActive)
       assertFalse(db.recoveryDao().getLog(date)!!.isCompleted)
       org.junit.Assert.assertNull(db.waterDao().getLog(date))
     } finally {
