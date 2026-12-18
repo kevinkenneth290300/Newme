@@ -1,0 +1,64 @@
+# utterance	intent	slots
+what's left for today	TODAY_PLAN
+show me my plan for today pls	TODAY_PLAN
+what all do i need to do today	TODAY_PLAN
+do i have gym today	WORKOUT_TODAY
+which workout is planned for me	WORKOUT_TODAY
+is today a rest day	WORKOUT_TODAY
+what should i eat for dinner	MEAL_SUGGEST	slot=DINNER
+give me a lunch idea	MEAL_SUGGEST	slot=LUNCH
+i am hungry suggest something with protein	MEAL_SUGGEST
+how is my weight going	WEIGHT_TREND
+have i lost any weight this month	WEIGHT_TREND	window=MONTH
+weight progress last 3 months	WEIGHT_TREND	window=QUARTER
+what did i miss this week	MISSED	days=7
+which tasks did i skip	MISSED
+show what i haven't done since monday	MISSED
+what's my streak	STREAK_XP
+which level am i on	STREAK_XP
+how many xp do i have	STREAK_XP
+how much protein have i had today	NUTRITION_STATUS	metric=PROTEIN
+calories left for today	NUTRITION_STATUS	metric=CALORIES
+did i drink enough water	NUTRITION_STATUS	metric=WATER
+how has my mood been lately	MOOD_TREND
+show my mood this week	MOOD_TREND
+mood trend for the last week	MOOD_TREND
+what can you do	HELP
+help	HELP
+how do i use this	HELP
+good morning	SMALLTALK
+thanks a lot	SMALLTALK
+hello there	SMALLTALK
+i drank 2 glasses of water	LOG_WATER	ml=500
+add 500 ml water	LOG_WATER	ml=500
+log one litre of water pls	LOG_WATER	ml=1000
+i'm feeling great today	LOG_MOOD	mood=Great
+log my mood as stressed	LOG_MOOD	mood=Stressed
+feeling tired right now	LOG_MOOD	mood=Tired
+slept 7 hours last night	LOG_SLEEP	minutes=420
+i got only 5 and a half hours of sleep	LOG_SLEEP	minutes=330
+log sleep 8 hours	LOG_SLEEP	minutes=480
+i had a 30 g protein shake	LOG_FOOD	protein=30
+log lunch dal rice 450 kcal 18 g protein	LOG_FOOD	kcal=450;protein=18
+ate 3 boiled eggs	LOG_FOOD	protein=missing
+done with stretching	COMPLETE_QUEST	quest=Morning stretch
+mark clear desk as done	COMPLETE_QUEST	quest=Clear desk
+completed my morning stretch	COMPLETE_QUEST	quest=Morning stretch
+finished my workout 45 minutes	LOG_WORKOUT	minutes=45
+i trained legs today for an hour	LOG_WORKOUT	minutes=60
+did gym today	LOG_WORKOUT	minutes=missing
+walked for 30 minutes	LOG_ACTIVITY	type=walking;minutes=30
+went for a run 20 min	LOG_ACTIVITY	type=running;minutes=20
+cycled 10 km	LOG_ACTIVITY	type=cycling;minutes=missing
+add task call the plumber	ADD_TASK	title=call the plumber
+remind me to buy groceries	ADD_TASK	title=buy groceries
+new quest pay electricity bill	ADD_TASK	title=pay electricity bill
+undo that	UNDO
+cancel last entry	UNDO
+oops that was wrong remove it	UNDO
+i'm feeling unmotivated today	LOW_MOTIVATION
+can't be bothered to do anything	LOW_MOTIVATION
+no energy to work out	LOW_MOTIVATION
+what is the capital of france	UNKNOWN
+tell me a joke	UNKNOWN
+book me a cab	UNKNOWN

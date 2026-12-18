@@ -619,6 +619,29 @@ before opening the separate C6 exam.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
 
+## Release C6 Router Exam
+
+The first run on the frozen C5 router (`61fee61`) scored 57/63 confident
+intents (90.5%) and 30/32 exact slot rows (93.8%). Both gates passed, including
+clarification rather than guessing on missing write values. These are also
+the C6 final scores; no exam-driven router change was needed.
+
+| Utterance | Expected | Actual | Confidence |
+| --- | --- | --- | ---: |
+| which tasks did i skip | MISSED | TODAY_PLAN (clarify) | 0.55 |
+| remind me to buy groceries | ADD_TASK, title=buy groceries | UNKNOWN | 0.0 |
+| new quest pay electricity bill | ADD_TASK, title=pay electricity bill | UNKNOWN | 0.0 |
+| cancel last entry | UNDO | UNKNOWN | 0.0 |
+| oops that was wrong remove it | UNDO | UNKNOWN | 0.0 |
+| no energy to work out | LOW_MOTIVATION | UNKNOWN | 0.0 |
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Held-out router exam | Passed | 57/63 intents, 30/32 slot rows |
+| `:app:testDebugUnitTest` | Passed | 180 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
