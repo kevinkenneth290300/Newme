@@ -114,6 +114,9 @@ interface WaterDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateWaterLog(log: WaterLogEntity)
+
+    @Query("DELETE FROM water_logs WHERE date = :date")
+    suspend fun deleteLog(date: String)
 }
 
 @Dao
@@ -129,6 +132,9 @@ interface SleepDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateSleepLog(log: SleepLogEntity)
+
+    @Query("DELETE FROM sleep_logs WHERE date = :date")
+    suspend fun deleteLog(date: String)
 }
 
 @Dao
@@ -174,6 +180,12 @@ interface WorkoutDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateWorkoutSession(session: WorkoutSessionEntity): Long
+
+    @Delete
+    suspend fun deleteSession(session: WorkoutSessionEntity)
+
+    @Query("SELECT EXISTS(SELECT 1 FROM exercise_logs WHERE sessionId = :sessionId)")
+    suspend fun hasExercises(sessionId: Long): Boolean
 
     @Query("SELECT * FROM exercise_logs WHERE sessionId = :sessionId ORDER BY id ASC")
     fun getExercisesForSession(sessionId: Long): Flow<List<ExerciseLogEntity>>
@@ -382,6 +394,9 @@ interface DailyCheckinDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateCheckin(checkin: DailyCheckinEntity): Long
+
+    @Delete
+    suspend fun deleteCheckin(checkin: DailyCheckinEntity)
 }
 
 data class CheckinMood(val date: String, val mood: String)

@@ -208,6 +208,8 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
         dailyChecklistDao.deleteItem(item)
     }
 
+    internal suspend fun restoreChecklistItem(item: DailyChecklistItemEntity) = dailyChecklistDao.updateItem(item)
+
     suspend fun ensureDateInitialized(date: String) = database.withTransaction {
         val profile = userProfileDao.getUserProfileDirect()?.takeIf { it.isOnboarded } ?: return@withTransaction
         if (database.dailyStateDao().get(date) != null) return@withTransaction
@@ -275,15 +277,21 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
     fun getProteinLogsForDate(date: String): Flow<List<ProteinLogEntity>> =
         nutritionDao.getProteinLogsForDate(date)
 
-    suspend fun logProteinFood(date: String, foodName: String, portionDesc: String, proteinGrams: Int, calories: Int? = null) = database.withTransaction {
+    suspend fun logProteinFood(date: String, foodName: String, portionDesc: String, proteinGrams: Int, calories: Int? = null): Boolean =
+        recordProteinFood(date, foodName, portionDesc, proteinGrams, calories).second
+
+    suspend fun logProteinFoodEntry(date: String, foodName: String, portionDesc: String, proteinGrams: Int, calories: Int? = null): ProteinLogEntity =
+        recordProteinFood(date, foodName, portionDesc, proteinGrams, calories).first
+
+    private suspend fun recordProteinFood(date: String, foodName: String, portionDesc: String, proteinGrams: Int, calories: Int?): Pair<ProteinLogEntity, Boolean> = database.withTransaction {
         validateLoggedDate(date)
         require(foodName.isNotBlank() && proteinGrams in 1..500) { "Enter a food name and 1 to 500 grams of protein." }
         require(calories == null || calories in 1..5000) { "Enter 1 to 5000 kcal, or leave calories blank." }
         ensureDateInitialized(date)
-        val id = nutritionDao.insertProteinLog(
-            ProteinLogEntity(date = date, foodName = foodName, portionDesc = portionDesc, proteinGrams = proteinGrams, calories = calories)
-        )
-        gamification.reward("protein:$id", date, 10)
+        val entry = ProteinLogEntity(date = date, foodName = foodName, portionDesc = portionDesc, proteinGrams = proteinGrams,
+            timestamp = clock.millis(), calories = calories)
+        val id = nutritionDao.insertProteinLog(entry)
+        entry.copy(id = id) to gamification.reward("protein:$id", date, 10)
     }
 
     suspend fun deleteProteinLog(log: ProteinLogEntity) = nutritionDao.deleteProteinLog(log)
@@ -313,6 +321,15 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
         if (target > 0 && amountMl >= target) gamification.reward("water:$date", date, 15)
     }
 
+    internal suspend fun undoWaterAddition(saved: WaterLogEntity, previous: WaterLogEntity?, amount: Int) = database.withTransaction {
+        val current = requireNotNull(waterDao.getLog(saved.date)) { "That water log no longer exists." }
+        when {
+            current == saved && previous == null -> waterDao.deleteLog(saved.date)
+            current == saved && previous != null -> waterDao.insertOrUpdateWaterLog(previous)
+            else -> waterDao.insertOrUpdateWaterLog(current.copy(amountMl = (current.amountMl - amount).coerceAtLeast(0)))
+        }
+    }
+
     // Sleep
     fun getSleepLogForDate(date: String): Flow<SleepLogEntity?> = sleepDao.getSleepLogForDate(date)
     fun getRecentSleepLogs(): Flow<List<SleepLogEntity>> = sleepDao.getRecentSleepLogs()
@@ -328,6 +345,10 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
         if (target > 0 && durationMinutes >= target) {
             gamification.reward("sleep:$date", date, 20)
         }
+    }
+
+    internal suspend fun restoreSleepLog(date: String, previous: SleepLogEntity?) {
+        if (previous == null) sleepDao.deleteLog(date) else sleepDao.insertOrUpdateSleepLog(previous)
     }
 
     // Supplements
@@ -366,6 +387,14 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
             gamification.reward("workout:${session.date}", session.date, 30)
         }
         id
+    }
+
+    internal suspend fun undoWorkoutSession(saved: WorkoutSessionEntity, previous: WorkoutSessionEntity?) {
+        if (previous != null) workoutDao.insertOrUpdateWorkoutSession(previous)
+        else {
+            require(!workoutDao.hasExercises(saved.id)) { "This session now has exercises and cannot be undone." }
+            workoutDao.deleteSession(saved)
+        }
     }
 
     suspend fun addExercise(exercise: ExerciseLogEntity): Long = database.withTransaction {
@@ -554,6 +583,10 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
         val existing = dailyCheckinDao.getCheckinDirect(checkin.date, checkin.timeOfDay)
         dailyCheckinDao.insertOrUpdateCheckin(checkin.copy(id = existing?.id ?: 0))
         if (checkin.isCompleted) gamification.reward("checkin:${checkin.date}:${checkin.timeOfDay}", checkin.date, 20)
+    }
+
+    internal suspend fun undoDailyCheckin(saved: DailyCheckinEntity, previous: DailyCheckinEntity?) {
+        if (previous == null) dailyCheckinDao.deleteCheckin(saved) else dailyCheckinDao.insertOrUpdateCheckin(previous)
     }
 
     // Contextual Reflection Engine (80-120 Stoic Items with repetition prevention)

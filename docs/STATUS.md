@@ -538,15 +538,26 @@ After the language-family update, Part A passed every category. The earlier
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,513,581-byte debug APK |
 
-## Release C4 Write Blocker
+## Release C4 Write Actions
 
-No coach writes are implemented. The prescribed food write and undo paths
-cannot also redo the same event without awarding XP again. `logProteinFood`
-inserts a new auto-incremented ID and awards `protein:<id>`; `deleteProteinLog`
-removes the log, not the reward. A new call on redo earns a reward with a new
-ID, while retrying the original action ID must remain a no-op. The proposed
-resolution is a repository redo path that restores the original record and
-keeps its existing reward key, without changing the schema or removing XP.
+Eight validated actions use the existing repositories and shared write queue.
+Confirmation IDs write at most once, even after undo. A backup, reset or
+restore in progress rejects the action. Undo refuses to overwrite a newer
+edit and preserves completed quests when archiving an added task. No coach
+screen is wired yet.
+
+**Known behaviour:** Undo never removes XP. A new request after an undo follows
+the same reward rule as the corresponding screen. Water, sleep, mood, quests
+and workouts reuse their existing date or item keys, so the same key cannot
+award twice. A new food or activity row has its own ID and can earn 10 or 25 XP
+respectively, just like Plan or Activity. There is no redo.
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Focused coach actions | Passed | 12 tests, 0 failures, errors or skips |
+| `:app:testDebugUnitTest` | Passed | 171 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
 
 ## Decisions for Release D
 
