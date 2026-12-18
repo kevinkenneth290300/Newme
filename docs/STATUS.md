@@ -408,6 +408,19 @@ The fresh C1 baseline on `release-c` matched C0: 140 tests across 12 suites,
 | [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L27) | `suspend WorkoutPlanRepository.savePlan(days: Map<Int, PlannedWorkout?>): Unit` |
 | [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L42) | `suspend WorkoutPlanRepository.weekProgress(date: LocalDate): WorkoutWeekProgress` |
 
+## Release C1 Safety Checks
+
+The standalone classifier passed 88 phrase cases (20 crisis, 18 restriction,
+16 medical, 34 normal), plus normalization, priority and exact help-number
+checks. It is a keyword net, not clinical detection. No coach tools are wired yet.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:testDebugUnitTest --tests com.example.SafetyGateTest` | Passed | 7 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:testDebugUnitTest` | Passed | 147 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,107,512-byte debug APK |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
