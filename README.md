@@ -3,7 +3,7 @@
 Private, offline Android habit tracking for separate installations. No accounts,
 analytics, synchronization, automatic upload, or remote map service. Each phone
 keeps its own records. The application ID remains `com.aistudio.newme.trkfit`.
-Current source version: **2.1, version code 4, Room schema 8**.
+Current source version: **2.2, version code 5, Room schema 9**.
 
 ## Training Arc
 
@@ -16,6 +16,11 @@ packs and meal ideas are opt-in. Adding a routine or pack enables Routines
 without changing unrelated module choices. Routine/reminder form writes are atomic.
 Settings opens from the profile control; enabled modules
 determine which of the five tabs are visible.
+
+Plan offers opt-in, diet-aware meal ideas, swaps, and optional calories in food
+logs. Food and target values are estimates, not allergy protection or medical
+advice. Progress shows weight trends across 7, 30 and 90 days. Gym shows a
+versioned weekly schedule with rest days; changes leave past dates intact.
 
 Moments are optional illustrated morning/midday/evening questions, at most one
 per eligible open. Later and Skip are always available; opening/skipping earns
@@ -76,7 +81,7 @@ PBKDF2-HMAC-SHA256 (600,000 iterations). Maximum plaintext size is 64 MiB.
 
 Restore authenticates the archive first, reconstructs a private temporary
 database from a bundled schema, applies explicit Room migrations, and checks
-constraints before offering replacement. Schema versions **4 through 8** are
+constraints before offering replacement. Schema versions **4 through 9** are
 supported. Unknown versions/hashes, damaged archives, wrong passwords, failed
 writes, and cancellation must not replace live records. Confirmation replaces
 all user tables atomically. Temporary files are removed after preparation and
@@ -141,8 +146,10 @@ day can reset the current streak, not the accumulated XP.
 
 Keep [schemas 4](app/schemas/com.example.data.local.NewMeDatabase/4.json),
 [5](app/schemas/com.example.data.local.NewMeDatabase/5.json),
-[6](app/schemas/com.example.data.local.NewMeDatabase/6.json), and
-[7](app/schemas/com.example.data.local.NewMeDatabase/7.json) immutable once
+[6](app/schemas/com.example.data.local.NewMeDatabase/6.json),
+[7](app/schemas/com.example.data.local.NewMeDatabase/7.json),
+[8](app/schemas/com.example.data.local.NewMeDatabase/8.json), and
+[9](app/schemas/com.example.data.local.NewMeDatabase/9.json) immutable once
 distributed. Every schema change needs a new version, an explicit migration in
 [DatabaseMigrations](app/src/main/java/com/example/data/local/DatabaseMigrations.kt),
 and an exported schema. Register the same migration list for live upgrades and
@@ -194,6 +201,7 @@ Those gates remain manual until checked on authorized hardware.
 The dated test counts, lint warning triage, APK size and SHA-256, implemented
 features and unverified manual gates live in [docs/STATUS.md](docs/STATUS.md).
 That document records the fresh clean baseline and subsequent Release A checks.
-The unchecked [Release A phone checklist](docs/RELEASE_A_CHECKLIST.md) records
-the remaining in-place upgrade and device checks.
+The [Release A phone checklist](docs/RELEASE_A_CHECKLIST.md) and
+[Release B phone checklist](docs/RELEASE_B_CHECKLIST.md) record the remaining
+in-place upgrade and device checks.
 Nothing has been published or verified as a signed release or physical upgrade.

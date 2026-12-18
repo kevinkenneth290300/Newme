@@ -249,6 +249,7 @@ pass. No device checks were performed in B1.
 | B4 (`0561d9a`) | 15 trend and 3 repository/UI quick-weight tests passed | 118 | 0 / 43 | 23,386,098 |
 | B5 (`3911284`) | 8 selector and database integration tests passed | 125 | 0 / 44 | 23,592,018 |
 | B6 (`928ef36`) | 5 calorie data checks, 1 food-log UI check, and 2 target UI checks passed | 133 | 0 / 48 | 23,397,250 |
+| B7 (`dee8474`) | 5 rule, database and UI tests passed, including large-text rest days | 138 | 0 / 49 | 23,403,422 |
 
 These full runs had zero failures, errors or skips. B2 left released schemas
 4-8 unchanged and bundled the new schema 9 in the APK. B3 left preferences
@@ -288,6 +289,9 @@ and preservation of manual and completed meals.
 
 ## Decisions for Release D
 
+- B7's exercise test failed on the old form path: the new exercise landed on
+  session 1 and no session was created for the selected date. The same test
+  passed after the repository assigned the exercise to the selected date.
 - Planned rest days do not change the discipline score, daily goal, or a
   minutes-based streak in Release B. A rest day can still end a minutes-based
   streak. Revisit this with the commitment ledger in Release D.
