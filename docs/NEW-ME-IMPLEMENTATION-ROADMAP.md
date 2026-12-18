@@ -1,7 +1,17 @@
 # NEW ME — Implementation Roadmap
 
-> **STATUS: DECISIONS RECORDED (13 Dec 2026). Nothing has been implemented.**
-> Release A (§6) is ready to start as soon as you give the go-ahead; the first copy-paste prompts are in `NEW-ME-RELEASE-A-PROMPTS.md`.
+> **STATUS (17 Dec 2026): Release A is built and tagged `v2.1` on branch `release-a` (checked against the code: Room schema 8, 90 passing tests recorded; its phone checklist is not run yet). Releases B and C have copy-paste prompts: `NEW-ME-RELEASE-B-PROMPTS.md` and `NEW-ME-RELEASE-C-PROMPTS.md`.**
+> Decisions recorded 13 Dec 2026 (§2). Corrections made on 17 Dec after reading the live code are listed in §0.
+
+## 0. Corrections log
+
+| Date | What I wrote | What the code shows | Change |
+|---|---|---|---|
+| 17 Dec | Gap analysis finding 4 and R1.1: onboarding captures `workType`, wake/sleep slots, `difficultTimeOfDay`, `trainingFrequency`, `avoidedFoods`, `cookingSituation`, `mealPrepHabit`, and "nothing reads them". | I checked readers but not writers. The live seven-step onboarding (`OnboardingFlow.kt`) asks for none of them; they hold factory defaults for everyone. Only four Moment questions (reason, identity, work, foods) write profile fields. **No screen sets `dietaryPreference` at all**, so `MealSuggestions` has only ever produced its vegetarian variant. | R1.1 becomes "ask for diet and foods to avoid, then expose a typed `CoachProfile` of signals the app really collects". Factory-default fields are treated as unknown. R4.1 must ask for wake, sleep and work hours; it cannot be seeded. |
+| 17 Dec | R1.6: suggest recalibrating targets when weight moves ≥ 2 kg. | Mifflin-St Jeor moves BMR by 10 kcal per kg. A 2 kg change shifts the calorie target by about 25–35 kcal and protein by about 3 g, which is noise. A material change (≥ 100 kcal) needs roughly 6–8 kg. The calorie target also cannot be edited anywhere. | R1.6 dropped as an automatic prompt. Replaced by an editable calorie target inside R1.3. |
+| 17 Dec | Schema 9 pre-creates unused routine columns and adds `day_summary.caloriesIn`. | Releases D and E each bump the schema anyway, so pre-creating saves nothing and locks in names early. Calories for a day can be summed from existing tables. | Schema 9 now holds only what Release B uses: `protein_logs.calories`, `user_profile.dietConfirmed`, table `workout_plan_day`. |
+| 17 Dec | R1.2 seeded from `IndianNutritionModels.kt`. | Two library entries fail a basic energy check: chicken lunch lists 440 kcal but its macros give about 308; chicken dinner lists 310 versus about 240. A second hard-coded meal set lives in `NewMeViewModel.applyIndianFoundationMeals()` and treats Vegan as vegetarian (it adds paneer and curd). | R1.2 unifies both paths behind one selector and adds an energy-consistency test for every catalogue entry. |
+| 17 Dec | (not in the audit) | `GymScreen` passes `currentSession?.id ?: 1L` when adding an exercise; `exercise_logs` has no foreign key and `workoutExercises` is empty without a session. An exercise added before a session exists is saved against session 1 (another day) and does not appear. | Fixed inside R1.4a. |
 
 | | |
 |---|---|
@@ -147,15 +157,15 @@ These are already specified as packages A and B of the earlier Phase 3 plan; the
 
 | ID | Task | Reuses | Cx | Days | Depends on | Done when |
 |---|---|---|---|---|---|---|
-| R1.1 | **`CoachProfile`:** one typed, read-only view over onboarding signals that nothing reads today (`workType`, wake/sleep slots, `difficultTimeOfDay`, `trainingFrequency`, diet/avoided/common foods, cooking, meal prep, identity traits, tone) | `UserProfileEntity` | S | 0.5–1 | — | Tests parse every stored format ("6–7", "3 days/week", comma lists) |
-| R1.2 | **Target-aware meal suggestions:** replace the fixed three meals (≈ 1,270 kcal) with a rule-based selector over a small bundled catalogue — seeded from the unused `IndianNutritionModels.kt` — using remaining calories/protein, diet, avoided foods and rotation | `MealSuggestions`, `MealPlanEntity`, `NutritionCalculator` | L | 3–5 | R1.1 | Vegetarians never get meat; avoided foods excluded; day total within ±10 % of target; no repeat within 3 days; manual editing unchanged |
-| R1.3 | **Calories in quick logs** (schema 9: nullable `calories` on `protein_logs`, `caloriesIn` on `day_summary`; the same migration also pre-creates the routine columns listed in §5) and a consumed-versus-target view | `protein_logs`, `DaySummaryRepository` | M | 2–3 | R0.4 (schema order) | Consumed and remaining kcal visible; migration test covers every column in §5 |
-| R1.4a | **Weekly workout plan (lite):** weekday → workout title or REST; "today's workout"; rest-day handling; wire `weeklyWorkoutsTarget` | `workout_sessions`, `weeklyWorkoutsTarget` | M | 2–3 | R1.1 | "What is my workout?" has a data answer; rest days honoured |
+| R1.1 | **Ask for diet and foods to avoid, then `CoachProfile`:** a "Meal preferences" dialog (diet, foods to avoid, daily suggestions on/off), the same choice inside onboarding step 5, and one typed, read-only `CoachProfile` over the signals the live app really collects. Factory-default fields (wake/sleep slots, `difficultTimeOfDay`, `trainingFrequency`, `cookingSituation`, `mealPrepHabit`) are *not* exposed; they are unknown until R4.1 asks | `UserProfileEntity`, `NewMeRepository.saveProfile`, `PlanScreen` | M | 1–2 | schema 9 | Nobody gets meal ideas for a diet they never chose without being told; parsing tests; backup keeps the choice |
+| R1.2 | **Target-aware meal suggestions:** replace both fixed meal sets (`MealSuggestions.forDate` ≈ 1,270 kcal and `applyIndianFoundationMeals`) with one rule-based selector over a small bundled catalogue using remaining calories/protein, diet, avoided foods and rotation; a "Swap" action | `MealSuggestions`, `MealPlanEntity`, `NutritionCalculator` | L | 3–5 | R1.1 | Vegans never get dairy or eggs, vegetarians never get meat or eggs-only items, eggetarians never get meat; avoided words excluded; day total within ±10 % of target; no repeat within 3 days; every catalogue entry passes an energy-consistency test; manual editing unchanged |
+| R1.3 | **Calories in quick logs** (schema 9: nullable `calories` on `protein_logs`), a consumed-versus-target view that says "at least" when items have no calories, and an **editable calorie target** | `protein_logs`, `DailyProgressRules`, `EditProfileDialog` | M | 2–3 | schema 9 | Consumed and remaining kcal visible; migration test; invalid target input shows an error instead of silently saving a default |
+| R1.4a | **Weekly workout plan (lite):** weekday → workout title or REST, versioned by an effective date so edits never change past weeks; "today's workout"; rest-day state; weekly progress against `weeklyWorkoutsTarget`; **fix: exercises added before a session exists no longer attach to session 1** | `workout_sessions`, `weeklyWorkoutsTarget`, `GymScreen` | M | 2–3 | R1.1, schema 9 | "What is my workout?" has a data answer; rest days honoured in Gym; exercise bug test; discipline-score and streak treatment of rest days is a Release D decision |
 | R1.4b | *(Deferred)* **Structured sets and progression:** reps/weight/effort per set, last-versus-now, simple progression rule | `exercise_logs` | L | 4–6 | R1.4a | Real "progressive overload" behind the UI promise |
 | R1.5 | Windowed trends (7/30/90 days, moving average, weekly rate, ETA to target weight) | `MeasurementTrends` | S | 0.5–1 | — | Pure-Kotlin unit tests |
-| R1.6 | Recalibration **suggestion** when weight moves ≥ 2 kg (user confirms; never automatic; never proposes a *lower* target; suppressed in the coach's "soft mode") | `NutritionCalculator` | S | 0.5 | R1.5 | Targets change only after confirmation |
+| R1.6 | ~~Automatic recalibration suggestion at ≥ 2 kg~~ **Dropped** (see §0): the effect is noise. The editable calorie target in R1.3 covers the real gap. Revisit only if you see targets drift after a large change | — | — | — | — | — |
 | R1.7 | Interval recurrence ("every N days"); opt-in **Personal care** and **Learning** starter packs | `RoutineSchedule`, starter packs | M | 2–3 | R0.4 | `isDue` tests for intervals; packs never auto-applied |
-| R1.8 | Routine time of day and duration (schema 9: nullable `preferredMinute`, `durationMin`) | `routine_templates` | S | 1 | R0.4 | Migration test; fields optional in the editor |
+| R1.8 | Routine time of day and duration (schema 11: nullable `preferredMinute`, `durationMin`) | `routine_templates` | S | 1 | schema 11 | Migration test; fields optional in the editor |
 
 ### R2 · Conversational capability (deterministic first)  *(≈ 19–29 days)*
 
@@ -196,7 +206,7 @@ These are already specified as packages A and B of the earlier Phase 3 plan; the
 
 | ID | Task | Reuses | Cx | Days | Depends on | Done when |
 |---|---|---|---|---|---|---|
-| R4.1 | **Availability model** (schema 11 `user_schedule`): work days/hours, wake/sleep, meal windows, workout window — seeded from `CoachProfile` so no new questions at first | R1.1 | M | 2–3 | R1.1 | Editor + defaults |
+| R4.1 | **Availability model** (schema 11 `user_schedule`): work days/hours, wake/sleep, meal windows, workout window. **Needs explicit questions**: the app collects none of these today (corrected 17 Dec, §0) | R1.1 | M | 2–3 | R1.1 | Editor with sensible blank defaults; nothing is assumed |
 | R4.2 | **Daily planner:** deterministic generator → `plan_block` rows (planned / done / moved / dropped, user-edited flag) from routines (time/duration), workout or rest day, meal windows, learning block, outstanding tasks; deload after ≥ 2 misses; regenerate without overwriting your edits | R1.4a, R1.8, R4.1 | XL | 7–10 | R4.1, R1.4a, R1.8 | Property tests (no overlaps, inside availability); golden plans for 10 scenarios |
 | R4.3 | **Manual reschedule** (move / skip / postpone) from Today and from chat; writes ledger events | R4.2, R4.4 | L | 3–5 | R4.2, R4.4 | Every change reflected in the ledger |
 
@@ -249,14 +259,14 @@ Alexa is an *additional voice interface*; New Me stays the source of truth. Plat
 
 ## 5. Data plan — additive schema versions
 
-Versions are matched to releases (§6) so the number of released schemas changes as rarely as possible. Schema 9 **pre-creates** nullable routine columns that Releases D and E use later; unused nullable columns are harmless.
+Versions are matched to releases (§6): one schema bump per release that needs one. Schema 9 holds only what Release B uses (corrected 17 Dec; see §0). The routine columns for intervals, time and duration arrive with Release E's migration, and Release C needs no schema change.
 
 | Schema | Ships with | Content | Tasks |
 |---|---|---|---|
 | 8 | Release A | `routine_templates.endDate` (nullable) | R0.4 |
-| 9 | Release B | `protein_logs.calories` (nullable); `day_summary.caloriesIn`; `workout_plan_day`; pre-created nullable `routine_templates.intervalDays`, `preferredMinute`, `durationMin`, `minimumVersion` | R1.3, R1.4a (used later by R1.7, R1.8, R4.6) |
-| 10 | Release D | `coach_memory`, `journal_entry`, `coach_message` (+ FTS4 tables), `commitment_event`, `weekly_review` | R3.1, R4.4, R4.7 |
-| 11 | Release E | `user_schedule`, `plan_block` | R4.1, R4.2 |
+| 9 | Release B | `protein_logs.calories` (nullable); `user_profile.dietConfirmed` (default 0); table `workout_plan_day` (weekday, effectiveFrom, title, isRest) | R1.1, R1.3, R1.4a |
+| 10 | Release D | `coach_memory`, `journal_entry`, `coach_message` (+ FTS4 tables), `commitment_event`, `weekly_review`, and `routine_templates.minimumVersion` | R3.1, R4.4, R4.6, R4.7 |
+| 11 | Release E | `user_schedule`, `plan_block`, and `routine_templates.intervalDays`, `preferredMinute`, `durationMin` | R1.7, R1.8, R4.1, R4.2 |
 
 **Rules for every version:** additive only; no destructive migration; exported schema JSON (already bundled as assets); a `MigrationTestHelper` test that fills *every* table with synthetic values and proves nothing changes (the pattern in `JourneyRobolectricTest`); backup/restore round trip; `DatabaseMigrations.ALL` updated. Released schemas 4–7 stay immutable.
 
@@ -269,8 +279,8 @@ Phases above follow your priority order. Releases regroup them into slices you c
 | Release | Theme | Includes | Days | You get |
 |---|---|---|---|---|
 | **A · v2.1** | Solid base | R0.1–R0.7 | 8–12 | A proven baseline, safe history, one-time tasks, honest UI |
-| **B · v2.2** | Better data for the coach | R1.1, R1.2, R1.3, R1.4a, R1.5, R1.6 | 9–14 | Real dinner suggestions, calories, workout of the day, weight trends |
-| **C · v2.3** | **Ask New Me** | R2.1–R2.7 | 19–29 | A coach you can type or speak to; answers only from your records; logs by chat |
+| **B · v2.2** | Better data for the coach | R1.1, R1.2, R1.3, R1.4a, R1.5 (R1.6 dropped) | 9–14 | Food preferences that are asked, real meal suggestions, calories, workout of the day, weight trends, a fixed Gym bug. Schema 9 |
+| **C · v2.3** | **Ask New Me** | R2.1–R2.7 | 19–29 | A coach you can type (and optionally speak) to; answers only from your records; logs by chat after you confirm. No schema change; the conversation stays in memory until Release D |
 | **D · v2.4** | Remembers and holds you accountable | R3.1–R3.3, R3.5, R4.4–R4.9 | 21–34 | Memory, missed → why → smaller step, weekly review, nudge budget, notification buttons |
 | **E · v2.5** | Plans your day | R1.7, R1.8, R3.4, R4.1–R4.3 | 17–25 | A daily plan, rescheduling, personal-care routines, journal |
 | F · **deferred (D2)** | Smarter language | R5 | 9–12 (+ 3–5 cloud key) | On-device wording on phones that support it — investigated only after Release C is in use |
@@ -285,7 +295,7 @@ The smallest slice that **answers every example question in your brief** and giv
 | Part | Tasks | Days |
 |---|---|---|
 | Fix the foundation | R0.1, R0.3, R0.4, R0.5, R0.7 | 7–11 |
-| Use what onboarding already collects; trends | R1.1, R1.5 | 1–2 |
+| Ask for diet and foods to avoid (R1.1); trends (R1.5) | R1.1, R1.5 | 2–3 |
 | Dinner suggestions and "what is my workout?" | R1.2, R1.4a | 5–8 |
 | **Ask New Me** (text chat with chips, safety layer) | R2.1–R2.5, R2.7 | 17–26 |
 | Missed → why → weekly review | R4.4, R4.5, R4.7 | 9–15 |
