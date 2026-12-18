@@ -214,6 +214,32 @@ in-place upgrade or two-phone smoke test was performed. No push, GitHub release
 or network capability was added. Release B remains gated on reviewing those
 device results; deferred AI, Alexa integration and visual work were not started.
 
+## Release B baseline
+
+Verified on 2026-12-18 at `b3f86c2` on `release-b`, based on `v2.1` (`329a36a`).
+Release B had not changed any source at this point. Only the two corrected
+audit documents differed from the tag.
+
+`:app:testDebugUnitTest --rerun --console=plain --no-configuration-cache`
+executed with JDK 21 and exited successfully. Counts are from that run's XML
+reports.
+
+| Suite | Tests | Failures | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| ExampleRobolectricTest | 33 | 0 | 0 | 0 |
+| ExampleUnitTest | 24 | 0 | 0 | 0 |
+| GreetingScreenshotTest | 4 | 0 | 0 | 0 |
+| JourneyRobolectricTest | 15 | 0 | 0 | 0 |
+| JourneyScreenshotTest | 2 | 0 | 0 | 0 |
+| JourneyWorkflowTest | 10 | 0 | 0 | 0 |
+| PrivacyContractTest | 2 | 0 | 0 | 0 |
+| Total | 90 | 0 | 0 | 0 |
+
+The Release B plan allows development before device verification. Do not
+install Release B on a phone until the in-place upgrade and encrypted backup
+round-trip checks (rows 1 and 6 of [RELEASE_A_CHECKLIST.md](RELEASE_A_CHECKLIST.md))
+pass. No device checks were performed in B1.
+
 ## Lint Triage
 
 Current A6 warnings are unchanged from A2 and are recorded, not suppressed.
