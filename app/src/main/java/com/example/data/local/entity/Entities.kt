@@ -1,5 +1,6 @@
 package com.example.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import java.util.UUID
@@ -71,7 +72,8 @@ data class UserProfileEntity(
     val hasSeenFirstMorningWelcome: Boolean = false,
     val bmi: Float? = null,
     val inBodyScore: Int? = null,
-    val visceralFat: Float? = null
+    val visceralFat: Float? = null,
+    @ColumnInfo(defaultValue = "0") val dietConfirmed: Boolean = false
 )
 
 @Entity(tableName = "daily_checklist")
@@ -110,7 +112,8 @@ data class ProteinLogEntity(
     val portionDesc: String,
     val proteinGrams: Int,
     val timestamp: Long = System.currentTimeMillis(),
-    val source: String = "Manual"
+    val source: String = "Manual",
+    @ColumnInfo(defaultValue = "NULL") val calories: Int? = null
 )
 
 @Entity(tableName = "water_logs")

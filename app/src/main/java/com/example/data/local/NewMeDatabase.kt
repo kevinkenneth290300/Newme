@@ -44,9 +44,10 @@ import com.example.data.local.entity.*
         RoutineCompletionEntity::class,
         DaySummaryEntity::class,
         SummaryDirtyEntity::class,
-        MomentLogEntity::class
+        MomentLogEntity::class,
+        WorkoutPlanDayEntity::class
     ],
-    version = 8,
+    version = 9,
     exportSchema = true
 )
 abstract class NewMeDatabase : RoomDatabase() {
@@ -57,6 +58,7 @@ abstract class NewMeDatabase : RoomDatabase() {
     abstract fun sleepDao(): SleepDao
     abstract fun supplementDao(): SupplementDao
     abstract fun workoutDao(): WorkoutDao
+    abstract fun workoutPlanDao(): WorkoutPlanDao
     abstract fun activitySessionDao(): ActivitySessionDao
     abstract fun bodyMeasurementDao(): BodyMeasurementDao
     abstract fun mealPrepDao(): MealPrepDao

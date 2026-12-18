@@ -69,6 +69,10 @@ class JourneyRobolectricTest {
     fun `schema seven upgrade preserves every value and adds a null end date`() =
         verifyMigration(7, 8, DatabaseMigrations.MIGRATION_7_8)
 
+    @Test
+    fun `schema eight upgrade preserves every value and adds plan and diet defaults`() =
+        verifyMigration(8, 9, DatabaseMigrations.MIGRATION_8_9)
+
     private fun verifyMigration(fromVersion: Int, toVersion: Int, vararg migrations: androidx.room.migration.Migration) {
         val schema = context.assets.open("com.example.data.local.NewMeDatabase/$fromVersion.json").bufferedReader()
             .use { JSONObject(it.readText()).getJSONObject("database") }
@@ -100,6 +104,21 @@ class JourneyRobolectricTest {
         if (fromVersion == 7) upgraded.query("SELECT endDate FROM routine_templates").use { cursor ->
             assertTrue(cursor.moveToFirst())
             assertTrue(cursor.isNull(0))
+        }
+        if (fromVersion == 8) {
+            upgraded.query("SELECT calories FROM protein_logs").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertTrue(cursor.isNull(0))
+            }
+            upgraded.query("SELECT dietConfirmed FROM user_profile").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(0, cursor.getInt(0))
+            }
+            upgraded.query("SELECT * FROM workout_plan_day").use { cursor -> assertFalse(cursor.moveToFirst()) }
+            SummaryTracking.install(upgraded)
+            upgraded.query("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'workout_plan_day'").use { cursor ->
+                assertFalse(cursor.moveToFirst())
+            }
         }
         upgraded.close()
     }

@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.backup.BackupCipher
 import com.example.data.backup.BackupStore
 import com.example.data.local.NewMeDatabase
 import com.example.data.local.DatabaseMigrations
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -193,24 +195,58 @@ class ExampleRobolectricTest {
       .allowMainThreadQueries().build()
     try {
       val repo = NewMeRepository(db)
-      repo.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+      repo.completeOnboarding(UserProfileEntity(name = "Synthetic User", dietaryPreference = "Vegan", dietConfirmed = true))
       db.waterDao().insertOrUpdateWaterLog(WaterLogEntity("2020-01-01", 1234))
       db.sleepDao().insertOrUpdateSleepLog(SleepLogEntity("2020-01-01", durationMinutes = 420))
       db.dailyCheckinDao().insertOrUpdateCheckin(DailyCheckinEntity(date = "2020-01-01", timeOfDay = "EVENING", mattersMost = "Synthetic intention"))
       db.activitySessionDao().insertActivitySession(ActivitySessionEntity(date = "2020-01-01", activityType = "Cycling", title = "Synthetic ride", durationMinutes = 20))
+      val food = ProteinLogEntity(date = "2020-01-01", foodName = "Synthetic meal", portionDesc = "One bowl", proteinGrams = 18, calories = 320)
+      val foodId = db.nutritionDao().insertProteinLog(food)
+      val plan = WorkoutPlanDayEntity(weekday = 1, effectiveFrom = "2020-01-01", title = "Synthetic workout", isRest = false)
+      db.workoutPlanDao().insert(plan)
       val store = BackupStore(db, context)
       val password = "synthetic-test-password".toCharArray()
       val encrypted = store.export(password)
       val prepared = store.prepare(encrypted, password)
       assertTrue(prepared.recordCount > 0)
       repo.resetAllData()
+      assertTrue(db.workoutPlanDao().getAll().isEmpty())
       store.restore(prepared)
       val restored = store.prepare(store.export(password), password)
       assertEquals(prepared.tables, restored.tables)
       assertEquals("Synthetic User", db.userProfileDao().getUserProfileDirect()?.name)
+      assertEquals("Vegan", db.userProfileDao().getUserProfileDirect()?.dietaryPreference)
+      assertEquals(true, db.userProfileDao().getUserProfileDirect()?.dietConfirmed)
+      assertEquals(listOf(food.copy(id = foodId)), db.nutritionDao().getProteinLogs(food.date))
+      assertEquals(listOf(plan), db.workoutPlanDao().observeAll().first())
     } finally {
       db.close()
     }
+  }
+
+  @Test
+  fun `schema eight backup restores with schema nine defaults`() = runBlocking {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val db = androidx.room.Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java)
+      .allowMainThreadQueries().build()
+    try {
+      NewMeRepository(db).completeOnboarding(UserProfileEntity(name = "Synthetic User", dietaryPreference = "Vegan", dietConfirmed = true))
+      val food = ProteinLogEntity(date = "2020-01-01", foodName = "Synthetic meal", portionDesc = "One bowl", proteinGrams = 18, calories = 320)
+      val foodId = db.nutritionDao().insertProteinLog(food)
+      db.workoutPlanDao().insert(WorkoutPlanDayEntity(weekday = 1, effectiveFrom = "2020-01-01", title = "Synthetic workout", isRest = false))
+      val store = BackupStore(db, context)
+      val password = "synthetic-test-password".toCharArray()
+      val prepared = store.prepare(backupWithSchema(context, store, password, 8), password)
+
+      assertEquals(9, prepared.schemaVersion)
+      store.restore(prepared)
+      val profile = checkNotNull(db.userProfileDao().getUserProfileDirect())
+      assertEquals("Synthetic User", profile.name)
+      assertEquals("Vegan", profile.dietaryPreference)
+      assertFalse(profile.dietConfirmed)
+      assertEquals(listOf(food.copy(id = foodId, calories = null)), db.nutritionDao().getProteinLogs(food.date))
+      assertTrue(db.workoutPlanDao().getAll().isEmpty())
+    } finally { db.close() }
   }
 
   @Test
@@ -294,9 +330,12 @@ class ExampleRobolectricTest {
           override fun onUpgrade(sql: androidx.sqlite.db.SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
         }).build()
     )
-    val before = (0 until entities.length()).associate { index ->
-      val table = entities.getJSONObject(index).getString("tableName")
-      table to snapshotRows(helper.writableDatabase, table)
+    val originalColumns = schemaColumns(schema)
+    val before = originalColumns.mapValues { (table, columns) -> snapshotRows(helper.writableDatabase, table, columns) }
+    fun assertOriginalRows(sql: androidx.sqlite.db.SupportSQLiteDatabase, operation: String) {
+      for ((table, rows) in before) {
+        assertEquals("$operation changed records in $table", rows, snapshotRows(sql, table, originalColumns.getValue(table)))
+      }
     }
     val legacyTables = org.json.JSONArray()
     for (index in 0 until entities.length()) {
@@ -324,8 +363,8 @@ class ExampleRobolectricTest {
       .addMigrations(*DatabaseMigrations.ALL).allowMainThreadQueries().build()
     try {
       val sql = db.openHelper.writableDatabase
-      assertEquals(8, sql.version)
-      for ((table, rows) in before) assertEquals("Changed records in $table", rows, snapshotRows(sql, table))
+      assertEquals(9, sql.version)
+      assertOriginalRows(sql, "Migration")
       assertEquals(1240, db.userProfileDao().getUserProfileDirect()?.currentXp)
       assertEquals(4, db.userProfileDao().getUserProfileDirect()?.currentStreak)
       assertEquals(0, db.rewardDao().count())
@@ -334,16 +373,16 @@ class ExampleRobolectricTest {
       val store = BackupStore(db, context)
       val prepared = store.prepare(encrypted, password)
       assertEquals(sql.version, prepared.schemaVersion)
-      for ((table, rows) in before) assertEquals(rows, snapshotRows(sql, table))
+      assertOriginalRows(sql, "Backup preparation")
       legacyJson.put("schemaVersion", 3)
       val unsupported = cipher.encrypt(legacyJson.toString().toByteArray(Charsets.UTF_8), password)
       org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
         runBlocking { store.prepare(unsupported, password) }
       }
-      for ((table, rows) in before) assertEquals(rows, snapshotRows(sql, table))
+      assertOriginalRows(sql, "Rejected backup")
       NewMeRepository(db).resetAllData()
       store.restore(prepared)
-      for ((table, rows) in before) assertEquals("Restore changed records in $table", rows, snapshotRows(sql, table))
+      assertOriginalRows(sql, "Restore")
     } finally {
       db.close()
       context.deleteDatabase(name)
@@ -436,8 +475,9 @@ class ExampleRobolectricTest {
     db.dailyChecklistDao().insertItem(DailyChecklistItemEntity(date = date, section = "MORNING", title = "Synthetic quest"))
   }
 
-  private fun snapshotRows(sql: androidx.sqlite.db.SupportSQLiteDatabase, table: String): List<List<String?>> = buildList {
-    sql.query("SELECT * FROM `$table` ORDER BY rowid").use { cursor ->
+  private fun snapshotRows(sql: androidx.sqlite.db.SupportSQLiteDatabase, table: String, columns: List<String>): List<List<String?>> = buildList {
+    val projection = columns.joinToString(",") { "`$it`" }
+    sql.query("SELECT $projection FROM `$table` ORDER BY rowid").use { cursor ->
       while (cursor.moveToNext()) add(List(cursor.columnCount) { if (cursor.isNull(it)) null else cursor.getString(it) })
     }
   }
@@ -956,7 +996,6 @@ class ExampleRobolectricTest {
       db.waterDao().insertOrUpdateWaterLog(WaterLogEntity("2020-01-01", 1234))
       db.cycleDao().insert(CycleEntryEntity(startDate = "2020-01-01", symptoms = "Synthetic optional symptom"))
       val store = BackupStore(db, context)
-      val cipher = com.example.data.backup.BackupCipher()
       val password = "synthetic-test-password".toCharArray()
       val prepared = store.prepare(store.export(password), password)
       val sql = db.openHelper.writableDatabase
@@ -964,34 +1003,8 @@ class ExampleRobolectricTest {
       org.junit.Assert.assertThrows(android.database.sqlite.SQLiteException::class.java) { runBlocking { store.restore(prepared) } }
       sql.execSQL("DROP TRIGGER interrupt_restore")
       assertEquals(prepared.tables, store.prepare(store.export(password), password).tables)
-      val json = JSONObject(cipher.decrypt(store.export(password), password).toString(Charsets.UTF_8))
-      val tables = json.getJSONArray("tables")
-      val legacyTables = org.json.JSONArray()
-      for (index in 0 until tables.length()) {
-        val table = tables.getJSONObject(index)
-        if (table.getString("name") !in setOf("reminders", "routine_templates", "routine_completions", "day_summary", "moment_log")) {
-          if (table.getString("name") == "app_settings") {
-            val columns = table.getJSONArray("columns")
-            val rows = table.getJSONArray("rows")
-            val originalColumns = org.json.JSONArray()
-            for (column in 0 until 12) originalColumns.put(columns.getString(column))
-            val originalRows = org.json.JSONArray()
-            for (rowIndex in 0 until rows.length()) {
-              val originalRow = org.json.JSONArray()
-              for (column in 0 until 12) originalRow.put(rows.getJSONArray(rowIndex).getJSONArray(column))
-              originalRows.put(originalRow)
-            }
-            table.put("columns", originalColumns).put("rows", originalRows)
-          }
-          legacyTables.put(table)
-        }
-      }
-      val schema = context.assets.open("com.example.data.local.NewMeDatabase/5.json")
-        .bufferedReader().use { JSONObject(it.readText()).getJSONObject("database") }
-      json.put("tables", legacyTables).put("schemaVersion", 5).put("identityHash", schema.getString("identityHash"))
-      val older = cipher.encrypt(json.toString().toByteArray(Charsets.UTF_8), password)
-      val migrated = store.prepare(older, password)
-      assertEquals(8, migrated.schemaVersion)
+      val migrated = store.prepare(backupWithSchema(context, store, password, 5), password)
+      assertEquals(9, migrated.schemaVersion)
       repo.resetAllData()
       store.restore(migrated)
       assertEquals("Existing User", db.userProfileDao().getUserProfileDirect()?.name)
@@ -999,6 +1012,41 @@ class ExampleRobolectricTest {
       assertEquals(1, db.cycleDao().getAll().size)
       assertTrue(context.noBackupFilesDir.listFiles().orEmpty().none { it.name.startsWith("newme-restore-") })
     } finally { db.close() }
+  }
+
+  private fun schemaColumns(schema: JSONObject): Map<String, List<String>> {
+    val entities = schema.getJSONArray("entities")
+    return (0 until entities.length()).associate { index ->
+      val entity = entities.getJSONObject(index)
+      val fields = entity.getJSONArray("fields")
+      entity.getString("tableName") to List(fields.length()) { fields.getJSONObject(it).getString("columnName") }
+    }
+  }
+
+  private suspend fun backupWithSchema(context: Context, store: BackupStore, password: CharArray, version: Int): ByteArray {
+    val schema = context.assets.open("com.example.data.local.NewMeDatabase/$version.json")
+      .bufferedReader().use { JSONObject(it.readText()).getJSONObject("database") }
+    val columnsByTable = schemaColumns(schema)
+    val cipher = BackupCipher()
+    val json = JSONObject(cipher.decrypt(store.export(password), password).toString(Charsets.UTF_8))
+    val tables = json.getJSONArray("tables")
+    val legacyTables = JSONArray()
+    for (index in 0 until tables.length()) {
+      val table = tables.getJSONObject(index)
+      val legacyColumns = columnsByTable[table.getString("name")] ?: continue
+      val columns = table.getJSONArray("columns")
+      val positions = (0 until columns.length()).associateBy { columns.getString(it) }
+      val legacyPositions = legacyColumns.map(positions::getValue)
+      val rows = table.getJSONArray("rows")
+      val legacyRows = JSONArray()
+      for (rowIndex in 0 until rows.length()) {
+        val row = rows.getJSONArray(rowIndex)
+        legacyRows.put(JSONArray(legacyPositions.map(row::getJSONArray)))
+      }
+      legacyTables.put(table.put("columns", JSONArray(legacyColumns)).put("rows", legacyRows))
+    }
+    json.put("tables", legacyTables).put("schemaVersion", version).put("identityHash", schema.getString("identityHash"))
+    return cipher.encrypt(json.toString().toByteArray(Charsets.UTF_8), password)
   }
 
   @Test
