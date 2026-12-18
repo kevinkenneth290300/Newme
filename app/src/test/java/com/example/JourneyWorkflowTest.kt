@@ -25,17 +25,20 @@ import com.example.ui.screens.routines.RoutinesScreen
 import com.example.ui.screens.system.EditProfileDialog
 import com.example.ui.screens.today.TodayScreen
 import com.example.ui.theme.NewMeTheme
+import com.example.util.DeviceClock
 import com.example.viewmodel.NewMeViewModel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 import java.time.LocalDate
+import java.time.LocalTime
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w393dp-h851dp-xxhdpi")
@@ -490,25 +493,73 @@ class JourneyWorkflowTest {
         } finally { store.clear() }
     }
 
+    @Retention(AnnotationRetention.RUNTIME)
+    @Target(AnnotationTarget.FUNCTION)
+    private annotation class AtLocalHour(val hour: Int)
+
+    @get:Rule
+    val momentHour = TestRule { base, description ->
+        description.getAnnotation(AtLocalHour::class.java)?.let { PinnedLocalHour(it.hour).apply(base, description) } ?: base
+    }
+
     @Test
-    fun `illustrated Moment answers update a checkin exactly once`() {
-        val morning = java.time.Clock.fixed(java.time.Instant.parse("2020-03-01T08:00:00Z"), java.time.ZoneOffset.UTC)
+    @AtLocalHour(8)
+    fun `illustrated Moment answers update a checkin exactly once`() =
+        moodMoment(8, "MORNING")
+
+    @Test
+    @AtLocalHour(19)
+    fun `evening Moment saves mood and rewards once`() =
+        moodMoment(19, "EVENING")
+
+    @Test
+    @AtLocalHour(14)
+    fun `midday Moment saves energy and hydration and rewards once`() =
+        withMoment(14, "energy,hydrate") { model, date ->
+            answerMoment(R.string.energy_high, R.string.next)
+            await { model.moments.current.value?.card?.type == "hydrate" }
+            answerMoment(R.string.add_glass)
+            await { model.moments.current.value == null }
+            runBlocking {
+                assertEquals("High", database.dailyCheckinDao().getCheckinDirect(date, "MIDDAY")?.middayStatus)
+                assertEquals(250, database.waterDao().getLog(date)?.amountMl)
+                database.openHelper.readableDatabase.query(
+                    "SELECT COUNT(*) FROM daily_checkins WHERE date = ? AND timeOfDay = ?", arrayOf(date, "MIDDAY")
+                ).use { cursor ->
+                    assertTrue(cursor.moveToFirst())
+                    assertEquals(1, cursor.getInt(0))
+                }
+            }
+        }
+
+    private fun moodMoment(hour: Int, part: String) = withMoment(hour, "mood") { model, date ->
+        answerMoment(R.string.mood_good)
+        await { model.moments.current.value == null }
+        assertEquals("Good", runBlocking { database.dailyCheckinDao().getCheckinDirect(date, part)?.mood })
+    }
+
+    private fun answerMoment(option: Int, confirm: Int = R.string.save) {
+        compose.onNodeWithText(application.getString(option)).performClick()
+        compose.onNodeWithText(application.getString(confirm)).performClick()
+    }
+
+    private fun withMoment(hour: Int, types: String, check: (NewMeViewModel, String) -> Unit) {
+        val clock = DeviceClock()
+        assertEquals(hour, LocalTime.now(clock).hour)
+        val date = LocalDate.now(clock).toString()
         runBlocking {
-            val repository = com.example.data.repository.NewMeRepository(database, morning)
+            val repository = com.example.data.repository.NewMeRepository(database)
             repository.resetAllData()
             repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"), OnboardingPreferences(DailyGoalKind.TASKS, 1))
-            database.settingsDao().save(database.settingsDao().get()!!.copy(dashboardSetupDone = true, momentTypes = "mood", momentsEnabled = true))
+            database.settingsDao().save(database.settingsDao().get()!!.copy(dashboardSetupDone = true, momentTypes = types, momentsEnabled = true))
         }
-        val model = NewMeViewModel(application, morning)
+        val model = model()
         val store = ViewModelStore().apply { put("synthetic-moment", model) }
         compose.setContent { NewMeTheme(reducedMotion = true) { NewMeApp(model, Screen.Today.route) } }
         try {
             await { model.moments.current.value != null }
             compose.onNodeWithTag("moment_host").assertIsDisplayed()
-            compose.onNodeWithText(application.getString(R.string.mood_good)).performClick()
-            compose.onNodeWithText(application.getString(R.string.save)).performClick()
-            await { model.moments.current.value == null }
-            assertEquals("Good", runBlocking { database.dailyCheckinDao().getCheckinDirect("2020-03-01", "MORNING")?.mood })
+            check(model, date)
             assertEquals(20, runBlocking { database.userProfileDao().getUserProfileDirect()!!.currentXp })
             assertEquals(1, runBlocking { database.rewardDao().countMatching("checkin:%") })
         } finally { store.clear() }
