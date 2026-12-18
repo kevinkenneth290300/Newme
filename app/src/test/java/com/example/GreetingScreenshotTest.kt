@@ -55,15 +55,16 @@ class GreetingScreenshotTest {
   @Test
   fun `both themes render real today state with enlarged text and bounded labels`() {
     val application = ApplicationProvider.getApplicationContext<Application>()
-    val model = NewMeViewModel(application)
-    val store = ViewModelStore().apply { put("synthetic-screenshot", model) }
+    val database = NewMeDatabase.getInstance(application)
     runBlocking {
-      model.repository.resetAllData()
-      model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"), OnboardingPreferences(DailyGoalKind.TASKS, 3))
-      model.repository.setFirstMorningWelcomeSeen()
-      val database = NewMeDatabase.getInstance(application)
+      val repository = com.example.data.repository.NewMeRepository(database)
+      repository.resetAllData()
+      repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"), OnboardingPreferences(DailyGoalKind.TASKS, 3))
+      repository.setFirstMorningWelcomeSeen()
       database.settingsDao().save(database.settingsDao().get()!!.copy(dashboardSetupDone = true, momentsEnabled = false))
     }
+    val model = NewMeViewModel(application)
+    val store = ViewModelStore().apply { put("synthetic-screenshot", model) }
     val theme = mutableStateOf(ThemeMode.LIGHT)
     composeTestRule.setContent {
       val density = LocalDensity.current

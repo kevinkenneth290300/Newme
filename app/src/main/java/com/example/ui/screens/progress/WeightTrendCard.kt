@@ -93,7 +93,7 @@ private fun WeightSparkline(trend: WeightTrend) {
 }
 
 @Composable
-private fun WeightLogDialog(saving: Boolean, onDismiss: () -> Unit, onSave: (Float) -> Unit) {
+internal fun WeightLogDialog(saving: Boolean, onDismiss: () -> Unit, onSave: (Float) -> Unit) {
     var value by rememberSaveable { mutableStateOf("") }
     val weight = value.trim().replace(',', '.').toFloatOrNull()?.takeIf { it.isFinite() && it in 30f..300f }
     Dialog(onDismissRequest = { if (!saving) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {

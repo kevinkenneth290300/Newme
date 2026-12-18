@@ -658,6 +658,23 @@ brief's plan, workout and weight questions did not change the exam scores.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
 
+## Release C8 Ask New Me
+
+Today opens the in-memory chat without scrolling at 360 x 640 dp. The three
+Compose tests cover grounded plan cards, confirm/cancel/undo, the fixed
+safety reply, direct support without a chat turn, retained state, both themes,
+and the input at 2x font scale. Only the light and dark enlarged Today goldens
+(`newme_light_large.png`, `newme_dark_large.png`) were rerecorded; onboarding
+and the other screenshots are unchanged. The screenshot fixture now seeds
+before starting profile observation to avoid its reproduced navigation race.
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Coach state and screen tests | Passed | 5 tests, 0 failures, errors or skips |
+| `:app:testDebugUnitTest` | Passed | 193 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 24,548,306-byte debug APK |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on

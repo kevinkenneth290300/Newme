@@ -24,8 +24,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.model.DayPart
 import com.example.data.repository.BadgeCatalog
+import com.example.ui.coach.CoachScreen
 import com.example.ui.components.*
 import com.example.ui.components.journey.*
+import com.example.ui.screens.progress.WeightLogDialog
 import com.example.ui.screens.routines.RoutineEditor
 import com.example.ui.screens.routines.StarterPacksDialog
 import com.example.viewmodel.NewMeViewModel
@@ -53,6 +55,8 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
     var menu by remember { mutableStateOf(false) }
     var packs by rememberSaveable { mutableStateOf(false) }
     var addingQuest by rememberSaveable { mutableStateOf(false) }
+    var coachOpen by rememberSaveable { mutableStateOf(false) }
+    var coachWeight by rememberSaveable { mutableStateOf(false) }
     val haptic = rememberJourneyHaptic(settings?.hapticsEnabled == true)
     val canComplete = !LocalDate.parse(date).isAfter(LocalDate.now())
     val due = routines.filter { "ROUTINES" in modules }
@@ -80,6 +84,13 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
                     IconButton(onClick = { menu = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_actions)) }
                     DropdownMenu(menu, { menu = false }) { DropdownMenuItem(text = { Text(stringResource(R.string.rough_day)) }, onClick = { menu = false; rough = true }) }
                 }
+            }
+        }
+        item(key = "ask_coach") {
+            FilledTonalButton(onClick = { coachOpen = true }, modifier = Modifier.fillMaxWidth().testTag("ask_coach")) {
+                Icon(Icons.Default.ChatBubbleOutline, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.ask_coach))
             }
         }
         item {
@@ -136,6 +147,17 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
                 Box(Modifier.fillMaxWidth().height(500.dp)) { LegacyTodayDetails(viewModel, onNavigateToPlan, onNavigateToGym) }
             }
         }
+    }
+    if (coachOpen) {
+        val offlineVoice by viewModel.offlineVoiceAvailable.collectAsStateWithLifecycle()
+        CoachScreen(viewModel.coach, voiceAvailable = profile?.voiceEnabled == true && offlineVoice, onSpeak = viewModel::speakText,
+            onDismiss = { coachOpen = false; viewModel.stopSpeaking() },
+            onLogWeight = { coachOpen = false; coachWeight = true; viewModel.stopSpeaking() })
+    }
+    if (coachWeight) {
+        val savingWeight by viewModel.savingWeight.collectAsStateWithLifecycle()
+        val returnToCoach = { coachWeight = false; coachOpen = true }
+        WeightLogDialog(savingWeight, returnToCoach) { kg -> viewModel.logWeight(kg, returnToCoach) }
     }
     if (addingQuest) RoutineEditor(viewModel, null, oneTime = true) { addingQuest = false }
     if (packs) StarterPacksDialog(viewModel.routines) { packs = false }
