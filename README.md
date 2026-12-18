@@ -55,6 +55,7 @@ VS Code tasks **NewMe: Test all**, **NewMe: Quick check**, **NewMe: Lint**,
 **NewMe: Debug APK** and **NewMe: Export Room schema** run the individual checks.
 Unit/Robolectric tests cover synthetic data only, including Android 24/25 and
 34/36 behavior. Debug builds use normal debug signing, not the release key.
+Tests must not depend on the real hour or date; use a fixed clock or pin the local hour.
 Test and lint reports are generated under `app/build/reports`.
 If Windows cannot delete a locked lint-cache JAR during `clean`, run
 `.\gradlew.bat --stop` and retry the clean command. Do not clear app data.

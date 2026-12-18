@@ -329,6 +329,40 @@ The catalog is unchanged and the app build script differs only in version.
 The default app's merged manifest requests no `INTERNET` permission, as checked
 by `PrivacyContractTest`. Nothing was signed with a release key or published.
 
+## Release C0 Time-of-Day Check
+
+Correction (18 Dec): the 138-test clean run recorded above was a morning run.
+The 12:03 rerun failed at the wait for the illustrated Moment to appear. The
+fixture enabled only mood, while the app intentionally offers energy and
+hydration from 12:00 to 16:59. Fixed in `ca6e1d3`; the app is unaffected.
+
+`JourneyWorkflowTest` seeds the profile before observing it and pins the local
+hour for its Moment workflows. Morning and evening verify the stored mood;
+midday verifies energy, a glass of water and exactly one midday check-in.
+All three keep the one-reward and 20-XP assertions. The rule restores the JVM
+timezone after each test, including on failure.
+
+The remaining Journey UI tests use dates relative to the same local day or
+explicit fixtures; none requires a particular day part. The greeting screenshot
+covers onboarding or layout (with Moments disabled), not time-specific copy.
+Its cycle and reminder controls assert saved state, not the current hour.
+The reminder delivery and Moment repository cases use fixed clocks or explicit
+time inputs. The temporary Gradle worker probe reported 14:01 at forced 14:00
+and was removed before the full matrix.
+
+Each row ran `:app:testDebugUnitTest --rerun --console=plain --no-configuration-cache`
+with a fixed `-Duser.timezone` offset. Counts are from the fresh test XML.
+
+| Forced local hour | Tests | Failures | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| 02:00 | 140 | 0 | 0 | 0 |
+| 08:00 | 140 | 0 | 0 | 0 |
+| 14:00 | 140 | 0 | 0 | 0 |
+| 19:00 | 140 | 0 | 0 | 0 |
+| 23:00 | 140 | 0 | 0 | 0 |
+
+`git diff v2.2 -- app/src/main` is empty at this checkpoint.
+
 ## Interfaces created in Release B
 
 | Interface | Source |
