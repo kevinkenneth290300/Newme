@@ -169,6 +169,9 @@ interface WorkoutDao {
     @Query("SELECT * FROM workout_sessions WHERE date = :date ORDER BY id DESC LIMIT 1")
     suspend fun getSession(date: String): WorkoutSessionEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM workout_sessions WHERE id = :id)")
+    suspend fun hasSession(id: Long): Boolean
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateWorkoutSession(session: WorkoutSessionEntity): Long
 

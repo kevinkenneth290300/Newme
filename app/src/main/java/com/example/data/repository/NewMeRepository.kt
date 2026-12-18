@@ -16,6 +16,7 @@ import com.example.data.nutrition.MealCatalogue
 import com.example.data.nutrition.MealSelector
 import com.example.data.nutrition.MealSlot
 import com.example.data.nutrition.MealSuggestion
+import com.example.data.workout.WorkoutPlanRules
 import com.example.util.NutritionCalculator
 import com.example.util.DeviceClock
 import kotlinx.coroutines.Dispatchers
@@ -371,7 +372,23 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
         id
     }
 
-    suspend fun addExercise(exercise: ExerciseLogEntity) = workoutDao.insertExercise(exercise)
+    suspend fun addExercise(exercise: ExerciseLogEntity): Long = database.withTransaction {
+        require(workoutDao.hasSession(exercise.sessionId)) { "Start today's session first." }
+        require(exercise.exerciseName.isNotBlank()) { "Enter an exercise name." }
+        workoutDao.insertExercise(exercise)
+    }
+
+    suspend fun addExercise(date: String, name: String, category: String, setsSummary: String, previousPerformance: String): Long = database.withTransaction {
+        validateLoggedDate(date)
+        val sessionId = workoutDao.getSession(date)?.id ?: run {
+            val plannedTitle = WorkoutPlanRules.plannedFor(database.workoutPlanDao().getAll(), LocalDate.parse(date))
+                ?.takeUnless { it.isRest }?.title
+            val session = WorkoutSessionEntity(date = date, durationMinutes = 0)
+            saveWorkoutSession(if (plannedTitle == null) session else session.copy(title = plannedTitle))
+        }
+        addExercise(ExerciseLogEntity(sessionId = sessionId, exerciseName = name.trim(), category = category,
+            setsSummary = setsSummary, previousPerformance = previousPerformance))
+    }
     suspend fun updateExercise(exercise: ExerciseLogEntity) = workoutDao.updateExercise(exercise)
     suspend fun deleteExercise(exercise: ExerciseLogEntity) = workoutDao.deleteExercise(exercise)
 

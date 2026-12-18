@@ -516,11 +516,10 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
 
     // Workout & Cardio
     fun saveWorkoutSession(title: String, durationMinutes: Int, warmUp: Boolean, strength: Boolean, cardio: Boolean, coolDown: Boolean, isCompleted: Boolean, notes: String) {
+        val date = _selectedDate.value
         writes.launch {
-            val existing = workoutSession.value
             val session = WorkoutSessionEntity(
-                id = existing?.id ?: 0,
-                date = _selectedDate.value,
+                date = date,
                 title = title,
                 durationMinutes = durationMinutes,
                 warmUpDone = warmUp,
@@ -534,18 +533,9 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun addExercise(sessionId: Long, name: String, category: String, setsSummary: String, prevPerformance: String) {
-        writes.launch {
-            repository.addExercise(
-                ExerciseLogEntity(
-                    sessionId = sessionId,
-                    exerciseName = name,
-                    category = category,
-                    setsSummary = setsSummary,
-                    previousPerformance = prevPerformance
-                )
-            )
-        }
+    fun addExercise(name: String, category: String, setsSummary: String, prevPerformance: String) {
+        val date = _selectedDate.value
+        writes.launch { repository.addExercise(date, name, category, setsSummary, prevPerformance) }
     }
 
     fun deleteExercise(exercise: ExerciseLogEntity) {

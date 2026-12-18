@@ -251,8 +251,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
     if (showAddExerciseDialog) {
         AddExerciseDialog(
             onAdd = { name, category, setsSummary, prevPerf ->
-                val sessionId = currentSession?.id ?: 1L
-                viewModel.addExercise(sessionId, name, category, setsSummary, prevPerf)
+                viewModel.addExercise(name, category, setsSummary, prevPerf)
                 showAddExerciseDialog = false
             },
             onDismiss = { showAddExerciseDialog = false }

@@ -14,6 +14,7 @@ import com.example.ui.NewMeApp
 import com.example.ui.NavigationRules
 import com.example.ui.Screen
 import com.example.ui.components.journey.CollapsibleSection
+import com.example.ui.screens.gym.GymScreen
 import com.example.ui.screens.onboarding.OnboardingScreen
 import com.example.ui.screens.plan.PlanScreen
 import com.example.ui.screens.progress.WeightTrendCard
@@ -244,6 +245,33 @@ class JourneyWorkflowTest {
         compose.onNodeWithText("Saved section body").assertIsDisplayed()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Saved section body").assertIsDisplayed()
+    }
+
+    @Test
+    fun `adding an exercise starts a session on the selected day`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-exercise-session", model) }
+        val today = LocalDate.now().toString()
+        val earlier = LocalDate.now().minusDays(1).toString()
+        val workouts = database.workoutDao()
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", startDate = earlier))
+            workouts.insertOrUpdateWorkoutSession(WorkoutSessionEntity(id = 1, date = earlier, title = "Prior workout"))
+        }
+        compose.setContent { NewMeTheme(reducedMotion = true) { GymScreen(model) } }
+        try {
+            assertNull(runBlocking { workouts.getSession(today) })
+            compose.runOnIdle { model.addExercise("Synthetic press", "Chest", "2 sets", "") }
+            await { runBlocking { workouts.getSession(today) != null || workouts.getExercisesForSession(1).first().isNotEmpty() } }
+            val current = runBlocking { workouts.getSession(today) }
+            assertNotNull("Logging an exercise must start a session for today", current)
+            assertFalse(current!!.isCompleted)
+            assertEquals("Strength Training", current.title)
+            assertEquals("Synthetic press", runBlocking { workouts.getExercisesForSession(current.id).first().single().exerciseName })
+            assertTrue(runBlocking { workouts.getExercisesForSession(1).first().isEmpty() })
+            assertEquals(0, runBlocking { database.rewardDao().count() })
+        } finally { store.clear() }
     }
 
     @Test
