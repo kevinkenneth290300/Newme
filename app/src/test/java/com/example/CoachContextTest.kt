@@ -2,6 +2,7 @@ package com.example
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.RoomDatabase
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.coach.CoachContextBuilder
 import com.example.data.coach.CoachMood
@@ -17,6 +18,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.concurrent.Executor
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -124,9 +126,11 @@ class CoachContextTest {
 
 }
 
-internal fun withDatabase(block: suspend (NewMeDatabase) -> Unit) = runBlocking {
+internal fun withDatabase(queryCallback: RoomDatabase.QueryCallback? = null, block: suspend (NewMeDatabase) -> Unit) = runBlocking {
     val app = ApplicationProvider.getApplicationContext<Context>()
-    val db = Room.inMemoryDatabaseBuilder(app, NewMeDatabase::class.java).build()
+    val db = Room.inMemoryDatabaseBuilder(app, NewMeDatabase::class.java).apply {
+        if (queryCallback != null) setQueryCallback(queryCallback, Executor(Runnable::run))
+    }.build()
     try { block(db) } finally { db.close() }
 }
 
