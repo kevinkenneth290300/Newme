@@ -675,6 +675,21 @@ before starting profile observation to avoid its reproduced navigation race.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 24,548,306-byte debug APK |
 
+## Release C9 Conversation Acceptance
+
+All twelve scenarios and the seven example questions passed with a fixed
+clock and an in-memory Room database. Misses match independent SQL, dietary
+and calorie limits match the fixture, and confirmation and undo keep ledger
+behavior intact. A query callback shows no application data reads or writes on
+the crisis and blocked weight paths. See [COACH.md](COACH.md) for the manual.
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Scenario and context tests | Passed | 17 tests, including all 12 scenarios and the 7-question set |
+| `:app:testDebugUnitTest` | Passed | 206 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 24,548,306-byte debug APK |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
