@@ -150,6 +150,27 @@ class JourneyRobolectricTest {
     }
 
     @Test
+    fun `food logging stores optional calories and backup keeps them`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val repository = NewMeRepository(db, clock)
+            val today = LocalDate.now(clock).toString()
+            repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"))
+            repository.logProteinFood(today, "Cooked beans", "One bowl", 18, 320)
+            repository.logProteinFood(today, "Other food", "One serving", 12)
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { repository.logProteinFood(today, "Invalid", "Serving", 12, 5001) } }
+            val expected = mapOf("Cooked beans" to 320, "Other food" to null)
+            assertEquals(expected, db.nutritionDao().getProteinLogs(today).associate { it.foodName to it.calories })
+            val store = BackupStore(db, context)
+            val password = "synthetic-test-password".toCharArray()
+            val prepared = store.prepare(store.export(password), password)
+            repository.resetAllData()
+            store.restore(prepared)
+            assertEquals(expected, db.nutritionDao().getProteinLogs(today).associate { it.foodName to it.calories })
+        } finally { db.close() }
+    }
+
+    @Test
     fun `opening an unrecorded past day never creates suggested meals`() = runBlocking {
         val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
         try {

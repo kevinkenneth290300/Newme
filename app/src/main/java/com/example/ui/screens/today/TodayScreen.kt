@@ -785,8 +785,8 @@ internal fun LegacyTodayDetails(
     // Quick Protein Log Dialog
     if (showProteinDialog) {
         QuickProteinDialog(
-            onLogProtein = { foodName, portion, grams ->
-                viewModel.quickAddProtein(foodName, portion, grams)
+            onLogProtein = { foodName, portion, grams, calories ->
+                viewModel.quickAddProtein(foodName, portion, grams, calories)
                 showProteinDialog = false
             },
             onDismiss = { showProteinDialog = false }

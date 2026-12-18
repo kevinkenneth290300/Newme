@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -41,6 +42,7 @@ fun PlanScreen(viewModel: NewMeViewModel) {
 
     val meals by viewModel.meals.collectAsStateWithLifecycle()
     val totalProtein by viewModel.totalProteinLogged.collectAsStateWithLifecycle()
+    val calories by viewModel.calorieProgress.collectAsStateWithLifecycle()
     val userProfile by viewModel.userProfile.collectAsStateWithLifecycle()
     val mealPrepItems by viewModel.mealPrepItems.collectAsStateWithLifecycle()
     val allSupplements by viewModel.allSupplements.collectAsStateWithLifecycle()
@@ -183,6 +185,15 @@ fun PlanScreen(viewModel: NewMeViewModel) {
                                     color = if (totalProtein >= targetProtein) NewMeTertiary else NewMeTextSecondary,
                                     fontSize = 11.sp
                                 )
+                                val partial = calories.itemsWithoutCalories > 0
+                                val target = calories.target
+                                val calorieText = if (target == null) {
+                                    stringResource(if (partial) R.string.logged_kcal_partial else R.string.logged_kcal, calories.consumed)
+                                } else stringResource(if (partial) R.string.logged_kcal_target_partial else R.string.logged_kcal_target,
+                                    calories.consumed, target, calories.remaining ?: 0)
+                                Text(calorieText, Modifier.padding(top = 8.dp).testTag("logged_calories"), style = MaterialTheme.typography.bodySmall)
+                                if (partial) Text(pluralStringResource(R.plurals.logs_missing_calories, calories.itemsWithoutCalories,
+                                    calories.itemsWithoutCalories), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -430,8 +441,8 @@ fun PlanScreen(viewModel: NewMeViewModel) {
     }
     if (showQuickProteinDialog) {
         QuickProteinDialog(
-            onLogProtein = { name, portion, grams ->
-                viewModel.quickAddProtein(name, portion, grams)
+            onLogProtein = { name, portion, grams, kcal ->
+                viewModel.quickAddProtein(name, portion, grams, kcal)
             },
             onDismiss = { showQuickProteinDialog = false }
         )

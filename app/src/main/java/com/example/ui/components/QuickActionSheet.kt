@@ -9,8 +9,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
@@ -20,11 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import com.example.R
 import com.example.ui.theme.*
 
 // ----------------- WATER QUICK ADD -----------------
@@ -161,22 +166,23 @@ val DEFAULT_PROTEIN_FOODS = listOf(
 
 @Composable
 fun QuickProteinDialog(
-    onLogProtein: (foodName: String, portion: String, grams: Int) -> Unit,
+    onLogProtein: (foodName: String, portion: String, grams: Int, calories: Int?) -> Unit,
     onDismiss: () -> Unit
 ) {
     var selectedFood by remember { mutableStateOf<QuickFood?>(null) }
     var foodNameInput by remember { mutableStateOf("") }
     var portionInput by remember { mutableStateOf("") }
     var proteinGramsInput by remember { mutableStateOf("") }
+    var calories by remember { mutableStateOf("") }
     var isCustom by remember { mutableStateOf(false) }
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(
             shape = RoundedCornerShape(8.dp),
             color = NewMeSurfaceVariant,
-            modifier = Modifier.fillMaxWidth().padding(8.dp).testTag("quick_protein_dialog")
+            modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(0.94f).testTag("quick_protein_dialog")
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -267,6 +273,8 @@ fun QuickProteinDialog(
                         modifier = Modifier.fillMaxWidth().testTag("protein_grams_input"),
                         singleLine = true
                     )
+                    Spacer(Modifier.height(8.dp))
+                    OptionalCaloriesField(calories, { calories = it })
 
                     Spacer(modifier = Modifier.height(16.dp))
                     Row(
@@ -277,6 +285,7 @@ fun QuickProteinDialog(
                             onClick = {
                                 selectedFood = null
                                 isCustom = false
+                                calories = ""
                             },
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                             shape = RoundedCornerShape(8.dp)
@@ -284,12 +293,10 @@ fun QuickProteinDialog(
                             Text("Back", color = NewMeTextSecondary)
                         }
                         Button(
+                            enabled = foodNameInput.isNotBlank() && proteinGramsInput.toIntOrNull() in 1..500 && validOptionalCalories(calories),
                             onClick = {
-                                val grams = proteinGramsInput.toIntOrNull() ?: 0
-                                if (foodNameInput.isNotBlank() && grams > 0) {
-                                    onLogProtein(foodNameInput, portionInput, grams)
-                                    onDismiss()
-                                }
+                                onLogProtein(foodNameInput, portionInput, proteinGramsInput.toInt(), calories.toIntOrNull())
+                                onDismiss()
                             },
                             colors = ButtonDefaults.buttonColors(containerColor = NewMePrimary),
                             shape = RoundedCornerShape(8.dp),
@@ -302,6 +309,18 @@ fun QuickProteinDialog(
             }
         }
     }
+}
+
+internal fun validOptionalCalories(value: String): Boolean = value.isBlank() || value.toIntOrNull() in 1..5000
+
+@Composable
+internal fun OptionalCaloriesField(value: String, onChange: (String) -> Unit, enabled: Boolean = true) {
+    val invalid = !validOptionalCalories(value)
+    OutlinedTextField(value, { if (it.length <= 4 && it.all { digit -> digit in '0'..'9' }) onChange(it) },
+        modifier = Modifier.fillMaxWidth().testTag("food_calories"), enabled = enabled, singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        label = { Text(stringResource(R.string.calories_kcal)) }, isError = invalid,
+        supportingText = { Text(stringResource(if (invalid) R.string.food_calories_invalid else R.string.food_calories_optional)) })
 }
 
 // ----------------- SLEEP LOG DIALOG -----------------

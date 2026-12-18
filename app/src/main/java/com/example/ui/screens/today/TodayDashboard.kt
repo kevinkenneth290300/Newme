@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
 import com.example.data.model.DayPart
@@ -143,7 +144,9 @@ fun TodayScreen(viewModel: NewMeViewModel, onNavigateToPlan: () -> Unit = {}, on
         WaterBottle(water?.amountMl ?: 0, targets?.waterTargetMl ?: 2000, { viewModel.addWater(250); haptic() })
     }, confirmButton = { TextButton(onClick = { log = null }) { Text(stringResource(R.string.done)) } })
     if (log == "sleep") SleepLogSheet(saving, { log = null }) { minutes, quality -> viewModel.saveQuickSleep(minutes, quality) { log = null } }
-    if (log == "meal") MealLogSheet(saving, { log = null }, onNavigateToPlan) { name, grams -> viewModel.saveQuickProtein(name, grams) { log = null } }
+    if (log == "meal") MealLogSheet(saving, { log = null }, onNavigateToPlan) { name, grams, calories ->
+        viewModel.saveQuickProtein(name, grams, calories) { log = null }
+    }
     if (log == "move") AlertDialog(onDismissRequest = { log = null }, title = { Text(stringResource(R.string.log_move)) }, text = { Column(Modifier.verticalScroll(rememberScrollState())) { ActivityControls(viewModel) } },
         confirmButton = { TextButton(onClick = { log = null }) { Text(stringResource(R.string.done)) } })
     if (log == "mood") {
@@ -169,18 +172,22 @@ private fun SleepLogSheet(saving: Boolean, onDismiss: () -> Unit, onSave: (Int, 
 }
 
 @Composable
-private fun MealLogSheet(saving: Boolean, onDismiss: () -> Unit, onPlan: () -> Unit, onSave: (String, Int) -> Unit) {
+private fun MealLogSheet(saving: Boolean, onDismiss: () -> Unit, onPlan: () -> Unit, onSave: (String, Int, Int?) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var grams by rememberSaveable { mutableIntStateOf(0) }
-    AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, title = { Text(stringResource(R.string.log_meal)) }, text = {
+    var calories by rememberSaveable { mutableStateOf("") }
+    AlertDialog(onDismissRequest = { if (!saving) onDismiss() }, modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth(0.94f),
+        properties = DialogProperties(usePlatformDefaultWidth = false), title = { Text(stringResource(R.string.log_meal)) }, text = {
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             ProteinIconGrid { food, protein -> name = food; grams = protein }
             OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.food_name)) }, enabled = !saving)
             Text(stringResource(R.string.protein_grams, grams))
             Slider(grams.toFloat(), { grams = it.toInt() }, valueRange = 1f..100f, steps = 98, enabled = !saving)
+            OptionalCaloriesField(calories, { calories = it }, enabled = !saving)
             Text(stringResource(R.string.food_estimate), style = MaterialTheme.typography.bodySmall)
             TextButton(onClick = { onDismiss(); onPlan() }) { Text(stringResource(R.string.open_plan)) }
         }
-    }, confirmButton = { TextButton(enabled = !saving && name.isNotBlank() && grams > 0, onClick = { onSave(name, grams) }) { Text(stringResource(R.string.save)) } },
+    }, confirmButton = { TextButton(enabled = !saving && name.isNotBlank() && grams > 0 && validOptionalCalories(calories),
+        onClick = { onSave(name, grams, calories.toIntOrNull()) }) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(enabled = !saving, onClick = onDismiss) { Text(stringResource(R.string.cancel)) } })
 }

@@ -21,8 +21,18 @@ data class DailyGoalProgress(val kind: DailyGoalKind = DailyGoalKind.TASKS, val 
 }
 data class StreakSummary(val current: Int, val longest: Int, val successfulDays: Int)
 data class AchievementProgress(val achievement: AchievementEntity, val current: Int, val target: Int)
+data class CalorieProgress(val consumed: Int = 0, val itemsWithoutCalories: Int = 0, val target: Int? = null, val remaining: Int? = null)
 
 object DailyProgressRules {
+    fun calories(records: DayRecords): CalorieProgress {
+        val logs = records.nutrition.protein
+        val logged = logs.sumOf { (it.calories ?: 0).coerceAtLeast(0).toLong() } +
+            records.nutrition.meals.filter { it.isCompleted }.sumOf { it.approxCalories.coerceAtLeast(0).toLong() }
+        val total = logged.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+        val target = records.targets?.takeIf { it.targetsKnown && it.calorieTarget > 0 }?.calorieTarget
+        return CalorieProgress(total, logs.count { it.calories == null }, target, target?.let { (it - total).coerceAtLeast(0) })
+    }
+
     fun activityMinutes(movement: DayMovement): Int {
         val gym = movement.workout?.takeIf { it.isCompleted }?.durationMinutes ?: 0
         val activities = movement.activities.filter { it.isCompleted && it.source != "Phone timer" &&

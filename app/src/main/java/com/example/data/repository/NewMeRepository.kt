@@ -278,12 +278,13 @@ class NewMeRepository(private val database: NewMeDatabase, private val clock: Cl
     fun getProteinLogsForDate(date: String): Flow<List<ProteinLogEntity>> =
         nutritionDao.getProteinLogsForDate(date)
 
-    suspend fun logProteinFood(date: String, foodName: String, portionDesc: String, proteinGrams: Int) = database.withTransaction {
+    suspend fun logProteinFood(date: String, foodName: String, portionDesc: String, proteinGrams: Int, calories: Int? = null) = database.withTransaction {
         validateLoggedDate(date)
         require(foodName.isNotBlank() && proteinGrams in 1..500) { "Enter a food name and 1 to 500 grams of protein." }
+        require(calories == null || calories in 1..5000) { "Enter 1 to 5000 kcal, or leave calories blank." }
         ensureDateInitialized(date)
         val id = nutritionDao.insertProteinLog(
-            ProteinLogEntity(date = date, foodName = foodName, portionDesc = portionDesc, proteinGrams = proteinGrams)
+            ProteinLogEntity(date = date, foodName = foodName, portionDesc = portionDesc, proteinGrams = proteinGrams, calories = calories)
         )
         gamification.reward("protein:$id", date, 10)
     }

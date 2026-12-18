@@ -29,6 +29,7 @@ import com.example.data.repository.NewMeRepository
 import com.example.data.repository.DailyProgressRepository
 import com.example.data.repository.DailyProgressRules
 import com.example.data.repository.DailyGoalProgress
+import com.example.data.repository.CalorieProgress
 import com.example.data.repository.GamificationRepository
 import com.example.data.repository.AchievementProgress
 import com.example.data.repository.SettingsRepository
@@ -250,6 +251,8 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
         records?.let(DailyProgressRules::goal) ?: DailyGoalProgress()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), DailyGoalProgress())
     val dailyTargets = dayRecords.map { it?.targets }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    val calorieProgress = dayRecords.map { it?.let(DailyProgressRules::calories) ?: CalorieProgress() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CalorieProgress())
 
     private val _currentMood = MutableStateFlow<String>("Okay")
     val currentMood: StateFlow<String> = _currentMood.asStateFlow()
@@ -438,9 +441,9 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun quickAddProtein(foodName: String, portion: String, grams: Int) {
+    fun quickAddProtein(foodName: String, portion: String, grams: Int, calories: Int? = null) {
         writes.launch {
-            repository.logProteinFood(_selectedDate.value, foodName, portion, grams)
+            repository.logProteinFood(_selectedDate.value, foodName, portion, grams, calories)
         }
     }
 
@@ -477,7 +480,8 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
         writes.launch { try { action(date); onSaved() } finally { _savingQuickLog.value = false } }
     }
     fun saveQuickSleep(minutes: Int, quality: Int, onSaved: () -> Unit) = quickLog(onSaved) { date -> repository.logSleep(date, "", "", minutes, quality) }
-    fun saveQuickProtein(name: String, grams: Int, onSaved: () -> Unit) = quickLog(onSaved) { date -> repository.logProteinFood(date, name, "User-confirmed portion", grams) }
+    fun saveQuickProtein(name: String, grams: Int, calories: Int? = null, onSaved: () -> Unit) =
+        quickLog(onSaved) { date -> repository.logProteinFood(date, name, "User-confirmed portion", grams, calories) }
     fun saveQuickMood(mood: String, onSaved: () -> Unit) = quickLog(onSaved) { date ->
         val period = reflectionPeriod
         val existing = database.dailyCheckinDao().getCheckinDirect(date, period) ?: DailyCheckinEntity(date = date, timeOfDay = period)
