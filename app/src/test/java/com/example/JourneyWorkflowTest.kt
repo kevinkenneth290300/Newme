@@ -492,13 +492,15 @@ class JourneyWorkflowTest {
 
     @Test
     fun `illustrated Moment answers update a checkin exactly once`() {
-        val model = model()
-        val store = ViewModelStore().apply { put("synthetic-moment", model) }
+        val morning = java.time.Clock.fixed(java.time.Instant.parse("2020-03-01T08:00:00Z"), java.time.ZoneOffset.UTC)
         runBlocking {
-            model.repository.resetAllData()
-            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"), OnboardingPreferences(DailyGoalKind.TASKS, 1))
+            val repository = com.example.data.repository.NewMeRepository(database, morning)
+            repository.resetAllData()
+            repository.completeOnboarding(UserProfileEntity(name = "Synthetic User"), OnboardingPreferences(DailyGoalKind.TASKS, 1))
             database.settingsDao().save(database.settingsDao().get()!!.copy(dashboardSetupDone = true, momentTypes = "mood", momentsEnabled = true))
         }
+        val model = NewMeViewModel(application, morning)
+        val store = ViewModelStore().apply { put("synthetic-moment", model) }
         compose.setContent { NewMeTheme(reducedMotion = true) { NewMeApp(model, Screen.Today.route) } }
         try {
             await { model.moments.current.value != null }
@@ -506,6 +508,7 @@ class JourneyWorkflowTest {
             compose.onNodeWithText(application.getString(R.string.mood_good)).performClick()
             compose.onNodeWithText(application.getString(R.string.save)).performClick()
             await { model.moments.current.value == null }
+            assertEquals("Good", runBlocking { database.dailyCheckinDao().getCheckinDirect("2020-03-01", "MORNING")?.mood })
             assertEquals(20, runBlocking { database.userProfileDao().getUserProfileDirect()!!.currentXp })
             assertEquals(1, runBlocking { database.rewardDao().countMatching("checkin:%") })
         } finally { store.clear() }

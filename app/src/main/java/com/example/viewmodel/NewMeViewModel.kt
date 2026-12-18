@@ -44,17 +44,18 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.LocalDate
 import java.time.Instant
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
-class NewMeViewModel(application: Application) : AndroidViewModel(application) {
+class NewMeViewModel internal constructor(application: Application, private val clock: Clock) : AndroidViewModel(application) {
+    constructor(application: Application) : this(application, DeviceClock())
 
     private val database = NewMeDatabase.getInstance(application)
-    val repository = NewMeRepository(database)
+    val repository = NewMeRepository(database, clock)
     val voiceCompanion = VoiceCompanion(application)
-    private val clock = DeviceClock()
     private val now = MutableStateFlow(clock.instant())
     private val dateSelection = DateSelection(LocalDate.now(clock))
     private val progressRepository = DailyProgressRepository(database)
@@ -117,7 +118,7 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     private val _backupState = MutableStateFlow<BackupUiState>(BackupUiState.Idle)
     val backupState = _backupState.asStateFlow()
 
-    private val _selectedDate = MutableStateFlow(LocalDate.now().toString())
+    private val _selectedDate = MutableStateFlow(dateSelection.today.toString())
     val selectedDate: StateFlow<String> = _selectedDate.asStateFlow()
     val workoutPlan = workoutPlanner.plan.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
