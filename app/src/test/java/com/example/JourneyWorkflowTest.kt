@@ -10,6 +10,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.example.data.local.NewMeDatabase
 import com.example.data.local.entity.*
 import com.example.data.model.*
+import com.example.data.workout.PlannedWorkout
+import com.example.data.workout.WorkoutPlanRepository
 import com.example.ui.NewMeApp
 import com.example.ui.NavigationRules
 import com.example.ui.Screen
@@ -245,6 +247,35 @@ class JourneyWorkflowTest {
         compose.onNodeWithText("Saved section body").assertIsDisplayed()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Saved section body").assertIsDisplayed()
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-mdpi")
+    fun `gym shows a rest day and keeps plan controls reachable at large text`() {
+        org.robolectric.RuntimeEnvironment.setFontScale(2f)
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-gym-rest", model) }
+        val today = LocalDate.now()
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", weeklyWorkoutsTarget = 3))
+            WorkoutPlanRepository(database).savePlan(mapOf(today.dayOfWeek.value to PlannedWorkout("", true)))
+        }
+        compose.setContent { NewMeTheme(reducedMotion = true) { GymScreen(model) } }
+        try {
+            await { model.workoutWeek.value[today.dayOfWeek.value]?.isRest == true }
+            compose.onNodeWithTag("gym_screen").performScrollToNode(hasTestTag("workout_week"))
+            compose.onNodeWithTag("workout_day_${today.dayOfWeek.value}").performScrollTo().performClick()
+            compose.onNodeWithTag("workout_rest_switch").assertIsOn()
+            compose.onNodeWithTag("save_workout_day").assertIsDisplayed()
+            compose.onNodeWithText(application.getString(R.string.cancel)).performClick()
+            compose.onNodeWithTag("workout_session_card").assertDoesNotExist()
+            compose.onNodeWithTag("gym_screen").performScrollToNode(hasTestTag("train_anyway"))
+            compose.onNodeWithTag("train_anyway").assertIsDisplayed().performClick()
+            compose.onNodeWithTag("gym_screen").performScrollToNode(hasTestTag("workout_session_card"))
+            compose.onNodeWithTag("workout_session_card").assertIsDisplayed()
+            assertNull(runBlocking { database.workoutDao().getSession(today.toString()) })
+        } finally { store.clear() }
     }
 
     @Test

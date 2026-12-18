@@ -33,6 +33,8 @@ import com.example.data.repository.CalorieProgress
 import com.example.data.repository.GamificationRepository
 import com.example.data.repository.AchievementProgress
 import com.example.data.repository.SettingsRepository
+import com.example.data.workout.PlannedWorkout
+import com.example.data.workout.WorkoutPlanRepository
 import com.example.util.VoiceCompanion
 import com.example.util.UiWriteQueue
 import com.example.util.DeviceClock
@@ -56,6 +58,7 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     private val now = MutableStateFlow(clock.instant())
     private val dateSelection = DateSelection(LocalDate.now(clock))
     private val progressRepository = DailyProgressRepository(database)
+    private val workoutPlanner = WorkoutPlanRepository(database, clock)
     private val gamification = GamificationRepository(database, clock)
     private val settingsRepository = SettingsRepository(database)
     private val cycleRepository = CycleRepository(database, clock)
@@ -116,6 +119,10 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _selectedDate = MutableStateFlow(LocalDate.now().toString())
     val selectedDate: StateFlow<String> = _selectedDate.asStateFlow()
+    val workoutPlan = workoutPlanner.plan.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val workoutWeek = selectedDate.flatMapLatest { workoutPlanner.observeWeek(LocalDate.parse(it)) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val userProfile: StateFlow<UserProfileEntity?> = reload.flatMapLatest {
@@ -515,6 +522,14 @@ class NewMeViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     // Workout & Cardio
+    val workoutWeekProgress = combine(selectedDate, workoutSession, userProfile) { date, _, _ ->
+        workoutPlanner.weekProgress(LocalDate.parse(date))
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun saveWorkoutPlan(days: Map<Int, PlannedWorkout?>) {
+        writes.launch { workoutPlanner.savePlan(days) }
+    }
+
     fun saveWorkoutSession(title: String, durationMinutes: Int, warmUp: Boolean, strength: Boolean, cardio: Boolean, coolDown: Boolean, isCompleted: Boolean, notes: String) {
         val date = _selectedDate.value
         writes.launch {

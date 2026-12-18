@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,12 +28,21 @@ import com.example.R
 import com.example.data.local.entity.ExerciseLogEntity
 import com.example.ui.theme.*
 import com.example.viewmodel.NewMeViewModel
+import java.time.LocalDate
 
 @Composable
 fun GymScreen(viewModel: NewMeViewModel) {
     val workoutSession by viewModel.workoutSession.collectAsStateWithLifecycle()
     val exercises by viewModel.workoutExercises.collectAsStateWithLifecycle()
     val cardioLogs by viewModel.cardioLogs.collectAsStateWithLifecycle()
+    val date by viewModel.selectedDate.collectAsStateWithLifecycle()
+    val week by viewModel.workoutWeek.collectAsStateWithLifecycle()
+    val latestPlan by viewModel.workoutPlan.collectAsStateWithLifecycle()
+    val weekProgress by viewModel.workoutWeekProgress.collectAsStateWithLifecycle()
+    val planned = week[LocalDate.parse(date).dayOfWeek.value]
+    val restDay = planned?.isRest == true
+    var trainAnyway by rememberSaveable(date) { mutableStateOf(false) }
+    val trainingOpen = !restDay || trainAnyway
 
     var showAddExerciseDialog by remember { mutableStateOf(false) }
     var showAddCardioDialog by remember { mutableStateOf(false) }
@@ -40,7 +50,8 @@ fun GymScreen(viewModel: NewMeViewModel) {
 
     val currentSession = workoutSession
 
-    var title by remember(currentSession) { mutableStateOf(currentSession?.title ?: "TODAY'S WORKOUT") }
+    val defaultTitle = stringResource(R.string.workout_default_title)
+    val title = currentSession?.title ?: planned?.takeUnless { it.isRest }?.title ?: defaultTitle
     var warmUpDone by remember(currentSession) { mutableStateOf(currentSession?.warmUpDone ?: false) }
     var strengthDone by remember(currentSession) { mutableStateOf(currentSession?.strengthDone ?: false) }
     var cardioDone by remember(currentSession) { mutableStateOf(currentSession?.cardioDone ?: false) }
@@ -53,7 +64,8 @@ fun GymScreen(viewModel: NewMeViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .background(NewMeBackground)
-            .padding(horizontal = 16.dp),
+            .padding(horizontal = 16.dp)
+            .testTag("gym_screen"),
         contentPadding = PaddingValues(top = 12.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -64,7 +76,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
+                Column(Modifier.weight(1f)) {
                     Text("GYM & TRAINING", color = NewMePurple, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 0.sp)
                     Text(stringResource(R.string.gym_session_subtitle), color = NewMeTextSecondary, fontSize = 12.sp)
                 }
@@ -85,13 +97,32 @@ fun GymScreen(viewModel: NewMeViewModel) {
             }
         }
 
-        // Session overview card
         item {
+            weekProgress?.let { progress ->
+                Text(stringResource(R.string.workout_week_progress, progress.completed, progress.target), style = MaterialTheme.typography.bodyMedium)
+            }
+            WorkoutPlanCard(week, latestPlan, weekProgress?.target ?: 0, viewModel::saveWorkoutPlan)
+        }
+        if (planned != null) item {
+            if (restDay) {
+                Text(stringResource(R.string.workout_rest_hint), style = MaterialTheme.typography.titleMedium)
+                if (!trainAnyway) TextButton(onClick = { trainAnyway = true }, modifier = Modifier.testTag("train_anyway")) {
+                    Text(stringResource(R.string.workout_train_anyway))
+                }
+            } else {
+                val heading = if (date == LocalDate.now().toString()) stringResource(R.string.workout_today, planned.title)
+                    else stringResource(R.string.workout_layout_line, date, planned.title)
+                Text(heading, style = MaterialTheme.typography.titleMedium)
+            }
+        }
+
+        // Session overview card
+        if (trainingOpen) item {
             Surface(
                 color = NewMeSurface,
                 shape = RoundedCornerShape(8.dp),
                 border = BorderStroke(1.dp, NewMeBorder),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().testTag("workout_session_card")
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -170,7 +201,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
         }
 
         // Exercises Section Header
-        item {
+        if (trainingOpen) item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -189,7 +220,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
         }
 
         // Exercises list
-        if (exercises.isEmpty()) {
+        if (trainingOpen && exercises.isEmpty()) {
             item {
                 Surface(
                     color = NewMeSurface,
@@ -208,7 +239,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
                     }
                 }
             }
-        } else {
+        } else if (trainingOpen) {
             items(exercises, key = { it.id }) { exercise ->
                 ExerciseCard(
                     exercise = exercise,
@@ -218,7 +249,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
         }
 
         // Cardio Section
-        item {
+        if (trainingOpen) item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -239,7 +270,7 @@ fun GymScreen(viewModel: NewMeViewModel) {
             }
         }
 
-        items(cardioLogs, key = { it.id }) { cardio ->
+        if (trainingOpen) items(cardioLogs, key = { it.id }) { cardio ->
             CardioCard(
                 cardio = cardio,
                 onDelete = { viewModel.deleteCardio(cardio) }

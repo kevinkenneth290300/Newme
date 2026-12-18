@@ -202,6 +202,9 @@ interface WorkoutDao {
 
     @Query("SELECT COUNT(*) FROM workout_sessions WHERE isCompleted = 1")
     fun getTotalCompletedWorkouts(): Flow<Int>
+
+    @Query("SELECT date FROM workout_sessions WHERE isCompleted = 1 AND date BETWEEN :from AND :to ORDER BY date")
+    suspend fun completedDatesBetween(from: String, to: String): List<String>
 }
 
 @Dao

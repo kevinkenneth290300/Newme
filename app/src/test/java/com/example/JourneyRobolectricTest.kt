@@ -17,6 +17,9 @@ import com.example.data.nutrition.MealCatalogue
 import com.example.data.repository.*
 import com.example.data.routine.RoutinesRepository
 import com.example.data.reminder.ReminderRepository
+import com.example.data.workout.PlannedWorkout
+import com.example.data.workout.WorkoutPlanRepository
+import com.example.data.workout.WorkoutWeekProgress
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
@@ -146,6 +149,51 @@ class JourneyRobolectricTest {
             repository.resetAllData()
             store.restore(prepared)
             assertEquals(expected, db.userProfileDao().getUserProfileDirect())
+        } finally { db.close() }
+    }
+
+    @Test
+    fun `workout plan versions and rest days survive backup`() = runBlocking {
+        val db = Room.inMemoryDatabaseBuilder(context, NewMeDatabase::class.java).allowMainThreadQueries().build()
+        try {
+            val mondayClock = Clock.offset(clock, Duration.ofDays(1))
+            val wednesdayClock = Clock.offset(clock, Duration.ofDays(3))
+            val monday = LocalDate.now(mondayClock)
+            val repository = NewMeRepository(db, wednesdayClock)
+            repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", startDate = monday.toString(), weeklyWorkoutsTarget = 4))
+            val initial = WorkoutPlanRepository(db, mondayClock)
+            val fullBody = PlannedWorkout("Full body", false)
+            initial.savePlan(mapOf(1 to fullBody, 3 to PlannedWorkout("", true)))
+            assertTrue(db.workoutPlanDao().getAll().all { it.effectiveFrom == monday.toString() })
+            assertEquals(fullBody, initial.plannedFor(monday))
+            val plan = WorkoutPlanRepository(db, wednesdayClock)
+            plan.savePlan(mapOf(1 to PlannedWorkout("Upper body", false), 3 to null))
+            plan.savePlan(mapOf(1 to PlannedWorkout("Upper body", false)))
+            assertEquals(4, db.workoutPlanDao().getAll().size)
+            assertEquals(fullBody, plan.plannedFor(monday))
+            assertEquals(PlannedWorkout("Upper body", false), plan.plannedFor(monday.plusWeeks(1)))
+            assertTrue(checkNotNull(plan.plannedFor(monday.plusDays(2))).isRest)
+            assertNull(plan.plannedFor(monday.plusDays(9)))
+            assertTrue(db.workoutPlanDao().getAll().filter { it.effectiveFrom != monday.toString() }.all { it.effectiveFrom == monday.plusDays(3).toString() })
+            repository.addExercise(monday.toString(), "Synthetic press", "Chest", "2 sets", "")
+            assertEquals("Full body", db.workoutDao().getSession(monday.toString())?.title)
+            assertFalse(checkNotNull(db.workoutDao().getSession(monday.toString())).isCompleted)
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { repository.addExercise(ExerciseLogEntity(sessionId = 9999, exerciseName = "Orphan", category = "Chest", setsSummary = "", previousPerformance = "")) }
+            }
+            for ((day, completed) in listOf(monday.minusDays(1) to true, monday.plusDays(1) to true, monday.plusDays(2) to false)) {
+                db.workoutDao().insertOrUpdateWorkoutSession(WorkoutSessionEntity(date = day.toString(), isCompleted = completed))
+            }
+            assertEquals(WorkoutWeekProgress(1, 4), plan.weekProgress(monday))
+            assertEquals(WorkoutWeekProgress(1, 4), plan.weekProgress(monday.minusDays(1)))
+            assertEquals(WorkoutWeekProgress(0, 4), plan.weekProgress(monday.plusWeeks(1)))
+            val expected = db.workoutPlanDao().getAll()
+            val store = BackupStore(db, context)
+            val password = "synthetic-test-password".toCharArray()
+            val backup = store.prepare(store.export(password), password)
+            repository.resetAllData()
+            store.restore(backup)
+            assertEquals(expected, db.workoutPlanDao().getAll())
         } finally { db.close() }
     }
 

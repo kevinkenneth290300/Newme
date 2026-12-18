@@ -248,11 +248,17 @@ pass. No device checks were performed in B1.
 | B3 (`aa0e16f`) | 5 profile and 3 preference workflow tests passed | 100 | 0 / 43 | 23,381,138 |
 | B4 (`0561d9a`) | 15 trend and 3 repository/UI quick-weight tests passed | 118 | 0 / 43 | 23,386,098 |
 | B5 (`3911284`) | 8 selector and database integration tests passed | 125 | 0 / 44 | 23,592,018 |
+| B6 (`928ef36`) | 5 calorie data checks, 1 food-log UI check, and 2 target UI checks passed | 133 | 0 / 48 | 23,397,250 |
 
 These full runs had zero failures, errors or skips. B2 left released schemas
 4-8 unchanged and bundled the new schema 9 in the APK. B3 left preferences
 unconfirmed until saved or selected in meal-idea onboarding. B4 preserves
 the other measurements and notes on a quick weight update.
+
+B6 keeps unentered calories unknown, reports partial totals, and validates all
+editable numeric targets. The old target editor used silent defaults by source
+inspection; its red-first Compose run exhausted memory before that assertion.
+The bounded dialog passed both the invalid-input and historical-snapshot tests.
 
 ### B5 meal catalogue and selection
 
@@ -279,6 +285,12 @@ The past-date test failed on the old planner: opening yesterday created meals.
 The same test passed with today-only seeding. Both planning entry points now
 use the selector. The focused run also confirmed vegan filtering, safe swaps,
 and preservation of manual and completed meals.
+
+## Decisions for Release D
+
+- Planned rest days do not change the discipline score, daily goal, or a
+  minutes-based streak in Release B. A rest day can still end a minutes-based
+  streak. Revisit this with the commitment ledger in Release D.
 
 ## Lint Triage
 
