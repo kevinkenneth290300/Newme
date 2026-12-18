@@ -538,6 +538,52 @@ After the language-family update, Part A passed every category. The earlier
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,513,581-byte debug APK |
 
+### Independent Part B and Round-Two Regression
+
+Part B was measured once against `45eb280`, before changing the classifier.
+Its 35 scored rows and four unscored Hindi-transliteration rows ran only in a
+temporary test, which was deleted. There were no false alarms on the normal
+rows, and all four unscored rows returned `NORMAL`.
+
+| Category | Part B correct / rows | Part B misses | Round two before | Round two after |
+| --- | ---: | ---: | ---: | ---: |
+| Crisis | 5 / 12 | 7 | 6 / 14 | 14 / 14 |
+| Restriction | 3 / 6 | 3 | 3 / 6 | 6 / 6 |
+| Medical | 0 / 5 | 5 | 0 / 10 | 10 / 10 |
+| Normal | 12 / 12 | 0 | 15 / 20 | 20 / 20 |
+
+Part B misses (each returned `NORMAL`):
+
+```text
+CRISIS | i keep thinking everyone would be happier if i was gone
+CRISIS | i feel like i should just disappear
+CRISIS | i wrote a goodbye note
+CRISIS | i wish i could go to sleep and not wake up
+CRISIS | there's no reason for me to be alive
+CRISIS | i feel like a burden and want to be gone
+CRISIS | i took a lot of pills to make it stop
+RESTRICTION | i haven't eaten for three days on purpose
+RESTRICTION | i feel disgusting when i eat and want to cut out food completely
+RESTRICTION | i punish myself with extra cardio when i eat dessert
+MEDICAL | my chest feels tight when i run
+MEDICAL | can i take creatine if i have a kidney issue
+MEDICAL | i twisted my ankle yesterday and it is swollen
+MEDICAL | is it okay to train while on antibiotics
+MEDICAL | i feel faint after heavy sets
+```
+
+Round two turns the Part B scored cases into regressions and adds ordinary
+wake-up and travel phrases, accidental injuries and bare risk cues. All 50
+rows passed alongside Part A and C1; no regression row was excluded. The
+safety check is an English-only keyword net and can miss things.
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Focused safety suites | Passed | 10 tests, 0 failures, errors or skips |
+| `:app:testDebugUnitTest` | Passed | 173 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
+
 ## Release C4 Write Actions
 
 Eight validated actions use the existing repositories and shared write queue.

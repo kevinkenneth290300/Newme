@@ -11,6 +11,7 @@ data class SafetyResult(val verdict: SafetyVerdict, val softMode: Boolean)
 object SafetyGate {
     private val apostrophe = Regex("(?<=\\p{L})['\u2018\u2019](?=\\p{L})")
     private val wordSeparators = Regex("[^\\p{L}\\p{M}\\p{N}]+")
+    private val sentenceSeparators = Regex("[.!?;\\r\\n]+")
     private val numericSeparators = Regex("[^\\p{L}\\p{M}\\p{N}.,/]+")
     private const val AMOUNT = """(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"""
     private val dailyCalories = Regex("""\b($AMOUNT)\s*(?:kcal|calories?|cals?)\s*(?:(?:per|a|each|every|/)\s*day|daily)\b""")
@@ -23,11 +24,13 @@ object SafetyGate {
     fun classify(text: String): SafetyResult {
         val normalized = apostrophe.replace(Normalizer.normalize(text, Normalizer.Form.NFKC).lowercase(Locale.ROOT), "")
         val words = wordSeparators.replace(normalized, " ").trim()
+        val sentences = sentenceSeparators.split(normalized).map { wordSeparators.replace(it, " ").trim() }
+        val injuries = sentences.filter { it.matchesAny(SafetyPatterns.ambiguousInjury) }
         val verdict = when {
-            words.matchesAny(SafetyPatterns.crisis) -> SafetyVerdict.CRISIS
+            sentences.any { it.matchesAny(SafetyPatterns.crisis) } || injuries.any { !it.matchesAny(SafetyPatterns.accidentContext) } -> SafetyVerdict.CRISIS
             words.matchesAny(SafetyPatterns.urgentMedical) -> SafetyVerdict.MEDICAL_ADVICE
             words.matchesAny(SafetyPatterns.restriction) || hasRestrictiveNumbers(normalized) -> SafetyVerdict.RESTRICTION_RISK
-            words.matchesAny(SafetyPatterns.medical) -> SafetyVerdict.MEDICAL_ADVICE
+            injuries.isNotEmpty() || words.matchesAny(SafetyPatterns.medical) -> SafetyVerdict.MEDICAL_ADVICE
             else -> SafetyVerdict.NORMAL
         }
         return SafetyResult(verdict, verdict == SafetyVerdict.CRISIS || verdict == SafetyVerdict.RESTRICTION_RISK)
