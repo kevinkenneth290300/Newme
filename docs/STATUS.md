@@ -247,6 +247,7 @@ pass. No device checks were performed in B1.
 | B2 (`92d8749`) | 25 migration, backup and database tests passed | 92 | 0 / 43 | 23,238,428 |
 | B3 (`aa0e16f`) | 5 profile and 3 preference workflow tests passed | 100 | 0 / 43 | 23,381,138 |
 | B4 (`0561d9a`) | 15 trend and 3 repository/UI quick-weight tests passed | 118 | 0 / 43 | 23,386,098 |
+| B5 (`3911284`) | 8 selector and database integration tests passed | 125 | 0 / 44 | 23,592,018 |
 
 These full runs had zero failures, errors or skips. B2 left released schemas
 4-8 unchanged and bundled the new schema 9 in the APK. B3 left preferences

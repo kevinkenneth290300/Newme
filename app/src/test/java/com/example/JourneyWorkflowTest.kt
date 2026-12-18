@@ -19,6 +19,7 @@ import com.example.ui.screens.plan.PlanScreen
 import com.example.ui.screens.progress.WeightTrendCard
 import com.example.ui.screens.routines.RoutineEditor
 import com.example.ui.screens.routines.RoutinesScreen
+import com.example.ui.screens.system.EditProfileDialog
 import com.example.ui.screens.today.TodayScreen
 import com.example.ui.theme.NewMeTheme
 import com.example.viewmodel.NewMeViewModel
@@ -243,6 +244,69 @@ class JourneyWorkflowTest {
         compose.onNodeWithText("Saved section body").assertIsDisplayed()
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText("Saved section body").assertIsDisplayed()
+    }
+
+    @Test
+    fun `blank protein target cannot silently save a default`() {
+        var saved: UserProfileEntity? = null
+        compose.setContent {
+            NewMeTheme(reducedMotion = true) {
+                EditProfileDialog(UserProfileEntity(name = "Synthetic User", proteinTargetGrams = 123), { saved = it }, {})
+            }
+        }
+        compose.onNode(hasSetTextAction() and hasText("Protein (g)")).performTextReplacement("")
+        compose.onNodeWithText("SAVE TARGETS").assertIsNotEnabled()
+        compose.onNodeWithText(application.getString(R.string.target_protein_invalid)).assertIsDisplayed()
+        assertNull(saved)
+    }
+
+    @Test
+    fun `editing a calorie target changes today but not the previous snapshot`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-calorie-target", model) }
+        val today = LocalDate.now().toString()
+        val yesterday = LocalDate.now().minusDays(1).toString()
+        val previous = runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", calorieTarget = 2000))
+            val initial = checkNotNull(database.dailyStateDao().get(today)).copy(date = yesterday, calorieTarget = 1900)
+            database.dailyStateDao().insert(initial)
+            initial
+        }
+        val profile = runBlocking { checkNotNull(database.userProfileDao().getUserProfileDirect()) }
+        compose.setContent { NewMeTheme(reducedMotion = true) { EditProfileDialog(profile, model::updateProfile, {}) } }
+        try {
+            compose.onNodeWithTag("calorie_target_value").performTextReplacement("999")
+            compose.onNodeWithTag("save_profile_targets").assertIsNotEnabled()
+            compose.onNodeWithTag("calorie_target_value").performTextReplacement("2450")
+            compose.onNodeWithTag("save_profile_targets").performClick()
+            await { runBlocking { database.dailyStateDao().get(today)?.calorieTarget == 2450 } }
+            assertEquals(2450, runBlocking { database.userProfileDao().getUserProfileDirect()?.calorieTarget })
+            assertEquals(previous, runBlocking { database.dailyStateDao().get(yesterday) })
+        } finally { store.clear() }
+    }
+
+    @Test
+    fun `Plan logs food calories and labels the total as partial when needed`() {
+        val model = model()
+        val store = ViewModelStore().apply { put("synthetic-calories", model) }
+        runBlocking {
+            model.repository.resetAllData()
+            model.repository.completeOnboarding(UserProfileEntity(name = "Synthetic User", calorieTarget = 2000))
+            model.repository.logProteinFood(LocalDate.now().toString(), "Other food", "Bowl", 15)
+        }
+        compose.setContent { NewMeTheme(reducedMotion = true) { PlanScreen(model) } }
+        try {
+            await { model.calorieProgress.value.itemsWithoutCalories == 1 }
+            compose.onNodeWithTag("add_protein_from_plan").performClick()
+            compose.onNodeWithTag("custom_protein_button").performScrollTo().performClick()
+            compose.onNodeWithTag("protein_name_input").performTextReplacement("Synthetic food")
+            compose.onNodeWithTag("food_calories").performScrollTo().performTextReplacement("320")
+            compose.onNodeWithTag("confirm_protein_log_button").performScrollTo().performClick()
+            await { model.calorieProgress.value.consumed == 320 }
+            compose.onNodeWithTag("logged_calories").assertTextEquals(application.getString(R.string.logged_kcal_target_partial, 320, 2000, 1680))
+            compose.onNodeWithText(application.resources.getQuantityString(R.plurals.logs_missing_calories, 1, 1)).assertIsDisplayed()
+        } finally { store.clear() }
     }
 
     @Test
