@@ -26,6 +26,8 @@ interface RoutineDao {
 interface DaySummaryDao {
     @Query("SELECT * FROM day_summary ORDER BY date DESC") fun observe(): Flow<List<DaySummaryEntity>>
     @Query("SELECT * FROM day_summary WHERE date = :date") suspend fun get(date: String): DaySummaryEntity?
+    @Query("SELECT * FROM day_summary WHERE date BETWEEN :from AND :to ORDER BY date")
+    suspend fun between(from: String, to: String): List<DaySummaryEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun save(summary: DaySummaryEntity)
     @Query("SELECT date FROM summary_dirty ORDER BY date DESC LIMIT :limit") suspend fun dirty(limit: Int): List<String>
     @Query("SELECT daily_state.date FROM daily_state LEFT JOIN day_summary ON daily_state.date = day_summary.date WHERE day_summary.date IS NULL ORDER BY daily_state.date DESC LIMIT :limit") suspend fun missing(limit: Int): List<String>

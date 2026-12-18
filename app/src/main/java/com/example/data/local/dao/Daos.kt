@@ -212,6 +212,9 @@ interface BodyMeasurementDao {
     @Query("SELECT * FROM body_measurements ORDER BY date DESC")
     fun getAllMeasurements(): Flow<List<BodyMeasurementEntity>>
 
+    @Query("SELECT * FROM body_measurements WHERE date BETWEEN :from AND :to ORDER BY date, id")
+    suspend fun getMeasurementsBetween(from: String, to: String): List<BodyMeasurementEntity>
+
     @Query("SELECT * FROM body_measurements WHERE date = :date ORDER BY id DESC LIMIT 1")
     fun getMeasurementForDate(date: String): Flow<BodyMeasurementEntity?>
 
@@ -371,9 +374,14 @@ interface DailyCheckinDao {
     @Query("SELECT * FROM daily_checkins WHERE date = :date ORDER BY timeOfDay, timestamp DESC, id DESC")
     fun getAllCheckinsForDate(date: String): Flow<List<DailyCheckinEntity>>
 
+    @Query("SELECT date, mood FROM daily_checkins WHERE date BETWEEN :from AND :to AND isCompleted = 1 AND mood != '' ORDER BY date, timestamp DESC, id DESC")
+    suspend fun moodsBetween(from: String, to: String): List<CheckinMood>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrUpdateCheckin(checkin: DailyCheckinEntity): Long
 }
+
+data class CheckinMood(val date: String, val mood: String)
 
 @Dao
 interface ReflectionHistoryDao {

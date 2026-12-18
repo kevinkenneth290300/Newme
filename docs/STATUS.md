@@ -421,6 +421,21 @@ checks. It is a keyword net, not clinical detection. No coach tools are wired ye
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,107,512-byte debug APK |
 
+## Release C2 Context Checks
+
+`CoachContextBuilder.build(date)` reads an allowlisted snapshot without opening
+or initializing the requested day. The empty and busy JSON goldens match, and
+the 25-quest, four-meal fixture remains within 6,000 characters even with
+escaped titles. The exclusion test compares counts across every table and
+checks that private tracking, reflection and free-form profile text stay out.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:testDebugUnitTest --tests com.example.CoachContextTest` | Passed | 3 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:testDebugUnitTest` | Passed | 150 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,107,512-byte debug APK |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
