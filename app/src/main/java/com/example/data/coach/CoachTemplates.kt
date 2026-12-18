@@ -3,6 +3,8 @@ package com.example.data.coach
 import com.example.data.coach.CoachSituation.*
 import com.example.data.coach.nlu.CoachIntent
 import com.example.data.coach.nlu.CoachIntent.*
+import com.example.data.coach.nlu.MissingSlot
+import com.example.data.coach.nlu.Pending
 import com.example.data.companion.CompanionTone
 import com.example.data.companion.CompanionTone.*
 import java.time.LocalDate
@@ -74,6 +76,10 @@ internal object CoachTemplates {
     const val PARTIAL_CALORIES = "Some entries don't have calories, so this total is partial."
     const val SAVED = "Saved to your records."
     const val UNDONE = "Undone. Your earned XP stays."
+    const val CONFIRM = "Review this before saving."
+    const val UNSUPPORTED_DATE = "You can only log records for today or yesterday here."
+    const val TASK_TODAY = "A one-time task can only be added for today."
+    const val QUEST_NOT_FOUND = "I don't have an unambiguous quest by that name. Check today's quests and try its full title."
 
     val plan = CoachChip(CoachChipLabel.PLAN, "What's my plan today?")
     val workout = CoachChip(CoachChipLabel.WORKOUT, "What's my workout?")
@@ -82,6 +88,33 @@ internal object CoachTemplates {
     val water = CoachChip(CoachChipLabel.WATER, "Log water")
     val weight = CoachChip(CoachChipLabel.WEIGHT, "How's my weight?")
     val addQuest = CoachChip(CoachChipLabel.ADD_QUEST, "Add a quest")
+    val logWeight = CoachChip(CoachChipLabel.LOG_WEIGHT, "")
     val help = CoachChip(CoachChipLabel.HELP, "Help")
     val acknowledge = CoachChip(CoachChipLabel.OK, "")
+
+    fun clarify(pending: Pending): String = when (pending.missingSlot) {
+        MissingSlot.WATER -> "How much water in ml? A bottle can be different sizes."
+        MissingSlot.MOOD -> "Which mood: Tired, Stressed, Okay, Good, or Great?"
+        MissingSlot.MINUTES -> "How many minutes should I log?"
+        MissingSlot.FOOD -> "What food should I log?"
+        MissingSlot.PROTEIN -> "How many grams of protein did you log for that food?"
+        MissingSlot.QUEST -> if (pending.questOptions.size == 2) "Did you mean ${pending.questOptions[0]} or ${pending.questOptions[1]}?"
+            else "Which quest? Use the title from your plan."
+        MissingSlot.ACTIVITY -> "What activity did you do?"
+        MissingSlot.TITLE -> "What should I call the one-time task?"
+    }
+
+    fun clarify(options: List<CoachIntent>): String = if (options.size >= 2) {
+        "Did you mean ${intentLabel(options[0])} or ${intentLabel(options[1])}?"
+    } else "Could you say what you want to check or log?"
+
+    private fun intentLabel(intent: CoachIntent): String = when (intent) {
+        TODAY_PLAN -> "see today's plan"
+        WORKOUT_TODAY -> "see your workout plan"
+        NUTRITION_STATUS -> "check your nutrition or water logs"
+        LOG_WATER -> "log water"
+        MEAL_SUGGEST -> "get a meal idea"
+        HELP -> "see what I can do"
+        else -> intent.name.lowercase(java.util.Locale.ROOT).replace('_', ' ')
+    }
 }

@@ -3,7 +3,7 @@ package com.example.data.coach
 import com.example.data.coach.nlu.NutritionMetric
 import com.example.data.repository.WeightTrend
 
-enum class CoachChipLabel { PLAN, WORKOUT, DINNER, MISSED, WATER, WEIGHT, ADD_QUEST, HELP, OK }
+enum class CoachChipLabel { PLAN, WORKOUT, DINNER, MISSED, WATER, WEIGHT, ADD_QUEST, LOG_WEIGHT, HELP, OK }
 
 data class CoachChip(val label: CoachChipLabel, val utterance: String)
 
@@ -13,7 +13,8 @@ data class CoachTurn(
     val chips: List<CoachChip> = emptyList(),
     val proposed: ProposedAction? = null,
     val softMode: Boolean = false,
-    val undoRequested: Boolean = false
+    val undoRequested: Boolean = false,
+    val safety: Boolean = false
 )
 
 sealed interface CoachCard {

@@ -1,6 +1,7 @@
 package com.example.data.coach
 
 import androidx.room.withTransaction
+import com.example.data.companion.CompanionTone
 import com.example.data.local.NewMeDatabase
 import com.example.data.local.entity.UserProfileEntity
 import com.example.data.nutrition.MacroBudget
@@ -40,6 +41,12 @@ data class CoachMoodTrend(val counts: Map<CoachMood, Int>, val latest: CoachMood
 class CoachReads(private val database: NewMeDatabase, private val clock: Clock = DeviceClock()) {
     private val context = CoachContextBuilder(database, clock)
     private val progress = DailyProgressRepository(database)
+
+    internal suspend fun questChoices(date: LocalDate): List<CoachQuest> = database.withTransaction {
+        context.quests(progress.records(date.toString()), date)
+    }
+
+    internal suspend fun savedTone(): CompanionTone = profile()?.let { CoachProfile.from(it, null).tone } ?: CompanionTone.BALANCED
 
     suspend fun todayPlan(): ToolResult<CoachPlan> = readToday { date, records ->
         val plan = CoachPlan(context.quests(records, date), coachMeals(records), context.workout(records, date))

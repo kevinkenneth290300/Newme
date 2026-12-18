@@ -642,6 +642,22 @@ the C6 final scores; no exam-driven router change was needed.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
 
+## Release C7 Grounded Replies
+
+`RuleBrain` runs safety before routing or any private lookup. A restricted
+turn uses the fixed script; soft mode lasts for the conversation and hides
+weight and calorie values. The composer checked 240 seeded result fixtures
+across the read intents, all tone variants, and body-number suppression.
+Writes remain proposals, and unknown input reads nothing. Supporting the
+brief's plan, workout and weight questions did not change the exam scores.
+
+| Check | Result | Measured evidence |
+| --- | --- | --- |
+| Brain, composer and router tests | Passed | 15 tests, including 168/168 training rows and 57/63 intents, 30/32 slots in the exam |
+| `:app:testDebugUnitTest` | Passed | 188 tests, 0 failures, errors or skips |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,948,987-byte debug APK |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on

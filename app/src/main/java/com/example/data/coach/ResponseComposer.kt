@@ -82,7 +82,12 @@ object ResponseComposer {
                     ?: "Try a ${ComposerConstants.SMALL_STEP_MINUTES}-minute version of something you want to do, or leave it for now."
                 turn("${line(MOTIVATION)} $next", chips = listOf(CoachTemplates.plan))
             }
-            CoachFacts.Unknown -> turn(unknown(intent, ::line), chips = if (intent == TODAY_PLAN) listOf(CoachTemplates.addQuest) else emptyList())
+            CoachFacts.Unknown -> turn(unknown(intent, ::line), chips = when (intent) {
+                TODAY_PLAN, MISSED -> listOf(CoachTemplates.addQuest)
+                WEIGHT_TREND -> listOf(CoachTemplates.logWeight)
+                WORKOUT_TODAY, MEAL_SUGGEST -> listOf(CoachTemplates.plan)
+                else -> emptyList()
+            })
             CoachFacts.None -> when (intent) {
                 HELP -> turn(CoachTemplates.HELP_TEXT, chips = helpChips())
                 SMALLTALK -> turn("I'm here. What would you like to check?", chips = helpChips())
