@@ -1,5 +1,9 @@
 # NewMe Implementation And Verification
 
+Release C's offline coach and automated gates are complete on `release-c`:
+**2.3/code 6, Room schema 9**. See the [clean verification](#verified-on-2026-12-18-at-commit-a197b47)
+and the pending [Release C phone checklist](RELEASE_C_CHECKLIST.md).
+
 Release A's implementation and automated gates are complete on `release-a`:
 **2.1/code 4, Room schema 8**. Physical-device checks remain pending in
 [RELEASE_A_CHECKLIST.md](RELEASE_A_CHECKLIST.md). The audited application baseline
@@ -690,14 +694,91 @@ the crisis and blocked weight paths. See [COACH.md](COACH.md) for the manual.
 | `:app:lintDebug` | Passed | 0 errors, 49 warnings |
 | `:app:assembleDebug` | Passed | 24,548,306-byte debug APK |
 
+## Verified On 2026-12-18 At Commit a197b47
+
+Release C's gates ran in order on a clean `release-c` tree at `a197b47`, with
+no source edits between steps. Candidate: **2.3/code 6, Room schema 9**.
+The December 18 [roadmap](NEW-ME-IMPLEMENTATION-ROADMAP.md) and
+[gap analysis](NEW-ME-FEATURE-GAP-ANALYSIS.md) were imported byte-for-byte.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:clean` | Passed | Cleaned app outputs before the other gates |
+| `:app:testDebugUnitTest` | Passed | 206 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors or fatals, 28 warnings in the clean report |
+| `:app:assembleDebug` | Passed | 23,259,085 bytes; normal debug signing |
+
+[Debug APK](../app/build/outputs/apk/debug/app-debug.apk) SHA-256:
+`25BEBC8050F41608A51FEFC1EDF7B42D70AF1A40892B3EDC9059F30FF5A1B7BB`.
+
+| Suite | Tests | Failures | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| CalorieProgressTest | 4 | 0 | 0 | 0 |
+| CoachActionsTest | 12 | 0 | 0 | 0 |
+| CoachContextTest | 4 | 0 | 0 | 0 |
+| CoachProfileTest | 5 | 0 | 0 | 0 |
+| CoachReadsTest | 6 | 0 | 0 | 0 |
+| CoachScenariosTest | 13 | 0 | 0 | 0 |
+| CoachScreenTest | 3 | 0 | 0 | 0 |
+| CoachViewModelTest | 2 | 0 | 0 | 0 |
+| ExampleRobolectricTest | 34 | 0 | 0 | 0 |
+| ExampleUnitTest | 25 | 0 | 0 | 0 |
+| GreetingScreenshotTest | 4 | 0 | 0 | 0 |
+| IntentRouterExamTest | 1 | 0 | 0 | 0 |
+| IntentRouterTest | 6 | 0 | 0 | 0 |
+| JourneyRobolectricTest | 23 | 0 | 0 | 0 |
+| JourneyScreenshotTest | 2 | 0 | 0 | 0 |
+| JourneyWorkflowTest | 21 | 0 | 0 | 0 |
+| MealSelectorTest | 4 | 0 | 0 | 0 |
+| PrivacyContractTest | 2 | 0 | 0 | 0 |
+| ResponseComposerTest | 3 | 0 | 0 | 0 |
+| RuleBrainTest | 5 | 0 | 0 | 0 |
+| SafetyExamRoundTwoTest | 2 | 0 | 0 | 0 |
+| SafetyExamTest | 1 | 0 | 0 | 0 |
+| SafetyGateTest | 7 | 0 | 0 | 0 |
+| WeightTrendsTest | 15 | 0 | 0 | 0 |
+| WorkoutPlanRulesTest | 2 | 0 | 0 | 0 |
+| Total | 206 | 0 | 0 | 0 |
+
+Clean lint warnings by ID: DiscouragedApi 1, GradleDependency 2, IconDipSize 2,
+PluralsCandidate 6, RedundantLabel 1, UnusedResources 9, UseKtx 7. Earlier
+incremental gate counts above are kept as measured.
+
+The `v2.2` diff is empty for `app/schemas`, the source manifest, and the
+dependency catalog. The app Gradle script changes only the version. The
+packaged manifest has neither `INTERNET` nor `RECORD_AUDIO`; optional voice
+input was not added. No file in the coach package imports a cycle class.
+
+The router exam finished at its first-run scores: 57/63 intent and 30/32 slot
+rows. Safety Part A improved from 29/57 to 57/57, and the round-two regression
+from 24/50 to 50/50. In the untouched Part C measurement, results were 3/10
+crisis, 0/4 restriction, 0/4 medical, and 12/12 normal. The coach is not a
+reliable detector; direct support does not depend on phrase matching.
+
+## Interfaces Created In Release C
+
+| Interface | Source |
+| --- | --- |
+| `CoachContextBuilder.build(date)` | [CoachContextBuilder.kt](../app/src/main/java/com/example/data/coach/CoachContextBuilder.kt) |
+| `CoachReads` and `ToolResult` | [CoachReads.kt](../app/src/main/java/com/example/data/coach/CoachReads.kt) |
+| `CoachActions.execute(action, actionId)` and `undo(token)` | [CoachActions.kt](../app/src/main/java/com/example/data/coach/CoachActions.kt) |
+| `ProposedAction.describe()` and `validate()` | [ProposedAction.kt](../app/src/main/java/com/example/data/coach/ProposedAction.kt) |
+| `CoachIntent` and typed slots | [CoachIntent.kt](../app/src/main/java/com/example/data/coach/nlu/CoachIntent.kt) |
+| `IntentRouter.route(input, names, pending)` | [IntentRouter.kt](../app/src/main/java/com/example/data/coach/nlu/IntentRouter.kt) |
+| `ResponseComposer.compose(intent, results, tone, softMode, date)` | [ResponseComposer.kt](../app/src/main/java/com/example/data/coach/ResponseComposer.kt) |
+| `CoachBrain.handle(input, state)` and `RuleBrain` | [RuleBrain.kt](../app/src/main/java/com/example/data/coach/RuleBrain.kt) |
+| `SafetyGate.classify(text)` | [SafetyGate.kt](../app/src/main/java/com/example/data/coach/safety/SafetyGate.kt) |
+| `CoachViewModel` | [CoachViewModel.kt](../app/src/main/java/com/example/viewmodel/CoachViewModel.kt) |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
   session 1 and no session was created for the selected date. The same test
   passed after the repository assigned the exercise to the selected date.
-- Planned rest days do not change the discipline score, daily goal, or a
-  minutes-based streak in Release B. A rest day can still end a minutes-based
-  streak. Revisit this with the commitment ledger in Release D.
+- **Decided for R4.10:** the strict rating rule counts every day without the
+  goal as a miss, including planned rest and illness. See roadmap section 2.5.
+  This does not change Release C's coach, which still excludes planned rest
+  days from missed workout commitments.
 
 ## Lint Triage
 
@@ -748,6 +829,8 @@ onboarding and focused Settings pages are implemented. Art provenance is in
 
 ## Not Yet Verified
 
+- [Release C phone checks](RELEASE_C_CHECKLIST.md), including upgrade from 2.2,
+  TalkBack, 2x font, and the offline coach in airplane mode.
 - [Release B phone checks](RELEASE_B_CHECKLIST.md), including upgrade from 2.1.
 - [Release A upgrade and backup checks](RELEASE_A_CHECKLIST.md), required before
   installing Release B on either phone.
