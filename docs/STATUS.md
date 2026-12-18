@@ -287,6 +287,69 @@ The same test passed with today-only seeding. Both planning entry points now
 use the selector. The focused run also confirmed vegan filtering, safe swaps,
 and preservation of manual and completed meals.
 
+## Verified On 2026-12-18 At Commit 7d55e5c
+
+Release B's automated gates ran on a clean `release-b` tree at `7d55e5c`.
+Candidate: **2.2/code 5, Room schema 9**. The local `v2.2` checkpoint includes
+this documentation-only record.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:clean` | Passed | Cleaned generated output before the other gates |
+| `:app:testDebugUnitTest` | Passed | 138 tests, 0 failures, 0 errors, 0 skipped |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings |
+| `:app:assembleDebug` | Passed | 23,008,313 bytes; normal debug signing |
+
+[Debug APK](../app/build/outputs/apk/debug/app-debug.apk) SHA-256:
+`7521A05FAA7824E534D26577FE64D69E29DAD8D6AC3C56129DE93AAECF4E3370`.
+
+| Suite | Tests | Failures | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: |
+| CalorieProgressTest | 4 | 0 | 0 | 0 |
+| CoachProfileTest | 5 | 0 | 0 | 0 |
+| ExampleRobolectricTest | 34 | 0 | 0 | 0 |
+| ExampleUnitTest | 24 | 0 | 0 | 0 |
+| GreetingScreenshotTest | 4 | 0 | 0 | 0 |
+| JourneyRobolectricTest | 23 | 0 | 0 | 0 |
+| JourneyScreenshotTest | 2 | 0 | 0 | 0 |
+| JourneyWorkflowTest | 19 | 0 | 0 | 0 |
+| MealSelectorTest | 4 | 0 | 0 | 0 |
+| PrivacyContractTest | 2 | 0 | 0 | 0 |
+| WeightTrendsTest | 15 | 0 | 0 | 0 |
+| WorkoutPlanRulesTest | 2 | 0 | 0 | 0 |
+| Total | 138 | 0 | 0 | 0 |
+
+Lint warnings by ID: AndroidGradlePluginVersion 1, DiscouragedApi 1,
+GradleDependency 12, IconDipSize 2, NewerVersionAvailable 10,
+PluralsCandidate 6, RedundantLabel 1, UnusedResources 9, UseKtx 7.
+
+Against `v2.1`, the schema diff lists only the new
+[9.json](../app/schemas/com.example.data.local.NewMeDatabase/9.json).
+The catalog is unchanged and the app build script differs only in version.
+The default app's merged manifest requests no `INTERNET` permission, as checked
+by `PrivacyContractTest`. Nothing was signed with a release key or published.
+
+## Interfaces created in Release B
+
+| Interface | Source |
+| --- | --- |
+| `CoachProfile.from` | [CoachProfile.kt](../app/src/main/java/com/example/data/coach/CoachProfile.kt#L50) |
+| `DietPreference.parse` | [CoachProfile.kt](../app/src/main/java/com/example/data/coach/CoachProfile.kt#L17) |
+| `NewMeRepository.saveMealPreferences` | [NewMeRepository.kt](../app/src/main/java/com/example/data/repository/NewMeRepository.kt#L99) |
+| `WeightTrends.compute` | [WeightTrends.kt](../app/src/main/java/com/example/data/repository/WeightTrends.kt#L25) |
+| `NewMeRepository.logWeight` | [NewMeRepository.kt](../app/src/main/java/com/example/data/repository/NewMeRepository.kt#L425) |
+| `MealCatalogue` | [MealCatalogue.kt](../app/src/main/java/com/example/data/nutrition/MealCatalogue.kt#L42) |
+| `MealSelector.suggest` | [MealSelector.kt](../app/src/main/java/com/example/data/nutrition/MealSelector.kt#L31) |
+| `MealSelector.planDay` | [MealSelector.kt](../app/src/main/java/com/example/data/nutrition/MealSelector.kt#L42) |
+| `NewMeRepository.planMeals` | [NewMeRepository.kt](../app/src/main/java/com/example/data/repository/NewMeRepository.kt#L230) |
+| `NewMeRepository.swapMeal` | [NewMeRepository.kt](../app/src/main/java/com/example/data/repository/NewMeRepository.kt#L243) |
+| `DailyProgressRules.calories` | [DailyProgressRepository.kt](../app/src/main/java/com/example/data/repository/DailyProgressRepository.kt#L27) |
+| `WorkoutPlanRules.plannedFor` | [WorkoutPlanRules.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRules.kt#L9) |
+| `WorkoutPlanRules.suggestLayout` | [WorkoutPlanRules.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRules.kt#L18) |
+| `WorkoutPlanRepository.plannedFor` | [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L18) |
+| `WorkoutPlanRepository.savePlan` | [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L27) |
+| `WorkoutPlanRepository.weekProgress` | [WorkoutPlanRepository.kt](../app/src/main/java/com/example/data/workout/WorkoutPlanRepository.kt#L42) |
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
@@ -345,6 +408,9 @@ onboarding and focused Settings pages are implemented. Art provenance is in
 
 ## Not Yet Verified
 
+- [Release B phone checks](RELEASE_B_CHECKLIST.md), including upgrade from 2.1.
+- [Release A upgrade and backup checks](RELEASE_A_CHECKLIST.md), required before
+  installing Release B on either phone.
 - Signed release build and release-certificate verification.
 - Physical-device run on both phones, including Android 24/25 and current Android.
 - Same-key in-place upgrade with profile, XP, streaks, history and settings intact.
