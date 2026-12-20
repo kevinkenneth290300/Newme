@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NewMe - five painted-scene concept boards</title>
+<style>
+:root{--page:#0a0b0f;--text:#eceff7;--dim:#9aa3b8;--chip:#171a22;--chipline:#2a2f3d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:14px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif}
+.top{max-width:1320px;margin:0 auto;padding:30px 32px 6px}
+.top h1{font-size:26px;margin:0 0 6px}
+.top p{margin:0 0 6px;color:var(--dim);max-width:940px}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.jump a{color:var(--text);text-decoration:none;background:var(--chip);border:1px solid var(--chipline);padding:7px 13px;border-radius:999px;font-size:13px}
+.board{max-width:1320px;margin:26px auto;padding:24px 32px 30px;border-radius:24px;background:#10131a;border:1px solid #1d222c;border-top:3px solid var(--ac)}
+.bhead{display:flex;gap:16px;align-items:center;margin-bottom:20px}
+.bnum{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font:800 21px "Segoe UI",sans-serif;background:var(--ac);color:#fff}
+.bhead h2{margin:0;font-size:23px;line-height:1.15}
+.gen{color:var(--dim);font-size:13px}
+.stage{display:flex;gap:30px;align-items:flex-start;flex-wrap:wrap}
+.phones{display:flex;gap:22px;flex-wrap:wrap}
+.side{flex:1 1 270px;min-width:260px;max-width:430px}
+.side .mood{margin:0 0 14px;color:#d3d8e6}
+.sw{display:flex;gap:6px;margin-bottom:14px}
+.sw i{width:34px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.14)}
+.meta{margin:0 0 14px;font-size:12.5px}
+.meta dt{color:var(--dim);font-weight:600;margin-top:8px}
+.meta dd{margin:0;color:#d3d8e6}
+.fit{border-top:1px solid #222836;padding-top:10px}
+.fr{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12.5px}
+.fr span:first-child{color:var(--dim)}
+.fr b{letter-spacing:2px;color:var(--ac);font-weight:400}
+.risk{font-size:12.5px;color:#d3d8e6;margin:10px 0 0}
+.foot{max-width:1320px;margin:0 auto;padding:6px 32px 40px;color:var(--dim);font-size:12.5px}
+.phone{width:300px;height:640px;flex:none;border-radius:40px;background:#050506;padding:9px;box-shadow:0 22px 60px rgba(0,0,0,.6),inset 0 0 0 1.5px #2b2d33}
+.screen{position:relative;width:100%;height:100%;border-radius:32px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--fb)}
+.sbar{position:absolute;top:0;left:0;right:0;height:28px;padding:8px 18px 0;display:flex;justify-content:space-between;font-size:11px;font-weight:600;z-index:5;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.hero svg,.mhero svg,.chero svg,.q svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero{position:relative;height:178px;-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+.hero .in{position:absolute;left:16px;right:16px;bottom:22px;z-index:2}
+.eyebrow{font:700 9.5px var(--fb);letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.hcopy{font:var(--fhw) 24px/1.05 var(--fh);letter-spacing:var(--hls);margin:5px 0 0;text-shadow:0 2px 12px rgba(0,0,0,.5);color:#fff}
+.chips{display:flex;align-items:center;gap:7px;padding:0 14px;margin:-4px 0 10px;position:relative;z-index:3}
+.chip{display:flex;align-items:center;gap:4px;padding:4px 9px;border-radius:var(--chr);background:var(--card);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink)}
+.chip svg{color:var(--accent)}
+.chip.lv2{background:var(--accent);color:var(--btnink);border-color:transparent}
+.xpbar{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;width:34%;background:var(--accent)}
+.q{position:relative;height:70px;margin:0 12px 8px;border-radius:var(--r);overflow:hidden;border:var(--qb);background:var(--card)}
+.q::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--scrimA),var(--scrimB) 58%,transparent)}
+.q.done svg.scene{filter:saturate(.55) brightness(.8)}
+.qin{position:absolute;inset:0;z-index:2;padding:0 54px 0 12px;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.qt{font:var(--fhw) 14.5px/1.1 var(--fh);letter-spacing:var(--qls,0);color:var(--qink,var(--ink))}
+.qm{display:flex;gap:10px;font-size:10px;font-weight:600;color:var(--qmuted,var(--muted))}
+.qm span{display:flex;gap:3px;align-items:center}
+.ck{position:absolute;right:11px;top:50%;margin-top:-14px;width:28px;height:28px;border-radius:var(--ckr);border:2px solid var(--ckline);display:grid;place-items:center;z-index:3;color:transparent;background:rgba(0,0,0,.28)}
+.q.done .ck{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+.nav{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;justify-content:space-around;align-items:center;background:var(--navbg);border-top:1px solid var(--line);z-index:6}
+.nv{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.nv.on{color:var(--accent)}
+.mhero{position:relative;height:238px;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.mbody{padding:0 18px;text-align:center;margin-top:-18px;position:relative;z-index:2}
+.dash{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.dash i{width:26px;height:4px;border-radius:4px;background:var(--line)}
+.dash i.on{background:var(--accent)}
+.mq{font:var(--fhw) 24px/1.1 var(--fh);letter-spacing:var(--hls);margin:4px 0}
+.msub{color:var(--muted);font-size:12px;margin-bottom:14px}
+.opts{display:flex;gap:6px}
+.opt{flex:1;min-width:0;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:var(--optr);background:var(--card);border:1.5px solid var(--line);font-size:9.5px;font-weight:700;color:var(--muted)}
+.opt.sel{border-color:var(--accent);color:var(--ink);box-shadow:var(--optglow);background:var(--optsel)}
+.opt.sel svg{color:var(--accent)}
+.btn{margin:18px 0 10px;height:46px;border-radius:var(--btnr);background:var(--accent);color:var(--btnink);display:grid;place-items:center;font:800 15px var(--fb);letter-spacing:.04em}
+.later{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;font-weight:600;padding:0 6px}
+.chero{position:relative;height:218px;-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.chero .day{position:absolute;left:16px;bottom:24px;z-index:2;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.chero .day small{display:block;font:700 10px var(--fb);letter-spacing:.16em;color:var(--accent)}
+.chero .day b{font:var(--fhw) 54px/.95 var(--fh);letter-spacing:var(--hls)}
+.chero .day b span{font-size:22px;opacity:.75}
+.cbody{padding:0 14px;position:relative;z-index:2;margin-top:-6px}
+.pill{display:flex;gap:7px;align-items:center;padding:7px 10px;border-radius:var(--chr);background:var(--card);border:1px solid var(--line);font-size:10.5px;font-weight:600;color:var(--muted);margin-bottom:10px}
+.pill svg{color:var(--accent);flex:none}
+.lvrow{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;margin-bottom:12px;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted)}
+.lvrow .lvn{color:var(--ink)}
+.rt h4{margin:2px 0 9px;font:var(--fhw) 13px var(--fh);display:flex;justify-content:space-between;align-items:baseline;letter-spacing:.06em;text-transform:uppercase}
+.rt h4 small{font:600 9.5px var(--fb);letter-spacing:0;text-transform:none;color:var(--muted)}
+.rrow{display:grid;grid-template-columns:64px 1fr 28px;align-items:center;gap:9px;margin-bottom:10px}
+.rrow label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.bar{position:relative;display:block;height:7px;border-radius:7px;background:var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);opacity:.65}
+.rrow b{font:var(--fhw) 17px var(--fh);text-align:right}
+.note{font-size:10px;color:var(--muted);margin-top:2px}
+:root{--herosc:rgba(0,0,0,.66)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--herosc),transparent 66%);z-index:1}
+.hero .in{z-index:2}
+.chero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 95% 70% at 10% 100%,var(--herosc),transparent 72%);z-index:1}
+.chero .day{z-index:2}
+.mbody{display:flex;flex-direction:column;height:calc(100% - 220px)}
+.mbody .btn{margin:auto 0 10px}
+.mbody .later{padding-bottom:20px}
+.g2{--herosc:rgba(6,16,36,.7)}
+.g3 .q::after{display:none}
+.g3{--herosc:rgba(246,236,211,.68)}
+.fr span:first-child{white-space:nowrap}
+.fr span:last-child{text-align:right}
+.hero{height:190px;-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+.hero::after{background:linear-gradient(to top,var(--herosc) 0%,var(--herosc) 26%,transparent 88%)}
+.hero .in{bottom:36px}
+.chero{-webkit-mask-image:linear-gradient(#000 88%,transparent);mask-image:linear-gradient(#000 88%,transparent)}
+.chero::after{background:radial-gradient(ellipse 80% 55% at 14% 80%,var(--herosc),transparent 78%)}
+.chero .day{bottom:30px}
+.eyebrow,.chero .day small{display:flex;align-items:center;gap:6px;color:#fff}
+.eyebrow::before,.chero .day small::before{content:"";width:14px;height:2px;background:var(--accent)}
+.g3 .eyebrow,.g3 .chero .day small{color:var(--ink)}
+.mnote{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;padding:8px 12px;border-radius:var(--chr);background:var(--card);border:1px solid var(--line);font-size:10.5px;font-weight:600;color:var(--muted)}
+.mnote svg{color:var(--accent);flex:none}
+.work{margin-top:28px;padding-top:20px;border-top:1px solid #222836}
+.work h3{margin:0 0 4px;font-size:18px}
+.work>p{margin:0 0 14px;color:var(--dim);font-size:12.5px;max-width:1000px}
+.work table{width:100%;border-collapse:collapse;font-size:12.5px;line-height:1.45}
+.work th{text-align:left;color:var(--dim);font-weight:600;padding:6px 14px 8px 0;border-bottom:1px solid #2a3040;white-space:nowrap}
+.work td{padding:9px 14px 9px 0;border-bottom:1px solid #1c2230;vertical-align:top;color:#d3d8e6}
+.work td:first-child{color:#fff;font-weight:600;width:17%}
+.work td b{color:#fff}
+.work tr.tot td{border-top:2px solid #3a4258;border-bottom:0;color:#fff}
+.work .y{color:#7be0a8;font-weight:700}
+.work ul.nt{margin:14px 0 0;padding-left:18px;color:#d3d8e6;font-size:12.5px;line-height:1.5}
+.work ul.nt li{margin-bottom:5px}
+.g6{--bg:#101311;--ink:#f1eadb;--muted:#a9a28f;--line:#2a2f2c;--accent:#f98f3c;--accent2:#e4572e;--card:#171b1a;--r:14px;--ckr:9px;--chr:999px;--navbg:#0b0e0d;--fh:"Segoe UI Black","Arial Black","Segoe UI",sans-serif;--fb:"Segoe UI",system-ui,sans-serif;--fhw:900;--hls:-.015em;--scrimA:rgba(10,12,11,.9);--scrimB:rgba(10,12,11,.55);--qb:1px solid #2a2f2c;--ckline:rgba(241,234,219,.6);--btnink:#1b1007;--btnr:14px;--optr:13px;--optsel:#2b1d11;--optglow:0 0 0 3px rgba(249,143,60,.2)}
+.g1{--bg:#12100e;--ink:#f3ead8;--muted:#b9a88d;--line:#2e261f;--accent:#f59a3d;--accent2:#e4572e;--card:#1c1815;--r:14px;--ckr:9px;--chr:999px;--navbg:#0d0b09;--fh:"Segoe UI Black","Arial Black","Segoe UI",sans-serif;--fb:"Segoe UI",system-ui,sans-serif;--fhw:900;--hls:-.015em;--scrimA:rgba(13,10,8,.9);--scrimB:rgba(13,10,8,.55);--qb:1px solid #2e261f;--ckline:rgba(243,234,216,.6);--btnink:#1b1007;--btnr:14px;--optr:13px;--optsel:#2b1d11;--optglow:0 0 0 3px rgba(245,154,61,.2)}
+.g2{--bg:#f2f6fc;--ink:#14233b;--muted:#5a6b86;--line:#d5deec;--accent:#f06a2a;--accent2:#ffb04a;--card:#ffffff;--r:18px;--ckr:50%;--chr:999px;--navbg:rgba(255,255,255,.97);--fh:"Segoe UI Semibold","Segoe UI",system-ui,sans-serif;--fb:"Segoe UI",system-ui,sans-serif;--fhw:700;--hls:-.02em;--scrimA:rgba(9,22,46,.86);--scrimB:rgba(9,22,46,.45);--qb:1px solid #d5deec;--ckline:rgba(255,255,255,.9);--btnink:#fff;--btnr:999px;--optr:16px;--optsel:#fff1e7;--optglow:0 0 0 3px rgba(240,106,42,.18);--qink:#fff;--qmuted:#d6e2f6}
+.g3{--bg:#eee2c6;--ink:#1c2433;--muted:#5b5a50;--line:#cbb98f;--accent:#cf3f2a;--accent2:#e29a3a;--card:#f6ecd3;--r:2px;--ckr:3px;--chr:2px;--navbg:#e5d7b6;--fh:"Yu Mincho","Hiragino Mincho ProN","Palatino Linotype","Book Antiqua",Georgia,serif;--fb:"Segoe UI",system-ui,sans-serif;--fhw:800;--hls:0;--scrimA:rgba(246,236,211,.97);--scrimB:rgba(246,236,211,.9);--qb:2px solid #1c2433;--ckline:#cf3f2a;--btnink:#f6ecd3;--btnr:2px;--optr:3px;--optsel:#f6dcc8;--optglow:3px 3px 0 #1c2433}
+.g3 .q{box-shadow:3px 3px 0 #1c2433}
+.g3 .q::after{background:linear-gradient(90deg,var(--scrimA) 0,var(--scrimB) 44%,rgba(246,236,211,0) 68%)}
+.g3 .sbar{color:#1c2433;text-shadow:none}
+.g3 .ck{background:rgba(246,236,211,.85)}
+.g3 .hcopy,.g3 .chero .day{color:#1c2433;text-shadow:none}
+.g3 .chero .day b span{opacity:.7}
+.g4{--bg:#07090f;--ink:#e8ecff;--muted:#8f98bd;--line:#1d2442;--accent:#ff2e88;--accent2:#19d3ff;--card:#0d1120;--r:0;--ckr:2px;--chr:2px;--navbg:#080b14;--fh:"Bahnschrift","Segoe UI Semibold","Segoe UI",sans-serif;--fb:"Segoe UI",system-ui,sans-serif;--fhw:700;--hls:.04em;--scrimA:rgba(5,7,14,.92);--scrimB:rgba(5,7,14,.55);--qb:0;--ckline:rgba(25,211,255,.85);--btnink:#fff;--btnr:2px;--optr:2px;--optsel:#1a0f26;--optglow:0 0 14px rgba(255,46,136,.45)}
+.g4 .q{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));box-shadow:inset 0 0 0 1px rgba(25,211,255,.4)}
+.g4 .q::before{content:"";position:absolute;left:0;top:0;width:16px;height:16px;border-left:2px solid var(--accent);border-top:2px solid var(--accent);z-index:3}
+.g4 .qt,.g4 .hcopy,.g4 .mq{text-transform:uppercase;letter-spacing:.05em}
+.g4 .btn{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.g5{--bg:#0b1113;--ink:#e9e3d0;--muted:#94a6a4;--line:#243235;--accent:#ff8a3d;--accent2:#ffbe5c;--card:#131c1f;--r:10px;--ckr:50%;--chr:999px;--navbg:#090e10;--fh:"Palatino Linotype","Book Antiqua",Georgia,serif;--fb:"Segoe UI",system-ui,sans-serif;--fhw:700;--hls:.005em;--scrimA:rgba(7,11,13,.9);--scrimB:rgba(7,11,13,.5);--qb:1px solid rgba(233,227,208,.2);--ckline:rgba(233,227,208,.6);--btnink:#1a0d03;--btnr:10px;--optr:12px;--optsel:#241810;--optglow:0 0 18px rgba(255,138,61,.35)}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <h1>NewMe - five painted-scene concept boards</h1>
+  <p>Each board shows the same three screens (Today, a Moment, and the Chapter / Rating screen) with a painted scene behind everything, in a different genre. Boards 1 and 2 are anime. Scenes are drawn in code here (SVG) to judge mood; real paintings would be richer. Numbers are mock data, fonts are stand-ins, and nothing copies your sample app's art, characters or layout.</p>
+  <p>Chapter length (66 days here) is only an example and would be yours to choose. The ratings use your own logs only. The fit dots are my opinion, not tested on a phone.</p>
+  <nav class="jump" id="jump"></nav>
+</header>
+<main id="boards"></main>
+<div class="foot" id="foot"></div>
+<script>
+const f=n=>Math.round(n*10)/10;
+let _u=0;const uid=p=>p+(++_u);
+function rnd(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+const ST=a=>a.map(s=>`<stop offset="${s[0]}" stop-color="${s[1]}"${s[2]!==undefined?` stop-opacity="${s[2]}"`:''}/>`).join('');
+const POSES={
+ stand:{h:[0,-37],t:[[0,-32],[0,-17]],l:[[[0,-17],[-3.5,-8],[-4,0]],[[0,-17],[3.5,-8],[4,0]]],a:[[[0,-31],[-5,-23],[-5,-16]],[[0,-31],[5,-23],[5,-16]]]},
+ run:{h:[4,-36],t:[[2,-31],[-1,-17]],l:[[[-1,-17],[7,-12],[5,-3]],[[-1,-17],[-8,-11],[-15,-8]]],a:[[[2,-30],[9,-26],[6,-20]],[[2,-30],[-5,-27],[-9,-33]]]},
+ kick:{h:[-2,-37],t:[[0,-32],[-1,-18]],l:[[[-1,-18],[-2,-9],[-2,0]],[[-1,-18],[8,-20],[17,-21]]],a:[[[0,-31],[-6,-28],[-9,-23]],[[0,-31],[5,-30],[8,-26]]]},
+ look:{h:[1,-37],t:[[0,-32],[0,-17]],l:[[[0,-17],[-3,-8],[-4,0]],[[0,-17],[3,-8],[4,0]]],a:[[[0,-31],[-4,-22],[-3,-15]],[[0,-31],[4,-23],[3,-16]]]},
+ lantern:{h:[0,-37],t:[[0,-32],[0,-17]],l:[[[0,-17],[-3.5,-8],[-4,0]],[[0,-17],[3.5,-8],[5,0]]],a:[[[0,-31],[-5,-23],[-5,-16]],[[0,-31],[7,-27],[11,-24]]]}
+};
+class Sc{
+ constructor(w,h){this.w=w;this.h=h;this.d=[];this.b=[];}
+ add(x){this.b.push(x);return this;}
+ lg(st,dir='v'){const id=uid('l'),[x1,y1,x2,y2]=dir==='v'?[0,0,0,1]:dir==='h'?[0,0,1,0]:dir;this.d.push(`<linearGradient id="${id}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${ST(st)}</linearGradient>`);return`url(#${id})`;}
+ lgu(x1,y1,x2,y2,st){const id=uid('u');this.d.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${ST(st)}</linearGradient>`);return`url(#${id})`;}
+ rg(st,cx=.5,cy=.5,r=.5){const id=uid('r');this.d.push(`<radialGradient id="${id}" cx="${cx}" cy="${cy}" r="${r}">${ST(st)}</radialGradient>`);return`url(#${id})`;}
+ blur(sd){const id=uid('f');this.d.push(`<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${sd}"/></filter>`);return`filter="url(#${id})"`;}
+ rect(x,y,w,h,fl,ex=''){return this.add(`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" fill="${fl}" ${ex}/>`);}
+ circ(x,y,r,fl,ex=''){return this.add(`<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${fl}" ${ex}/>`);}
+ ell(x,y,rx,ry,fl,ex=''){return this.add(`<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${fl}" ${ex}/>`);}
+ poly(p,fl,ex=''){return this.add(`<polygon points="${p.map(q=>f(q[0])+','+f(q[1])).join(' ')}" fill="${fl}" ${ex}/>`);}
+ path(d,fl,ex=''){return this.add(`<path d="${d}" fill="${fl}" ${ex}/>`);}
+ line(d,c,w=1,ex=''){return this.add(`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`);}
+ glow(x,y,r,c,a=.8){return this.circ(x,y,r,this.rg([[0,c,a],[.35,c,a*.4],[1,c,0]]),'style="mix-blend-mode:screen"');}
+ shaft(p,c,a=.5){return this.poly(p,this.lg([[0,c,a],[1,c,0]]),'style="mix-blend-mode:screen"');}
+ haze(y,h,c,a){return this.rect(0,y,this.w,h,this.lg([[0,c,0],[.5,c,a],[1,c,0]]));}
+ fog(y,h,c,a,b){return this.ell(this.w/2,y,this.w*.75,h/2,c,`opacity="${a}" ${this.blur(b)}`);}
+ stars(n,seed,y0,y1,c='#fff'){const r=rnd(seed);let t='';for(let i=0;i<n;i++)t+=`<circle cx="${f(r()*this.w)}" cy="${f(y0+r()*(y1-y0))}" r="${f(.35+r()*.8)}" opacity="${f(.35+r()*.65)}"/>`;return this.add(`<g fill="${c}">${t}</g>`);}
+ rain(n,seed,c,len,sl,op,reg){const r=rnd(seed),[x0,y0,x1,y1]=reg||[0,0,this.w,this.h];let d='';for(let i=0;i<n;i++)d+=`M${f(x0+r()*(x1-x0))} ${f(y0+r()*(y1-y0))}l${sl} ${len}`;return this.add(`<path d="${d}" stroke="${c}" stroke-width=".9" fill="none" opacity="${op}" stroke-linecap="round"/>`);}
+ ridge(base,amp,seed,fl,o={}){const r=rnd(seed),ph=[r()*6.28,r()*6.28,r()*6.28],fr=o.fr||[.013,.031,.067],st=o.step||5,p=[];for(let x=0;x<=this.w+st;x+=st){let y=base;for(let i=0;i<3;i++){const v=Math.sin(x*fr[i]+ph[i]);y+=(o.peaks?-Math.abs(v):v)*amp/(i*1.7+1);}if(o.jag)y+=(r()-.5)*o.jag;p.push(f(x)+' '+f(y));}return this.add(`<path d="M0 ${this.h}L${p.join('L')}L${this.w+st} ${this.h}Z" fill="${fl}"/>`);}
+ cloud(cx,cy,s,base,light,shade){const P=[[0,0,16],[18,4,12],[-17,5,11],[8,-8,12],[-6,-7,10],[27,9,8],[-27,9,8]];const g=(dx,dy,k)=>P.map(([x,y,r])=>`<circle cx="${f(cx+(x+dx)*s)}" cy="${f(cy+(y+dy)*s)}" r="${f(r*s*k)}"/>`).join('');return this.add(`<g fill="${shade}">${g(1.5,2.2,1)}</g><g fill="${base}">${g(-.5,-.6,.92)}</g><g fill="${light}">${g(-2.6,-3.6,.6)}</g>`);}
+ skyline(base,seed,fl,o={}){const r=rnd(seed),{minH=14,maxH=44,minW=10,maxW=24,gap=0,win}=o;let x=-6,b='',w='';while(x<this.w){const bw=minW+r()*(maxW-minW),bh=minH+r()*(maxH-minH);b+=`<rect x="${f(x)}" y="${f(base-bh)}" width="${f(bw)}" height="${f(bh+3)}"/>`;if(win)for(let wy=base-bh+4;wy<base-3;wy+=5)for(let wx=x+2;wx<x+bw-3;wx+=4)if(r()<win.p)w+=`<rect x="${f(wx)}" y="${f(wy)}" width="2" height="2.4"/>`;x+=bw+gap;}return this.add(`<g fill="${fl}">${b}</g>`+(win?`<g fill="${win.c}" opacity="${win.o||.9}">${w}</g>`:''));}
+ pine(x,base,h,fl){const w=h*.38;return this.add(`<g fill="${fl}"><polygon points="${f(x)},${f(base-h)} ${f(x-w*.55)},${f(base-h*.48)} ${f(x+w*.55)},${f(base-h*.48)}"/><polygon points="${f(x)},${f(base-h*.72)} ${f(x-w*.8)},${f(base-h*.2)} ${f(x+w*.8)},${f(base-h*.2)}"/><polygon points="${f(x)},${f(base-h*.45)} ${f(x-w)},${f(base)} ${f(x+w)},${f(base)}"/></g>`);}
+ fire(x,y,sc=1){this.glow(x,y-10*sc,62*sc,'#ff8a3d',.85);const p=(d,c)=>this.add(`<path d="${d}" fill="${c}" transform="translate(${f(x)} ${f(y)}) scale(${sc})"/>`);p('M0 0C-12 -3 -13 -15 -6 -24C-5 -18 -2 -17 -1 -22C0 -30 5 -33 4 -42C12 -32 15 -20 10 -10C8 -4 5 -1 0 0Z','#ff7a1f');p('M0 0C-8 -2 -8 -11 -3 -17C-2 -13 0 -12 1 -16C2 -23 6 -24 6 -31C11 -22 11 -12 7 -6C5 -2 3 -1 0 0Z','#ffb347');p('M0 0C-4 -1 -4 -6 -1 -10C0 -8 1 -8 2 -11C4 -14 5 -17 5 -20C8 -14 7 -8 4 -4C3 -1 2 0 0 0Z','#fff1b8');return this;}
+ man(x,y,s,pose,fl,o={}){const P=POSES[pose],L=p=>'M'+p.map(q=>q.join(' ')).join('L');const inner=c=>`<path d="${L(P.t)}" stroke="${c}" stroke-width="5.6"/>${P.l.map(l=>`<path d="${L(l)}" stroke="${c}" stroke-width="3.8"/>`).join('')}${P.a.map(a=>`<path d="${L(a)}" stroke="${c}" stroke-width="2.9"/>`).join('')}<circle cx="${P.h[0]}" cy="${P.h[1]}" r="3.5" fill="${c}" stroke="none"/>`;let out='';if(o.shadow)out+=`<g transform="matrix(${f(s)} 0 ${f(-.95*s)} ${f(-.3*s)} ${f(x)} ${f(y)})" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="${o.shadow}">${inner('#000')}</g>`;out+=`<g transform="translate(${f(x)} ${f(y)}) scale(${s})" fill="none" stroke-linecap="round" stroke-linejoin="round">${o.back||''}${inner(fl)}${o.extra||''}</g>`;return this.add(out);}
+ svg(o={}){const gid=uid('n'),vid=uid('v'),{grain=.14,vig:vg=.5,paper=false}=o;const g=paper?`<filter id="${gid}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .45  0 0 0 0 .33  0 0 0 0 .2  0 0 0 .9 -.25"/></filter>`:`<filter id="${gid}" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 -.28"/></filter>`;return `<svg class="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${this.w} ${this.h}" preserveAspectRatio="xMidYMid slice"><defs>${this.d.join('')}${g}<radialGradient id="${vid}" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${vg}"/></radialGradient></defs>${this.b.join('')}${o.extra||''}<rect width="${this.w}" height="${this.h}" fill="url(#${vid})"/><rect width="${this.w}" height="${this.h}" filter="url(#${gid})" opacity="${grain}"${paper?' style="mix-blend-mode:multiply"':''}/></svg>`;}
+}
+const IC={
+ today:'<circle cx="12" cy="13" r="4"/><path d="M3 18h18M12 4v3M5.5 8.5l2 2M18.5 8.5l-2 2"/>',
+ routines:'<path d="M4 7l2 2 3-3M12 8h8M4 15l2 2 3-3M12 16h8"/>',
+ plan:'<path d="M4 11h16a8 8 0 0 1-16 0zM9 4c0 2 2 2 2 4M14 4c0 2 2 2 2 4"/>',
+ gym:'<path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/>',
+ progress:'<path d="M4 4v16h16M8 15l4-5 3 3 5-7"/>',
+ flame:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 2 3 4 1-2 0-5 0-7z"/>',
+ shield:'<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>',
+ star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
+ repeat:'<path d="M4 10V8a3 3 0 0 1 3-3h11l-3-3M20 14v2a3 3 0 0 1-3 3H6l3 3"/>',
+ quiet:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0M4 4l16 16"/>',
+ moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',
+ storm:'<path d="M7 15a4.5 4.5 0 1 1 1-8.9 5.5 5.5 0 0 1 10.5 2A3.5 3.5 0 0 1 18 15h-2M12 13l-2.5 4h4L11 21"/>',
+ cloud:'<path d="M7 18a4.5 4.5 0 1 1 1-8.9 5.5 5.5 0 0 1 10.5 2A3.5 3.5 0 0 1 18 18z"/>',
+ partly:'<circle cx="9" cy="9" r="3"/><path d="M9 2.5v1.5M3 9H1.5M4.6 4.6l1 1M13.4 4.6l-1 1"/><path d="M9 20a4 4 0 0 1 .6-8A5 5 0 0 1 19 13.5 3.3 3.3 0 0 1 18 20z"/>',
+ sun:'<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/>'
+};
+const ico=(n,s=20,w=1.7)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+const QUESTS=[
+ {t:'Run 5 km',fq:'3x/week',st:'4d',done:true},
+ {t:'Protein breakfast',fq:'Daily',st:'2d'},
+ {t:'Deep work, 45 min',fq:'Weekdays',st:''},
+ {t:'Lights out 22:30',fq:'Daily',st:'6d'}
+];
+const MOODS=[['Tired','moon'],['Stressed','storm'],['Okay','cloud'],['Good','partly'],['Great','sun']];
+const NAV=[['today','Today'],['routines','Routines'],['plan','Plan'],['gym','Gym'],['progress','Progress']];
+const RATE=[['Strength',74,60],['Discipline',61,40],['Recovery',58,55],['Fuel',66,45],['Focus',52,38]];
+const sbar='<div class="sbar"><span>9:41</span><span>5G &#9602;&#9604;&#9606; 82</span></div>';
+const nav=on=>`<div class="nav">${NAV.map(([i,l])=>`<div class="nv${i===on?' on':''}">${ico(i,20,1.8)}<span>${l}</span></div>`).join('')}</div>`;
+const quest=(q,svg)=>`<div class="q${q.done?' done':''}">${svg}<div class="qin"><div class="qt">${q.t}</div><div class="qm"><span>${ico('repeat',11,2.2)}${q.fq}</span>${q.st?`<span>${ico('flame',11,2.2)}${q.st}</span>`:'<span>+15 XP</span>'}</div></div><div class="ck">${ico('check',16,2.8)}</div></div>`;
+function todayScreen(b){const c=b.scenes;return `<div class="phone"><div class="screen ${b.cls}">${sbar}<div class="hero">${c.chapter()}<div class="in"><div class="eyebrow">${b.copy.eyebrow}</div><div class="hcopy">${b.copy.head}</div></div></div><div class="chips"><span class="chip">${ico('flame',13,2.2)}4</span><span class="chip">${ico('shield',13,2.2)}3</span><span class="chip">${ico('star',13,2.2)}74</span><span class="xpbar"><i></i></span><span class="chip lv2">LV 2</span></div>${QUESTS.map((q,i)=>quest(q,c.cards[i]())).join('')}${nav('today')}</div></div>`;}
+function momentScreen(b){return `<div class="phone"><div class="screen ${b.cls}">${sbar}<div class="mhero">${b.scenes.moment()}</div><div class="mbody"><div class="dash"><i class="on"></i><i class="on"></i><i></i></div><h3 class="mq">How do you feel?</h3><div class="msub">Pick one. You can skip.</div><div class="opts">${MOODS.map(([n,i],k)=>`<div class="opt${k===3?' sel':''}">${ico(i,24,1.6)}<span>${n}</span></div>`).join('')}</div><div class="mnote">${ico('quiet',14,1.8)}<span>Ghost mode: one check-in, then quiet until noon</span></div><div class="btn">Save</div><div class="later"><span>Later</span><span>Skip</span></div></div></div></div>`;}
+function chapScreen(b){return `<div class="phone"><div class="screen ${b.cls}">${sbar}<div class="chero">${b.scenes.chapter()}<div class="day"><small>${b.copy.chapter}</small><b>05<span>/66</span></b></div></div><div class="cbody"><div class="pill">${ico('quiet',15,1.8)}<span>Ghost mode on: quiet screens, 3 nudges a day</span></div><div class="lvrow"><span class="lvn">LEVEL 2</span><span class="bar"><i style="width:34%"></i></span><span>58/175 XP</span></div><div class="rt"><h4>Your rating <small>from your own logs only</small></h4>${RATE.map(([n,v,d])=>`<div class="rrow"><label>${n}</label><span class="bar"><i style="width:${v}%"></i><u style="left:${d}%"></u></span><b>${v}</b></div>`).join('')}<div class="note">Tick = Day 1. Nothing here is guessed.</div></div></div>${nav('progress')}</div></div>`;}
+const dots=n=>'&#9679;'.repeat(n)+'&#9675;'.repeat(5-n);
+const workHTML=w=>`<div class="work"><h3>${w.title}</h3><p>${w.intro}</p><table><thead><tr>${w.head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${w.rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}<tr class="tot">${w.total.map(c=>`<td>${c}</td>`).join('')}</tr></tbody></table><ul class="nt">${w.notes.map(n=>`<li>${n}</li>`).join('')}</ul></div>`;
+function boardHTML(b){return `<section class="board" id="b${b.id}" style="--ac:${b.ac}"><div class="bhead"><div class="bnum">${b.id}</div><div><h2>${b.name}</h2><div class="gen">${b.genre}</div></div></div><div class="stage"><div class="phones">${todayScreen(b)}${momentScreen(b)}${chapScreen(b)}</div><aside class="side"><p class="mood">${b.mood}</p><div class="sw">${b.pal.map(c=>`<i style="background:${c}" title="${c}"></i>`).join('')}</div><dl class="meta"><dt>Painted scenes</dt><dd>${b.scenesNote}</dd><dt>Type</dt><dd>${b.type}</dd></dl><div class="fit"><div class="fr"><span>Grown-up feel</span><b>${dots(b.fit.g)}</b></div><div class="fr"><span>Fits ghost mode</span><b>${dots(b.fit.h)}</b></div><div class="fr"><span>Works in light theme</span><b>${dots(b.fit.l)}</b></div><div class="fr"><span>Art effort</span><span>${b.fit.e}</span></div></div><p class="risk"><b>Main risk:</b> ${b.risk}</p></aside></div>${b.work?workHTML(b.work):''}</section>`;}
+const BOARDS=[];
+const S1={
+ run(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#150d09'],[1,'#2a190f']]));
+  s.glow(235,40,150,'#ff9c3a',.3);
+  for(let i=0;i<5;i++){const x=74+i*49;
+   s.rect(x,5,45,52,s.lg([[0,'#ffe0a8'],[1,'#e0953f']]),'opacity=".96"');
+   s.line(`M${x+22.5} 5v52M${x} 22h45M${x} 39h45`,'#25150b',1.6);
+   s.rect(x,5,45,52,'none','stroke="#25150b" stroke-width="2.2"');}
+  s.rect(0,57,320,33,s.lg([[0,'#7a4a28'],[1,'#1f120a']]));
+  s.rect(0,56,320,2,'#1b0f08');
+  s.shaft([[84,57],[128,57],[104,90],[34,90]],'#ffd28a',.55);
+  s.shaft([[176,57],[222,57],[236,90],[160,90]],'#ffd28a',.5);
+  s.man(240,80,.95,'kick','#0b0604',{shadow:.4,extra:'<path d="M-.5 -33q-6 1-9 4q-3 3-7 2" stroke="#e4572e" stroke-width="1.8"/>'});
+  return s.svg({grain:.16,vig:.55});},
+ meal(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#17110e'],[1,'#241812']]));
+  s.rect(176,7,122,54,s.lg([[0,'#12203f'],[.7,'#6e4a68'],[1,'#e58a4a']]));
+  s.add('<g fill="#0c0a12"><rect x="180" y="40" width="14" height="21"/><rect x="198" y="46" width="10" height="15"/><rect x="238" y="36" width="12" height="25"/><rect x="256" y="44" width="16" height="17"/></g><g fill="#ffcf7a" opacity=".85"><rect x="183" y="45" width="2" height="2"/><rect x="241" y="42" width="2" height="2"/><rect x="261" y="50" width="2" height="2"/></g>');
+  s.line('M176 7h122v54h-122zM237 7v54M176 34h122','#0d0907',3);
+  s.rect(0,62,320,28,s.lg([[0,'#4a2c18'],[1,'#1d110a']]));
+  s.glow(225,52,90,'#ffb45a',.4);
+  s.ell(228,64,27,7,'#e9dcc0');s.ell(228,65,23,5,'#b8501f');
+  s.path('M201 64a27 18 0 0 0 54 0z','#cdb995');
+  s.add(`<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".28" ${s.blur(1.2)}><path d="M218 56c-5-6 5-10 0-17"/><path d="M229 54c-5-6 5-11 0-19"/><path d="M240 56c-5-6 5-10 0-16"/></g>`);
+  s.line('M252 58l28-14M256 61l28-14','#2a150a',1.6);
+  return s.svg({grain:.16,vig:.5});},
+ focus(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#0c1c22'],[1,'#12303a']]));
+  s.rect(14,8,78,54,s.lg([[0,'#1f4b66'],[1,'#3d7896']]));
+  s.rain(40,11,'#cfe9ff',9,2,.5,[16,10,90,52]);
+  s.line('M14 8h78v54h-78zM53 8v54M14 35h78','#07131a',3);
+  s.rect(0,64,320,26,s.lg([[0,'#3a2515'],[1,'#180e08']]));
+  s.shaft([[246,34],[262,34],[300,66],[212,66]],'#ffd9a0',.55);
+  s.glow(254,34,48,'#ffc070',.55);
+  s.line('M268 66h20M278 66L268 44L248 30','#0a0705',2.4);
+  s.path('M240 30l16-4l8 12l-20 2z','#0a0705');
+  s.poly([[170,64],[206,58],[206,70],[170,76]],'#efe2c4');s.poly([[206,58],[242,64],[242,76],[206,70]],'#e0d1b0');
+  s.line('M206 58v12','#7a6a50',1);
+  s.rect(142,60,12,12,'#d9b27a');s.line('M154 63h4a3 3 0 0 1 0 6h-4','#d9b27a',2);
+  s.line('M146 56c-3-4 3-6 0-10M151 56c-3-4 3-6 0-10','#fff',1.4,'opacity=".3"');
+  return s.svg({grain:.16,vig:.55});},
+ sleep(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#070c1c'],[.6,'#132244'],[1,'#27406a']]));
+  s.stars(46,3,0,52);
+  s.glow(232,32,70,'#bcd6ff',.45);s.circ(232,32,18,'#f3f0e0');
+  s.ell(220,36,70,3.2,'#1b2c52','opacity=".55"');s.ell(250,26,52,2.4,'#1b2c52','opacity=".5"');
+  s.add('<path fill="#060912" d="M0 90V66l20-12 20 12v24zM44 90V70h30v20zM74 90V62l26-14 26 14v28zM130 90V72h26v20zM156 90V64l22-12 22 12v26zM206 90V70h40v20zM246 90V60l24-13 24 13v30zM294 90V68h26v22z"/>');
+  s.add('<g fill="#ffb45a"><rect x="84" y="68" width="6" height="7"/><rect x="258" y="66" width="6" height="7"/><rect x="170" y="70" width="5" height="6"/></g>');
+  s.glow(87,71,12,'#ffb45a',.7);s.glow(261,69,12,'#ffb45a',.7);
+  return s.svg({grain:.18,vig:.55});},
+ moment(){const s=new Sc(320,200);
+  s.rect(0,0,320,200,s.lg([[0,'#161a4a'],[.38,'#5a3a78'],[.62,'#d8744e'],[.82,'#ffc27a'],[1,'#ffe3a8']]));
+  s.glow(196,134,120,'#ffd48a',.75);
+  for(let i=0;i<7;i++){const a=-2.55+i*.32,L=260;s.poly([[196,134],[196+Math.cos(a)*L,134+Math.sin(a)*L],[196+Math.cos(a+.07)*L,134+Math.sin(a+.07)*L]],s.lgu(196,134,196+Math.cos(a)*L,134+Math.sin(a)*L,[[0,'#ffe3a8',.34],[1,'#ffe3a8',0]]),'style="mix-blend-mode:screen"');}
+  s.circ(196,134,17,'#fff3cf');
+  s.cloud(64,66,1.05,'#f19a78','#ffd0a4','#a9507a');s.cloud(250,48,.85,'#e98a76','#ffc99c','#8f4a7c');s.cloud(150,92,.6,'#ffb58a','#ffe0b4','#c4607a');
+  s.line('M110 40q4-5 8 0q4-5 8 0M135 54q3-4 6 0q3-4 6 0M92 58q3-4 6 0q3-4 6 0','#2a1a3a',1.3);
+  s.skyline(156,11,'#a05a6c',{minH:10,maxH:34,minW:8,maxW:18,gap:1});
+  s.skyline(170,12,'#5a3350',{minH:14,maxH:42,minW:10,maxW:22,win:{p:.12,c:'#ffd9a0',o:.9}});
+  s.skyline(188,13,'#25152e',{minH:16,maxH:50,minW:12,maxW:28,win:{p:.1,c:'#ffd9a0',o:.8}});
+  s.rect(0,180,320,20,'#0f0916');
+  s.add('<g fill="#0f0916"><rect x="28" y="142" width="34" height="30" rx="3"/><rect x="26" y="138" width="38" height="5" rx="2"/></g>');
+  s.line('M30 172v8M60 172v8M0 168h320M20 168v12M70 168v12M120 168v12M170 168v12M220 168v12M270 168v12M310 168v12','#0f0916',1.5);
+  s.man(258,180,1.7,'look','#0a0610',{extra:'<path d="M-1 -31q-9 0-14 5q-3 3-8 2" stroke="#d8744e" stroke-width="1.6"/>'});
+  return s.svg({grain:.14,vig:.5});},
+ chapter(){const s=new Sc(320,200);
+  s.rect(0,0,320,200,s.lg([[0,'#213d4b'],[.42,'#78a09a'],[.78,'#efd9a2'],[1,'#f7e8bd']]));
+  s.glow(160,98,120,'#fff0c2',.85);s.circ(160,98,19,'#fff6d8');
+  s.ridge(114,12,21,'#6c9195');s.fog(112,14,'#eaf2e4',.4,4);
+  s.ridge(128,10,22,'#48707a');s.fog(130,18,'#eaf2e4',.45,5);
+  s.ridge(144,8,23,'#2d5459');
+  [[22,152,62],[50,158,78],[84,153,54],[240,153,56],[272,159,80],[302,151,64]].forEach(([x,b,h],i)=>s.pine(x,b,h,i%2?'#0e2326':'#0a1b1e'));
+  s.fog(152,18,'#d8e8de',.4,4);
+  s.path('M142 150h36l30 50h-96z',s.lg([[0,'#a3ada6'],[1,'#58645e']]));
+  for(let i=1;i<8;i++){const y=150+50*Math.pow(i/8,1.5),dx=.6*(y-150);s.line(`M${f(142-dx)} ${f(y)}H${f(178+dx)}`,'#2a3430',1.2,'opacity=".7"');}
+  s.rect(131,92,7,60,'#cf432a');s.rect(182,92,7,60,'#cf432a');
+  s.rect(124,101,72,4,'#b53922');s.rect(118,90,84,5,'#cf432a');
+  s.path('M110 83Q160 74 210 83L205 91Q160 84 115 91Z','#14100f');
+  [[110,196],[119,183],[126,172],[132,163],[136,157],[139,153],[141,150]].forEach(([x,y],i)=>{const lit=i<5;[x,320-x].forEach(xx=>{if(lit)s.glow(xx,y-3,15,'#ffc46a',.85);s.rect(xx-2,y-6,4,6,lit?'#ffe3a0':'#4d4a42');s.rect(xx-3,y-8,6,2,'#2b2724');});});
+  s.man(160,190,.85,'stand','#08121a');
+  return s.svg({grain:.13,vig:.55});}
+};
+BOARDS.push({id:1,cls:'g1',ac:'#f59a3d',name:'Quiet Dojo',genre:'Anime, cinematic seinen mood. Warm and dark.',
+ mood:'Dusk light through paper walls, a calm figure, long shadows. Muted and stoic, not cute. The closest to your sample\'s mood.',
+ pal:['#12100e','#1c1815','#f3ead8','#f59a3d','#e4572e','#16343d','#e8d9b8'],
+ scenesNote:'Dojo hall, a bowl by the window, a desk lamp in the rain, a moonlit rooftop, sunrise over the roofs, and a lantern-lit path to a gate (one lantern lit per day done).',
+ type:'Heavy extended sans for titles and big numbers, Barlow for small text.',
+ fit:{g:4,h:5,l:2,e:'High: needs real painted art'},
+ risk:'It sits close to your sample, so it must stay original. Dark-only unless the scene cards stay dark in light mode.',
+ copy:{eyebrow:'CHAPTER ONE &middot; DAY 5 OF 66',chapter:'CHAPTER ONE',head:'Go quiet.<br>Begin small.'},
+ scenes:{cards:[S1.run,S1.meal,S1.focus,S1.sleep],moment:S1.moment,chapter:S1.chapter}});
+const crescent=(s,cx,cy,r,fl)=>{const x=cx+.5*r,y1=cy-.866*r,y2=cy+.866*r;return s.path(`M${f(x)} ${f(y1)}A${r} ${r} 0 1 0 ${f(x)} ${f(y2)}A${f(.9*r)} ${f(.9*r)} 0 1 1 ${f(x)} ${f(y1)}Z`,fl);};
+const S2={
+ run(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#4aa8ff'],[.6,'#a9dcff'],[1,'#ffe8c6']]));
+  s.glow(262,24,60,'#fff7d6',.9);s.circ(262,24,9,'#fffbe8');
+  s.cloud(190,26,.55,'#fff','#fff','#bcd6ee');s.cloud(110,40,.4,'#fff','#fff','#c7ddf0');s.cloud(296,52,.4,'#fff','#fff','#c4daee');
+  s.ridge(58,6,31,'#8bbfd8');s.ridge(64,5,32,'#5f9fb0');
+  s.rect(0,66,320,24,s.lg([[0,'#7cc26a'],[1,'#3f8a55']]));
+  s.poly([[206,66],[218,66],[290,90],[140,90]],'#8993a1');
+  s.line('M212 66L216 90','#fff',1.4,'stroke-dasharray="4 4"');
+  s.man(232,86,.92,'run','#10233f',{shadow:.25});
+  return s.svg({grain:.08,vig:.26});},
+ meal(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#7cc3ff'],[1,'#d7efff']]));
+  s.glow(236,20,70,'#fff4c8',.85);s.circ(236,20,9,'#fffbe6');
+  s.cloud(184,28,.5,'#fff','#fff','#c3daef');s.cloud(290,18,.4,'#fff','#fff','#c3daef');
+  s.skyline(60,41,'#9ec4e0',{minH:8,maxH:22,minW:9,maxW:18,gap:1});
+  s.rect(0,60,320,30,s.lg([[0,'#e9c08a'],[1,'#b98a56']]));s.rect(0,60,320,3,'#fff3dc','opacity=".7"');
+  s.ell(210,73,36,8,'#fbfbfb');s.ell(210,72,29,6,'#e9eef3');
+  s.ell(202,71,13,4.5,'#fff');s.circ(202,70,3.4,'#ffb81f');s.circ(201,69,1,'#ffe27a');
+  s.poly([[218,67],[232,65],[234,73],[220,76]],'#d99a52');s.poly([[219,68],[231,66.5],[232.5,72],[221,74]],'#f0c27a');
+  s.rect(250,60,14,14,'#fff');s.rect(250,60,14,3,'#f06a2a');s.line('M264 64h3a3 3 0 0 1 0 7h-3','#fff',2);
+  s.line('M254 56c-3-4 3-6 0-10M260 56c-3-4 3-6 0-10','#fff',1.4,'opacity=".6"');
+  return s.svg({grain:.08,vig:.24});},
+ focus(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#5db2ff'],[1,'#cfeaff']]));
+  s.glow(160,18,50,'#fff6d0',.8);
+  s.cloud(196,26,.6,'#fff','#fff','#bcd6ee');s.cloud(250,44,.42,'#fff','#fff','#c3daef');
+  s.line('M140 4h140v62h-140zM210 4v62','#f4f7fb',4);
+  s.rect(0,66,320,24,s.lg([[0,'#c99a63'],[1,'#8f6638']]));s.rect(0,65,320,2,'#ecc790');
+  s.poly([[170,66],[226,66],[218,40],[178,40]],'#1d2a44');
+  s.poly([[175,63],[221,63],[215,43],[181,43]],s.lg([[0,'#7fd0ff'],[1,'#3d7fd0']]));
+  s.add('<g stroke="#e9f6ff" stroke-width="1.2" opacity=".85" stroke-linecap="round"><path d="M186 49h18M186 54h24M186 59h12"/></g>');
+  s.poly([[164,70],[234,70],[242,76],[156,76]],'#dfe6ef');
+  s.path('M256 66h14l-2 12h-10z','#f06a2a');
+  s.add('<g fill="#3f9a56"><ellipse cx="263" cy="54" rx="4" ry="11" transform="rotate(-18 263 54)"/><ellipse cx="263" cy="52" rx="4" ry="12" transform="rotate(16 263 52)"/><ellipse cx="263" cy="50" rx="3" ry="11"/></g>');
+  return s.svg({grain:.08,vig:.26});},
+ sleep(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#0c1a44'],[.55,'#3b5aa5'],[1,'#ff9f7a']]));
+  s.stars(36,9,0,46);
+  s.glow(236,28,58,'#d7e6ff',.5);crescent(s,236,28,13,'#fff1cf');
+  s.ridge(70,6,35,'#1b2c5e');s.ridge(77,4,36,'#101c42');
+  s.add('<g fill="#0b1432"><rect x="200" y="64" width="22" height="20"/><polygon points="198,64 211,53 224,64"/></g>');
+  s.rect(206,70,6,7,'#ffcc6a');s.glow(209,73,12,'#ffcc6a',.6);
+  return s.svg({grain:.1,vig:.3});},
+ moment(){const s=new Sc(320,200);
+  s.rect(0,0,320,200,s.lg([[0,'#2b7fe8'],[.3,'#62b6ff'],[.52,'#bfe6ff'],[.62,'#ffe3c2'],[1,'#ffd1a6']]));
+  s.glow(190,112,130,'#fff3d0',.9);
+  s.cloud(70,52,2,'#fff','#fff','#a9c8ea');s.cloud(250,38,1.5,'#fff','#fff','#b2cfee');s.cloud(190,88,1.05,'#fff','#fff7ea','#cfdff0');s.cloud(18,100,1.1,'#fff','#fff7ea','#cfdff0');s.cloud(300,96,1,'#fff','#fff','#cfdff0');
+  s.line('M10 28Q130 60 300 16','#fff',2.2,'opacity=".55"');
+  s.line('M110 34q4-5 8 0q4-5 8 0M140 46q3-4 6 0q3-4 6 0','#1d2f55',1.3);
+  s.rect(0,112,320,40,s.lg([[0,'#44a6e6'],[1,'#1b5fa8']]));s.rect(0,111,320,2,'#eaf7ff','opacity=".85"');
+  s.add('<g stroke="#fff" stroke-width="1.2" stroke-linecap="round" opacity=".7"><path d="M40 122h12M120 128h16M210 120h14M250 134h12M90 140h10M170 136h18M290 126h12"/></g>');
+  s.rect(0,152,320,48,s.lg([[0,'#44546e'],[1,'#27334a']]));s.rect(0,150,320,4,'#f2f5f9');
+  [130,220].forEach(x=>{s.rect(x-2,50,4,102,'#21304a');s.rect(x-13,58,26,3,'#21304a');});
+  s.line('M40 60Q85 82 130 60Q175 82 220 60Q265 82 310 60','#21304a',1);s.line('M40 68Q85 90 130 68Q175 90 220 68Q265 90 310 68','#21304a',1);
+  s.man(236,152,1.5,'look','#0f1c33',{shadow:.2});
+  return s.svg({grain:.08,vig:.3});},
+ chapter(){const s=new Sc(320,200);
+  s.rect(0,0,320,200,s.lg([[0,'#2a78e0'],[.34,'#6dbcff'],[.6,'#c6e9ff'],[.7,'#ffe7c8']]));
+  s.glow(215,118,120,'#fff2cf',.9);s.circ(215,112,15,'#fffbe8');
+  s.cloud(60,50,1.6,'#fff','#fff','#a9c8ea');s.cloud(262,38,1.3,'#fff','#fff','#b2cfee');s.cloud(228,92,.9,'#fff','#fff7ea','#cfdff0');
+  s.ridge(122,8,41,'#8fc0dc');s.ridge(132,7,42,'#5e9db5');
+  s.rect(0,132,320,68,s.lg([[0,'#79c56b'],[1,'#2f7d4e']]));
+  s.poly([[209,132],[221,132],[333,200],[97,200]],s.lg([[0,'#9aa6b4'],[1,'#5f6c7c']]));
+  s.line('M209 132L97 200M221 132L333 200','#fff',1.2,'opacity=".8"');
+  for(let i=0;i<7;i++){const t=Math.pow(i/7,1.7)*.95+.03,t2=Math.min(t+.06+i*.012,1),y1=132+68*t,y2=132+68*t2;s.poly([[215-.5-t*1.8,y1],[215+.5+t*1.8,y1],[215+.5+t2*1.8,y2],[215-.5-t2*1.8,y2]],'#fff','opacity=".9"');}
+  s.man(215,160,.6,'run','#10233f',{shadow:.2});
+  return s.svg({grain:.08,vig:.3});}
+};
+BOARDS.push({id:2,cls:'g2',ac:'#f06a2a',name:'Sky Run',genre:'Anime, bright and open. Light theme first.',
+ mood:'Big summer sky, long roads, a runner small against the clouds. Hopeful and open: the daylight cousin of Board 1. Still anime, but it can slide toward cute if the art is not held back.',
+ pal:['#f2f6fc','#ffffff','#14233b','#f06a2a','#ffb04a','#5fb4ff','#ffe3c2'],
+ scenesNote:'A road under cumulus, a sunny balcony breakfast, a desk at a sky window, a twilight village, a seawall under power lines, and a road to the horizon (the road is the chapter).',
+ type:'Friendly semibold sans, rounded cards, pill buttons.',
+ fit:{g:3,h:3,l:5,e:'High: needs real painted art'},
+ risk:'It is the friendliest board. If the art goes soft it brings back the "childish" feel you want to leave, and ghost mode (go quiet) is the weakest fit here.',
+ copy:{eyebrow:'ARC ONE &middot; DAY 5 OF 66',chapter:'ARC ONE',head:'Clear skies.<br>Keep going.'},
+ scenes:{cards:[S2.run,S2.meal,S2.focus,S2.sleep],moment:S2.moment,chapter:S2.chapter}});
+const PAPER='#f6ecd3',INK='#1c2433',VERM='#cf3f2a',IND='#24456e';
+const OL=`stroke="${INK}" stroke-width="1.3" stroke-linejoin="round"`;
+const frame3=s=>{s.rect(0,0,320,10,PAPER);s.rect(0,80,320,10,PAPER);s.rect(0,0,184,90,PAPER);s.rect(272,0,48,90,PAPER);s.rect(185,10,86,70,'none',`stroke="${INK}" stroke-width="2.4"`);return s;};
+const S3={
+ run(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,PAPER);
+  s.rect(185,10,86,70,s.lg([[0,'#f1d79b'],[1,'#f8eccb']]));
+  s.circ(252,30,9,VERM);
+  s.path('M185 80V56C198 54 208 46 216 38C222 32 232 28 242 32C236 34 232 38 232 42C240 40 248 44 252 52C258 50 266 52 272 56V80Z',IND,OL);
+  s.path('M185 80V68C200 62 216 60 232 62C248 64 262 62 272 66V80Z','#3c6a9c');
+  s.add('<g fill="#f8eccb"><circle cx="238" cy="33" r="2.4"/><circle cx="243" cy="34" r="2"/><circle cx="233" cy="39" r="2"/><circle cx="226" cy="36" r="1.6"/></g>');
+  s.line('M188 72c10-4 18-4 28 0M226 74c10-4 20-4 30 0','#cfdde8',1.4);
+  frame3(s);
+  return s.svg({paper:true,grain:.4,vig:.12});},
+ meal(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,PAPER);
+  s.rect(185,10,86,70,'#e8b552');
+  s.circ(228,42,28,'#f4d98e');
+  s.path('M200 46h56c-1 15-12 25-28 25s-27-10-28-25z',VERM,OL);
+  s.rect(198,43,60,5,INK);
+  s.path('M205 43c2-12 11-18 23-18s21 6 23 18z','#fff9ea',OL);
+  s.add('<g fill="#d9c9a0"><circle cx="218" cy="34" r="1.2"/><circle cx="228" cy="31" r="1.2"/><circle cx="238" cy="35" r="1.2"/><circle cx="224" cy="39" r="1.2"/><circle cx="234" cy="40" r="1.2"/></g>');
+  s.line('M240 30L262 14M245 33L266 18',INK,2.2);
+  s.line('M214 24c-4-5 4-8 0-13M222 22c-4-5 4-8 0-13',INK,1.3,'opacity=".55"');
+  frame3(s);
+  return s.svg({paper:true,grain:.4,vig:.12});},
+ focus(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,PAPER);
+  s.rect(185,10,86,70,s.lg([[0,'#1b3358'],[1,'#3f6e9a']]));
+  s.circ(246,30,10,PAPER);
+  s.rect(185,40,86,3,'#a9bfd0','opacity=".45" rx="1.5"');s.rect(200,50,60,2.4,'#a9bfd0','opacity=".35" rx="1.2"');
+  s.pine(198,80,42,INK);s.pine(264,80,48,INK);
+  s.rect(185,72,86,8,INK);
+  s.add(`<g fill="${INK}"><rect x="222" y="58" width="22" height="16"/><polygon points="218,58 233,46 248,58"/></g>`);
+  s.rect(229,63,6,6,'#ffcf6a');s.glow(232,66,12,'#ffcf6a',.7);
+  frame3(s);
+  return s.svg({paper:true,grain:.4,vig:.12});},
+ sleep(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,PAPER);
+  s.rect(185,10,86,70,s.lg([[0,'#14223f'],[1,'#3a5c86']]));
+  s.stars(60,5,12,44,PAPER);
+  crescent(s,246,30,11,PAPER);
+  s.add(`<g fill="${INK}"><polygon points="185,80 185,64 199,52 213,64 213,80"/><polygon points="211,80 211,60 230,44 249,60 249,80"/><polygon points="247,80 247,66 259,56 271,66 271,80"/></g>`);
+  s.rect(224,62,6,6,'#ffcf6a');s.rect(194,66,5,5,'#ffcf6a');
+  frame3(s);
+  return s.svg({paper:true,grain:.4,vig:.12});},
+ moment(){const s=new Sc(320,200);
+  s.rect(0,0,320,200,PAPER);
+  s.rect(0,0,320,150,s.lg([[0,'#b9d1df'],[.55,'#e9e5cf'],[1,'#f6d8a0']]));
+  s.circ(236,76,17,VERM);
+  s.rect(0,96,96,5,'#f3e3b8','rx="2.5"');s.rect(224,86,96,5,'#f3e3b8','rx="2.5"');s.rect(24,112,70,4,'#f3e3b8','rx="2"');s.rect(200,118,80,4,'#f3e3b8','rx="2"');
+  s.path('M30 150C86 144 130 96 158 66C165 60 179 60 186 66C214 96 258 144 310 150Z','#33578a',OL);
+  s.path('M158 66C165 60 179 60 186 66C190 70 193 74 196 78L188 74L183 82L176 74L169 82L164 74L151 78C155 74 157 70 158 66Z','#fbf3dc');
+  s.rect(0,150,320,50,'#4f7aa8');
+  s.add('<g stroke="#e6eff5" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M10 160h60M100 166h90M214 158h80M30 176h120M180 184h110M250 172h50"/></g>');
+  s.rect(0,150,320,4,'#2c4d78');
+  s.line('M-10 18Q60 34 130 8',INK,4);
+  [[24,24],[58,28],[92,22],[122,12]].forEach(([x,y])=>{let d='';for(let k=0;k<9;k++){const a=Math.PI*(.1+.8*k/8);d+=`M${x} ${y}l${f(Math.cos(a)*15)} ${f(Math.sin(a)*15)}`;}s.line(d,INK,1.8);});
+  s.path('M222 160Q232 146 262 146Q282 148 292 160Z',INK);
+  s.man(258,147,1.4,'look',INK);
+  return s.svg({paper:true,grain:.4,vig:.15});},
+ chapter(){const s=new Sc(320,200);
+  s.rect(0,0,320,200,PAPER);
+  s.rect(0,0,320,150,s.lg([[0,'#c6dbe5'],[.62,'#f1e7c8'],[1,'#f7ddae']]));
+  s.circ(262,44,15,VERM);
+  s.ridge(122,9,51,'#a9c0d2');s.ridge(134,7,52,'#8aa8c2');
+  s.path('M150 152C190 146 214 100 234 72C240 66 252 66 258 72C278 100 302 146 346 152Z','#33578a',OL);
+  s.path('M234 72C240 66 252 66 258 72C261 75 263 78 266 82L259 78L254 86L247 78L241 86L237 78L226 82C230 78 232 75 234 72Z','#fbf3dc');
+  s.rect(0,150,320,50,s.lg([[0,'#ecdcb0'],[1,'#f6ecd3']]));
+  s.rect(0,148,320,8,'#6a93bb');s.rect(0,148,320,2,'#33578a');
+  for(let i=0;i<12;i++){const t=i/11,x=150+92*t+12*Math.sin(t*6),y=188-34*Math.pow(t,.85),k=1-.5*t;s.ell(x,y,9*k,4*k,i<5?VERM:PAPER,`stroke="${INK}" stroke-width="1.3"`);}
+  s.line('M268 200l4-14M276 200l-2-18M284 200l6-16M292 200l0-20',INK,2);
+  return s.svg({paper:true,grain:.4,vig:.15});}
+};
+BOARDS.push({id:3,cls:'g3',ac:'#cf3f2a',name:'Ink and Paper',genre:'Japanese woodblock print. Not anime. Light, calm, grown-up.',
+ mood:'Flat colour, bold ink lines, a visible paper grain. Cards look like small framed prints. Quiet and far from cute; one stone a day fits ghost mode naturally. Inspired by the genre, not copied from any specific print.',
+ pal:['#eee2c6','#f6ecd3','#1c2433','#cf3f2a','#24456e','#e0a03c','#33578a'],
+ scenesNote:'A wave and red sun, a rice bowl with steam, a moonlit hut with one lit window, sleeping rooftops, a mountain lake under pine needles, and stepping stones to the peak (one stone per day done).',
+ type:'Serif display (Mincho style) for titles and big numbers, plain sans for small text. Square corners, hard ink shadows.',
+ fit:{g:4,h:4,l:5,e:'Medium: can be code-drawn'},
+ risk:'It is the least game-like: it reads as a calm journal, so XP and levels need bold, clear treatment to stay motivating. A dark "night print" variant (indigo paper) would be needed for the dark theme.',
+ copy:{eyebrow:'THE LONG ROAD &middot; DAY 5 OF 66',chapter:'THE LONG ROAD',head:'One stone<br>a day.'},
+ scenes:{cards:[S3.run,S3.meal,S3.focus,S3.sleep],moment:S3.moment,chapter:S3.chapter}});
+const S4={
+ run(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#0a0820'],[1,'#1c0d38']]));
+  s.skyline(62,71,'#120d2c',{minH:14,maxH:44,minW:10,maxW:22,win:{p:.16,c:'#19d3ff',o:.8}});
+  s.skyline(70,72,'#0a0720',{minH:10,maxH:30,minW:12,maxW:26,win:{p:.1,c:'#ff2e88',o:.8}});
+  s.rect(262,6,8,44,'#ff2e88');s.glow(266,28,34,'#ff2e88',.8);
+  s.rect(198,22,26,6,'#19d3ff');s.glow(211,25,26,'#19d3ff',.8);
+  s.rect(0,68,320,22,s.lg([[0,'#150f30'],[1,'#0a0718']]));
+  s.rect(262,70,8,18,s.lg([[0,'#ff2e88',.5],[1,'#ff2e88',0]]));
+  s.rect(198,70,26,16,s.lg([[0,'#19d3ff',.4],[1,'#19d3ff',0]]));
+  s.rain(40,3,'#9fb4ff',7,-1.5,.45);
+  s.glow(238,56,46,'#ff2e88',.8);
+  s.man(238,82,.95,'run','#04050a',{shadow:.3});
+  return s.svg({grain:.12,vig:.5});},
+ meal(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#0b0822'],[1,'#1a0c2e']]));
+  s.rect(176,14,108,48,'#100a24');
+  s.rect(176,12,108,5,'#ff2e88');s.glow(230,15,50,'#ff2e88',.5);
+  [196,230,264].forEach((x,i)=>{const c=i%2?'#19d3ff':'#ff7a3d';s.line(`M${x} 17v8`,'#05060c',1.2);s.circ(x,33,8,c);s.glow(x,33,24,c,.6);});
+  s.rect(170,62,120,28,'#1a1233');s.rect(170,60,120,4,'#2a1f4d');
+  s.path('M200 52h52c-2 8-8 10-14 10h-24c-6 0-12-2-14-10z','#d6334f');
+  s.ell(226,52,26,4,'#f2e6d0');s.ell(226,52.5,22,3,'#e8a64c');
+  s.line('M212 46c-3-4 3-7 0-11M220 46c-3-4 3-7 0-11M228 46c-3-4 3-7 0-11','#bfd0ff',1.3,'opacity=".45"');
+  s.rain(14,4,'#9fb4ff',6,-1.2,.3,[170,0,290,60]);
+  return s.svg({grain:.12,vig:.5});},
+ focus(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#080a1c'],[1,'#130b28']]));
+  s.rect(168,26,56,38,'#05060c');s.rect(170,28,52,34,s.lg([[0,'#19d3ff',.9],[1,'#0a5a78',.9]]));
+  s.rect(230,18,50,40,'#05060c');s.rect(232,20,46,36,s.lg([[0,'#ff2e88',.85],[1,'#6a1450',.9]]));
+  s.add('<g stroke="#06101c" stroke-width="1.4" opacity=".55" stroke-linecap="round"><path d="M174 34h26M174 40h38M174 46h20M174 52h32M236 28h28M236 34h20M236 40h30M236 46h16"/></g>');
+  s.glow(196,46,60,'#19d3ff',.35);s.glow(256,40,60,'#ff2e88',.3);
+  s.rect(194,64,6,8,'#05060c');s.rect(252,58,6,14,'#05060c');
+  s.rect(150,72,160,18,'#0d0a1e');s.rect(150,70,160,3,'#2a2f66');
+  s.rect(188,74,70,3,'#19d3ff','opacity=".8"');
+  return s.svg({grain:.12,vig:.5});},
+ sleep(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#05061a'],[.6,'#1a1040'],[1,'#5a1a6a']]));
+  s.stars(26,6,0,40);
+  s.glow(250,30,50,'#d9c8ff',.35);s.circ(250,30,11,'#e9e2ff');
+  s.skyline(80,81,'#1a0d3a',{minH:20,maxH:56,minW:10,maxW:20,win:{p:.1,c:'#ff2e88',o:.7}});
+  s.skyline(86,82,'#0b0620',{minH:10,maxH:34,minW:12,maxW:24,win:{p:.12,c:'#19d3ff',o:.7}});
+  s.rect(204,50,22,40,'#0b0620');s.rect(214,38,2,14,'#0b0620');
+  s.circ(215,37,2,'#ff2e44');s.glow(215,37,10,'#ff2e44',.8);
+  return s.svg({grain:.12,vig:.5});},
+ moment(){const s=new Sc(320,200);
+  const sky=s.lgu(0,0,0,200,[[0,'#0b0524'],[.45,'#3a0b52'],[.7,'#c21e78'],[1,'#ff7a5c']]);
+  s.rect(0,0,320,200,sky);
+  s.stars(34,8,0,56);
+  s.glow(170,90,120,'#ff5a9a',.65);
+  s.circ(170,90,36,s.lgu(170,54,170,126,[[0,'#ffd36a'],[.5,'#ff6a9a'],[1,'#d02a80']]));
+  [84,94,102,109,115].forEach((y,i)=>s.rect(120,y,100,1.4+i*.9,sky));
+  s.skyline(128,91,'#3a1060',{minH:10,maxH:38,minW:8,maxW:18,gap:1});
+  s.skyline(140,92,'#1a0a3a',{minH:14,maxH:52,minW:10,maxW:24,win:{p:.14,c:'#19d3ff',o:.85}});
+  s.skyline(152,93,'#0a0620',{minH:18,maxH:66,minW:14,maxW:30,win:{p:.12,c:'#ff2e88',o:.85}});
+  s.rect(0,152,320,48,'#07040f');s.rect(0,152,320,2,'#19d3ff','opacity=".6"');
+  s.rect(0,154,320,46,s.lg([[0,'#ff2e88',.32],[1,'#ff2e88',0]]));
+  s.rain(90,9,'#cfd8ff',10,-2,.5);
+  s.man(248.8,154,1.5,'stand','#19d3ff');s.man(250,154,1.5,'stand','#04030a');
+  return s.svg({grain:.12,vig:.5});},
+ chapter(){const s=new Sc(320,200);
+  const sky=s.lgu(0,0,0,200,[[0,'#07041a'],[.5,'#2a0b4a'],[.8,'#a31a6e'],[1,'#ff5a7a']]);
+  s.rect(0,0,320,200,sky);
+  s.stars(44,10,0,80);
+  s.glow(236,150,130,'#ff2e88',.35);
+  s.skyline(168,101,'#2a0f50',{minH:10,maxH:50,minW:8,maxW:18,gap:1});
+  s.skyline(178,102,'#140a30',{minH:14,maxH:60,minW:10,maxW:24,win:{p:.12,c:'#19d3ff',o:.8}});
+  s.poly([[222,200],[227,66],[245,66],[250,200]],'#0a0620');
+  s.poly([[232,66],[236,26],[240,66]],'#0a0620');s.rect(235.4,8,1.2,20,'#0a0620');
+  for(let i=0;i<12;i++){const y=188-i*10,lit=i<5;s.rect(226.5+i*.2,y,22-i*.4,4,lit?'#19d3ff':'#241a4c',lit?'':'opacity=".8"');}
+  s.glow(236,148,26,'#19d3ff',.5);
+  s.circ(236,8,2,'#ff2e44');s.glow(236,8,10,'#ff2e44',.9);
+  s.poly([[256,146],[261,141],[266,146],[261,151]],'#ff2e88');s.line('M256 146H249','#ff2e88',1.2);
+  s.rain(60,11,'#cfd8ff',9,-2,.35);
+  s.rect(0,178,320,22,'#05030c');s.rect(0,178,320,1.5,'#19d3ff','opacity=".5"');
+  return s.svg({grain:.12,vig:.5});}
+};
+BOARDS.push({id:4,cls:'g4',ac:'#ff2e88',name:'Neon Night City',genre:'Cyberpunk / sci-fi. Rain, neon and glass. Dark only.',
+ mood:'A rainy city at night, cut-corner cards with HUD brackets, uppercase labels. The most game-like of the five, and ghost mode (go dark, stay sharp) is built into the genre.',
+ pal:['#07090f','#0d1120','#e8ecff','#ff2e88','#19d3ff','#3a0b52','#ff7a5c'],
+ scenesNote:'A neon alley run in the rain, a noodle stall under lanterns, a desk with two glowing screens, a rooftop with a red beacon, a giant neon sun over the skyline, and a tower whose lit floors count the days done.',
+ type:'Technical sans (Bahnschrift style), uppercase labels, wide tracking. Angled corners.',
+ fit:{g:3,h:5,l:1,e:'Medium: can be code-drawn'},
+ risk:'Neon on black is a gamer cliche and tiring to read for long. It has no honest light theme. Keep the glow low and the text strong.',
+ copy:{eyebrow:'CHAPTER 01 // DAY 5 OF 66',chapter:'CHAPTER 01 // GHOST',head:'Signal low.<br>Focus high.'},
+ scenes:{cards:[S4.run,S4.meal,S4.focus,S4.sleep],moment:S4.moment,chapter:S4.chapter}});
+const S5={
+ run(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#1c3a4a'],[.5,'#e9a46a'],[.75,'#f6d08a'],[1,'#f6d08a']]));
+  s.glow(250,50,70,'#ffd89a',.85);s.circ(250,52,8,'#fff1c8');
+  s.ridge(54,-14,61,'#6d8a96',{peaks:true,jag:3});s.fog(54,14,'#f3d9b0',.5,3);
+  s.ridge(64,-10,62,'#3e5c68',{peaks:true,jag:2});s.fog(66,12,'#f3d9b0',.35,3);
+  s.ridge(76,-5,63,'#1f3a42',{peaks:true,jag:1});
+  s.line('M150 90C190 82 214 76 236 70S270 64 300 62','#e9c99a',2.4,'opacity=".7" stroke-dasharray="1 5"');
+  s.man(232,74,.62,'run','#0a1417');
+  return s.svg({grain:.1,vig:.5});},
+ meal(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#0b1a22'],[1,'#17262b']]));
+  s.stars(18,13,0,40);
+  s.ridge(66,-10,64,'#0e1c22',{peaks:true,jag:2});
+  s.rect(0,78,320,12,'#0a1114');
+  s.line('M226 22L206 80M226 22L246 80','#05090b',1.8);
+  s.fire(226,80,.8);
+  s.line('M226 22v12','#05090b',1.4);
+  s.path('M214 36h24c0 8-4 12-12 12s-12-4-12-12z','#2a2f33');s.rect(212,34,28,3,'#3d4448');
+  s.line('M222 30c-3-4 3-6 0-10M230 30c-3-4 3-6 0-10','#e9e3d0',1.3,'opacity=".35"');
+  s.add('<g fill="#ffbe5c"><circle cx="238" cy="52" r="1"/><circle cx="244" cy="44" r="1.2"/><circle cx="214" cy="48" r="1"/></g>');
+  s.rect(204,80,44,4,'#2b1a10','rx="2"');
+  return s.svg({grain:.1,vig:.55});},
+ focus(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#0d1518'],[1,'#1a2428']]));
+  s.glow(244,44,64,'#ffbe5c',.5);
+  s.rect(150,66,170,24,'#2a1c12');s.rect(150,64,170,3,'#4a3322');
+  s.poly([[176,70],[262,70],[274,82],[166,82]],'#e6d6a8');
+  s.line('M186 77C200 73 210 81 224 75S244 73 256 77','#b53922',1.6,'stroke-dasharray="3 3"');
+  s.line('M254 73l6 6M260 73l-6 6','#b53922',1.8);
+  s.rect(236,40,16,22,'#1b130c');s.rect(239,43,10,16,'#ffd27a');s.rect(234,38,20,3,'#0f0a06');s.line('M244 38v-6','#0f0a06',1.4);
+  s.glow(244,51,30,'#ffd27a',.9);
+  return s.svg({grain:.1,vig:.55});},
+ sleep(){const s=new Sc(320,90);
+  s.rect(0,0,320,90,s.lg([[0,'#050a1c'],[.7,'#112a44'],[1,'#1c4a5a']]));
+  s.add(`<g ${s.blur(5)} opacity=".4"><path d="M150 90L240 0L290 0L200 90Z" fill="#9fc4ff"/></g>`);
+  s.stars(46,14,0,70);
+  s.ridge(76,-8,65,'#07121a',{peaks:true,jag:2});
+  s.pine(176,86,34,'#050d12');s.pine(300,86,40,'#050d12');
+  s.rect(0,82,320,8,'#050d12');
+  s.poly([[212,84],[237,58],[262,84]],'#e0a24a');s.poly([[230,84],[237,68],[244,84]],'#ffd890');
+  s.glow(237,76,34,'#ffb45a',.55);
+  s.line('M212 84L237 58L262 84','#3a2a14',1.6);
+  return s.svg({grain:.1,vig:.55});},
+ moment(){const s=new Sc(320,200);
+  s.rect(0,0,320,200,s.lg([[0,'#040918'],[.55,'#0e2540'],[.8,'#1d4960'],[1,'#26606a']]));
+  s.add(`<g ${s.blur(14)} opacity=".32"><path d="M50 180L180 0L270 0L140 180Z" fill="#a9c8ff"/></g>`);
+  s.add(`<g ${s.blur(6)} opacity=".16"><path d="M110 160L220 0L246 0L150 160Z" fill="#ffd9f0"/></g>`);
+  s.stars(90,15,0,110);
+  s.ridge(112,-26,66,'#0c1c28',{peaks:true,jag:3});
+  s.ridge(124,-14,67,'#07121a',{peaks:true,jag:2});
+  s.rect(0,124,320,76,s.lg([[0,'#14394a'],[1,'#071820']]));
+  s.glow(222,150,80,'#ff8a3d',.4);
+  s.path('M0 200V158Q60 148 130 154Q200 144 260 146Q300 146 320 152V200Z','#0a100f');
+  s.glow(222,150,70,'#ff8a3d',.5);
+  s.fire(222,152,1.1);
+  s.rect(206,151,32,4,'#2b1a10','rx="2"');
+  s.man(260.8,150,1.5,'look','#d86a2a');s.man(262,150,1.5,'look','#05090b');
+  return s.svg({grain:.12,vig:.55});},
+ chapter(){const s=new Sc(320,200);
+  s.rect(0,0,320,200,s.lg([[0,'#14303e'],[.45,'#c9805a'],[.7,'#f2b97a'],[1,'#f6d08a']]));
+  s.glow(236,92,110,'#ffd89a',.8);
+  s.stars(24,16,0,46);
+  s.ridge(110,-16,71,'#7b8f9a',{peaks:true,jag:2});s.fog(112,16,'#f3d9b0',.5,4);
+  s.ridge(128,-20,72,'#415f6c',{peaks:true,jag:2});s.fog(130,16,'#f3d9b0',.4,4);
+  s.path('M138 162L172 128L186 134L212 88L224 96L236 50L248 74L256 66L278 110L290 104L334 162Z','#26424e');s.path('M236 50L248 74L256 66L278 110L290 104L334 162L266 162L252 124L242 92Z','#1c333d');s.path('M236 50L227 72L235 67L242 76L248 74Z','#efe3c8','opacity=".75"');
+  s.ridge(160,-8,73,'#12262e',{peaks:true,jag:2});
+  s.rect(0,164,320,36,'#0b181d');
+  s.pine(30,178,60,'#07131a');s.pine(62,184,76,'#07131a');s.pine(292,182,58,'#07131a');
+  s.line('M170 176L214 160L196 146L232 130L216 116L240 102L228 90L238 76L236 64','#f0dcb0',2,'opacity=".75" stroke-dasharray="2 4"');
+  [[214,160],[196,146],[232,130],[216,116],[240,102],[228,90],[238,76],[236,64]].forEach(([x,y],i)=>{const lit=i<5,c=lit?'#ff8a3d':'#5a6b70';if(lit)s.glow(x+3,y-7,12,'#ff8a3d',.7);s.line(`M${x} ${y}V${y-9}`,'#0b181d',1.4);s.poly([[x,y-9],[x+7,y-7],[x,y-5]],c);});
+  return s.svg({grain:.12,vig:.55});}
+};
+BOARDS.push({id:5,cls:'g5',ac:'#ff8a3d',name:'Lone Trail',genre:'Cinematic painterly wilderness. Fire, stars, a long climb.',
+ mood:'A lone traveller, a campfire, a huge sky: a film still more than a fitness app. Ghost mode is the story itself: make camp quiet, then keep climbing, one marked step per day.',
+ pal:['#0b1113','#131c1f','#e9e3d0','#ff8a3d','#ffbe5c','#1c3a4a','#26606a'],
+ scenesNote:'A dawn trail run, a camp pot over the fire, a lantern and a route map, a tent under the Milky Way, a lakeside fire with a lone figure, and a summit trail with one flag lit per day done.',
+ type:'Warm serif (Palatino style) for titles and big numbers, plain sans for small text. Round cards.',
+ fit:{g:5,h:5,l:3,e:'High: painterly art needs care'},
+ risk:'Painterly scenes are the hardest to keep original and sharp at phone size, and text over dark teal scenes needs strong overlays. A light theme works only as a "daylight trail" variant.',
+ copy:{eyebrow:'THE LONG TRAIL &middot; DAY 5 OF 66',chapter:'THE LONG TRAIL',head:'Make camp quiet.<br>Keep climbing.'},
+ scenes:{cards:[S5.run,S5.meal,S5.focus,S5.sleep],moment:S5.moment,chapter:S5.chapter}});
+BOARDS.push({id:6,cls:'g6',ac:'#f98f3c',name:'Dojo &times; Trail (the mix)',genre:'Quiet Dojo task scenes with Lone Trail hero scenes. Dark, ember orange.',
+ mood:'Your pick: the Trail paints the big moments (dawn peak with a flag per day, the lakeside fire), and the Dojo paints the scene behind every task. Both already burn in ember orange on dark, so they sit together without a fight.',
+ pal:['#101311','#171b1a','#f1eadb','#f98f3c','#e4572e','#1c3a4a','#26606a'],
+ scenesNote:'Behind each task: the Dojo scenes (hall, bowl at the window, desk lamp in the rain, moonlit rooftop). Header, Moment and chapter: the Trail scenes (the summit with flags, the lakeside fire and a lone figure).',
+ type:'Heavy extended sans for titles and numbers (the Dojo way), Barlow for small text. The Trail serif is dropped so the two halves speak one voice.',
+ fit:{g:4,h:5,l:2,e:'High: two painted sets'},
+ risk:'Two painting styles on one screen (anime-style task scenes under a more realistic header). It holds only if both share one warm light source, one grain and one palette. It also doubles the art list: 7 task strips plus the header and Moment set (table below).',
+ copy:{eyebrow:'CHAPTER ONE &middot; DAY 5 OF 66',chapter:'CHAPTER ONE',head:'Make camp quiet.<br>Keep climbing.'},
+ scenes:{cards:[S1.run,S1.meal,S1.focus,S1.sleep],moment:S5.moment,chapter:S5.chapter},
+ work:{title:'Art workload for this mix',
+  intro:'The slots and the 250 KB, 4:5 and 10 MB rules come from docs/ART.md; which screen uses which slot was checked in the code. Pixel sizes and KB are my estimates, not measured on real files.',
+  head:['Screen','Painted images','Slot today','Size each (pixels, est. KB)','Can stay code-drawn?'],
+  rows:[
+   ['Moments (check-in popups)','<b>4 posters</b>: morning, midday, evening, comeback','In use','720&times;900, 100&ndash;160 KB','<span class="y">Yes</span>. The current scenes stay as the fallback'],
+   ['Onboarding and Settings header','<b>2 posters</b>: welcome, level-up (morning is reused for steps 1 to 5)','In use','720&times;900, 100&ndash;160 KB','<span class="y">Yes</span>'],
+   ['Empty states','<b>1 poster</b>: empty_routines (shown on Today and on Routines)','In use','480&times;600, 60&ndash;100 KB','<span class="y">Yes</span>'],
+   ['Today header and Chapter screen','<b>1 summit scene per chapter</b>. Flags and the day count are drawn in code because they show state','New slot, and the Chapter feature is not built','720&times;900, 100&ndash;160 KB','<span class="y">Yes</span>. Keep the Ember header'],
+   ['Today quest cards','<b>7 strips</b> by category: morning, leaving home, after work, before sleep, weekly, monthly, custom','None. Needs new code in the quest card','820&times;180, 20&ndash;40 KB','<span class="y">Yes</span>. The current icon card is the fallback'],
+   ['Spare slots','<b>2 posters</b>: night and empty_progress. No screen uses them yet','Unused','720&times;900 and 480&times;600','<span class="y">Yes</span>. Skip until a screen needs them'],
+   ['Badges (24, in 5 categories and 4 tiers)','<b>0 needed</b>. Optional: 4 medal bases (bronze, silver, gold, nova). Lock and progress ring stay in code','Code-drawn','256&times;256, 15&ndash;25 KB','<span class="y">Yes</span>, recommended'],
+   ['Ember (mascot)','<b>0</b>. 5 growth stages and 5 expressions','Code-drawn','n/a','<span class="y">Yes</span>']
+  ],
+  total:['Totals','Smallest useful: <b>5</b> (4 Moments and the summit). The board look: <b>15</b>. Everything: <b>21</b>','','about 0.7 MB, 1.2 MB and 1.5 MB','Every slot has a fallback, so none of the three blocks the build'],
+  notes:[
+   'Size is not the limit. Even if all 21 files hit the 250 KB cap they add 5.25 MB, about half of the 10 MB budget (the latest debug APK recorded in STATUS.md is 23,592,018 bytes). The real cost is making 15 to 21 paintings that look like one set, each with its own provenance row in docs/ART.md.',
+   'Shape problem. Every screen shows a poster as a wide band cut from the middle (Moments 220 dp tall, onboarding 160 dp, Settings 120 dp, empty states 3:2). On a 360 dp phone only the middle 27 to 53 percent of a 4:5 painting is ever visible, and quest strips need their own shape (about 4.5:1). Both would need a rule change in docs/ART.md.',
+   'Reference only. Your six sample images and these boards set the mood; nothing may be traced or shipped, and no image may contain text, logos or existing characters.'
+  ]}});
+/*@@BOARDS@@*/
+const P=new URLSearchParams(location.search),only=P.get('b');
+if(P.get('shot'))document.getElementById('top').style.display='none';
+const LIST=only?BOARDS.filter(b=>String(b.id)===only):BOARDS;
+document.getElementById('boards').innerHTML=LIST.map(boardHTML).join('');
+document.getElementById('jump').innerHTML=BOARDS.map(b=>`<a href="#b${b.id}">${b.id} &middot; ${b.name}</a>`).join('');
+document.getElementById('foot').innerHTML='The dots are my opinion, not tested on a phone. Fonts shown are stand-ins that may look different on your machine. Real art would be painted or commissioned separately; nothing here is built into the app.';
+</script>
+</body>
+</html>
