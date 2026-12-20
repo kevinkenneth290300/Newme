@@ -1163,6 +1163,51 @@ replay the same patches. Match older reports by commit message, not by id.
 Not verified: the phone checklists for Releases A, B, C and V have not been run;
 the light look has not been seen on a phone.
 
+## Merge To Main
+
+On 20 Dec 2026 every branch was pushed and merged into `main`. `main`, `release-v`
+and `origin/main` are now the same commit, `76f83bd`. `release-v` did not exist on
+origin before this; the other three branches were already pushed and unchanged.
+
+| Branch | Tip | Commits ahead of the old `main` | Tag (local) | Result |
+| --- | --- | ---: | --- | --- |
+| `release-a` | `329a36a` | 20 | `v2.1` | merged |
+| `release-b` | `3475cc8` | 35 | `v2.2` | merged |
+| `release-c` | `d8779b0` | 56 | `v2.3` | merged |
+| `release-v` | `76f83bd` | 76 | none | merged (phases V0 to V2 only) |
+
+The four branches are one line (each contains the one before it), so the merge was
+a fast-forward: no merge commit, no conflict (`git merge-tree` clean for each), and
+nothing on the old `main` was left out (0 commits). The merge changed 132 files
+(16,702 insertions, 3,285 deletions). Room
+schema files `8.json` and `9.json` were added; none of the released ones changed.
+The manifest has no INTERNET permission, and the dependency catalog only lost
+unused template libraries. The version stays 2.3 (code 6) because Release V+S is
+not finished: phases V3 to S10 remain, and S10 sets the release version.
+
+Gates re-run on `main` at `76f83bd` after `gradlew --stop`, `:app:clean` and
+`--no-build-cache` (clean, test, lint and assemble all executed):
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:testDebugUnitTest` | Passed | 231 tests, 0 failures, 0 errors, 0 skipped (27 suites) |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings, the same IDs and counts as V2 |
+| `:app:assembleDebug` | Passed | 23,302,858 bytes |
+| Diff against `v2.3` | Empty | schemas, manifest, dependency catalog, `app/build.gradle.kts` |
+
+Final APK: [app-debug.apk](../app/build/outputs/apk/debug/app-debug.apk), SHA-256
+`02CB3B4380F1C7EFD969578059AA80105CC80234FB3522A487A636AB62162A3B`. The hash equals
+the one recorded under V2, so the build is reproducible. Package
+`com.aistudio.newme.trkfit`, version 2.3 (code 6), target SDK 36. The packaged
+manifest has no INTERNET and no RECORD_AUDIO permission. It is signed with the
+Android debug certificate (SHA-256 `60ee3aa6…0df819`, scheme v2 verified), as every
+earlier release was: no release key is set up on this machine, so there is no
+signed release build.
+
+Not done: the tags `v2.1` to `v2.3` are still local only, as the process says. The
+phone checklists are not run. Continue with "Resume at V3" on `release-v`, which is
+the same commit as `main`.
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
