@@ -770,6 +770,67 @@ reliable detector; direct support does not depend on phrase matching.
 | `SafetyGate.classify(text)` | [SafetyGate.kt](../app/src/main/java/com/example/data/coach/safety/SafetyGate.kt) |
 | `CoachViewModel` | [CoachViewModel.kt](../app/src/main/java/com/example/viewmodel/CoachViewModel.kt) |
 
+## Visual V0 Baseline
+
+Release V, the visual release, starts on branch `release-v`, created from tag
+`v2.3` (`d8779b0`). The gates ran on 20 Dec 2026 at `d8779b0`, with the four
+design-room files untracked. The only commit added since is `6ce6bcd` (docs
+only), and `git diff v2.3 HEAD -- app gradle` is empty. Each gate ran after
+`:app:clean` with `--no-build-cache`, so every task executed.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:clean` | Passed | 19 s |
+| `:app:testDebugUnitTest` | Passed | 206 tests, 0 failures, 0 errors, 0 skipped (25 suites); 2 min 17 s |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings (26 code-related, 23 version notices); 1 min |
+| `:app:assembleDebug` | Passed | 23,259,085 bytes, difference 0 from the 23,259,085 baseline; 21 s |
+
+[Debug APK](../app/build/outputs/apk/debug/app-debug.apk) SHA-256:
+`25BEBC8050F41608A51FEFC1EDF7B42D70AF1A40892B3EDC9059F30FF5A1B7BB`, the same
+as at the Release C close, so the build is reproducible. The per-suite test
+counts equal the table under
+[Verified On 2026-12-18 At Commit a197b47](#verified-on-2026-12-18-at-commit-a197b47)
+row for row (25 suites).
+
+Lint warnings by ID: AndroidGradlePluginVersion 1, DiscouragedApi 1,
+GradleDependency 12, IconDipSize 2, NewerVersionAvailable 10, PluralsCandidate 6,
+RedundantLabel 1, UnusedResources 9, UseKtx 7. This equals Release B's clean
+gate. The Release C close recorded 28; its list differs only in three
+dependency-version checks (GradleDependency 2, NewerVersionAvailable 0,
+AndroidGradlePluginVersion 0), and the other 26 warnings are the same in every run.
+
+**G2 for Release V (decided 20 Dec 2026):** 0 lint errors, and the 26
+code-related warnings (UnusedResources 9, UseKtx 7, PluralsCandidate 6,
+IconDipSize 2, RedundantLabel 1, DiscouragedApi 1) stay at or below 26, with
+UnusedResources at or below 9. Every added warning is listed with its reason.
+GradleDependency, NewerVersionAvailable and AndroidGradlePluginVersion are
+reported but not counted: they come from dependency-version checks, not from
+app code, and Release V changes no dependency. This replaces "at or below 28"
+in the Release V prompt, which is kept outside the repository.
+
+Found while measuring:
+
+- `gradle.properties` turns the build cache on. The first attempt (19 Dec)
+  restored `:app:testDebugUnitTest` FROM-CACHE in 7 seconds without running a
+  test and was discarded. Run every gate with `--no-build-cache` and check that
+  the log has no FROM-CACHE line for the gate tasks.
+- `:app:clean` and `:app:lintReportDebug` failed once on locked lint-cache JARs.
+  `.\gradlew.bat --stop` and a rerun fixed it, as in Local Tasks And Terminal
+  Reliability.
+
+Phone checklists, answered 19 Dec 2026. None of them blocks Release V.
+
+| Checklist | Result |
+| --- | --- |
+| [Release A](RELEASE_A_CHECKLIST.md) | Not run |
+| [Release B](RELEASE_B_CHECKLIST.md) | Not run |
+| [Release C](RELEASE_C_CHECKLIST.md) | Not run |
+
+References committed in `6ce6bcd` under `docs/design-room`:
+`NewMe-concept-boards.html`, `NewMe-character-and-badges.html`,
+`shots/board6.png` (1400 x 1500) and `shots/avatar-sheet.png` (1320 x 1660).
+They are documentation, not packaged art.
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
