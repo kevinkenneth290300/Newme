@@ -23,7 +23,9 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -39,6 +41,7 @@ import com.example.data.local.NewMeDatabase
 import com.example.data.local.entity.AppSettingsEntity
 import com.example.data.local.entity.RoutineTemplateEntity
 import com.example.data.local.entity.UserProfileEntity
+import com.example.data.local.entity.WorkoutSessionEntity
 import com.example.data.model.DailyGoalKind
 import com.example.data.model.OnboardingPreferences
 import com.example.data.model.ThemeMode
@@ -46,6 +49,7 @@ import com.example.data.repository.NewMeRepository
 import com.example.ui.NewMeApp
 import com.example.ui.Screen
 import com.example.ui.screens.splash.SplashScreen
+import com.example.ui.screens.today.FallingOffMinimumViableDayDialog
 import com.example.ui.theme.NewMeTheme
 import com.example.viewmodel.NewMeViewModel
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -85,6 +89,32 @@ class ScreenGalleryTest {
     @Test fun gym() = tab("gym", Screen.Gym.route)
     @Test fun progress() = tab("progress", Screen.Progress.route)
     @Test fun settings() = tab("settings", Screen.System.route)
+
+    // The Plan note, the Gym session button and the minimum-day button use fixed-looking colours that V2 moved to theme roles.
+    @Test
+    fun planSupplements() = withApp(Screen.Plan.route) {
+        compose.onNodeWithText("Supplements").performClick()
+        compose.onNodeWithText("Supplements should not replace", substring = true).assertIsDisplayed()
+        shoot("plan_supplements")
+    }
+
+    @Test
+    fun gymLogged() = withApp(Screen.Gym.route) {
+        // Seeded directly: the repository refuses to complete a session of 0 minutes and the Gym screen has no control for minutes.
+        runBlocking {
+            database.workoutDao().insertOrUpdateWorkoutSession(WorkoutSessionEntity(date = LocalDate.now().toString(), durationMinutes = 30, isCompleted = true))
+        }
+        await { compose.onAllNodesWithText("SESSION LOGGED (+30 XP)").fetchSemanticsNodes().isNotEmpty() }
+        shoot("gym_logged")
+    }
+
+    @Test
+    @Config(qualifiers = "w393dp-h851dp-xxhdpi")
+    fun roughDay() = roughDayAt(1f)
+
+    @Test
+    @Config(qualifiers = "w393dp-h851dp-xxhdpi")
+    fun roughDayLarge() = roughDayAt(2f)
 
     @Test
     @Config(qualifiers = "w393dp-h851dp-xxhdpi")
@@ -138,6 +168,14 @@ class ScreenGalleryTest {
             await { model.coach.state.value.messages.any { it.cards.isNotEmpty() } }
             shoot("coach_chat", "coach_screen", scale)
         }
+    }
+
+    private fun roughDayAt(scale: Float) {
+        RuntimeEnvironment.setFontScale(scale)
+        fontScale.value = null
+        setContent { FallingOffMinimumViableDayDialog(onDismiss = {}, onApplyMinimumViableDay = {}) }
+        compose.onNodeWithTag("apply_minimum_viable_day_button").assertIsDisplayed()
+        shoot("today_rough_day", "apply_minimum_viable_day_button", scale)
     }
 
     private fun momentAt(scale: Float) {
