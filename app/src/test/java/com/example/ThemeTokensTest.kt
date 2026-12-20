@@ -11,6 +11,9 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.DarkColorScheme
 import com.example.ui.theme.Eyebrow
+import com.example.ui.theme.JourneyColors
+import com.example.ui.theme.JourneyContrast
+import com.example.ui.theme.LightColorScheme
 import com.example.ui.theme.NewMeShapes
 import com.example.ui.theme.Numeral
 import com.example.ui.theme.QuestTitle
@@ -55,6 +58,29 @@ class ThemeTokensTest {
         assertEquals(RoundedCornerShape(10.dp), NewMeShapes.small)
         assertEquals(RoundedCornerShape(14.dp), NewMeShapes.medium)
         assertEquals(RoundedCornerShape(18.dp), NewMeShapes.large)
+    }
+
+    @Test
+    fun `contrast pair lists are exactly the scheme role pairings`() {
+        fun rgb(color: Color) = color.toArgb().toLong() and 0xFFFFFFL
+        fun pairs(vararg pair: Pair<Color, Color>) = pair.map { rgb(it.first) to rgb(it.second) }
+        val d = DarkColorScheme
+        val l = LightColorScheme
+        val text = pairs(
+            d.onBackground to d.background, d.onSurface to d.surface, d.onSurface to d.surfaceContainer, d.onSurface to d.surfaceContainerHigh,
+            d.onSurfaceVariant to d.background, d.onSurfaceVariant to d.surface, d.onSurfaceVariant to d.surfaceContainer, d.onSurfaceVariant to d.surfaceContainerHigh,
+            d.onSurfaceVariant to d.surfaceContainerLowest, d.onSurfaceVariant to d.surfaceContainerHighest,
+            d.onPrimary to d.primary, d.primary to d.background, d.primary to d.surface, d.onPrimaryContainer to d.primaryContainer, d.onSecondary to d.secondary,
+            d.onTertiary to d.tertiary, d.tertiary to d.background, d.tertiary to d.surface, d.onTertiaryContainer to d.tertiaryContainer,
+            d.onSecondaryContainer to d.secondaryContainer, d.onErrorContainer to d.errorContainer,
+            l.onBackground to l.background, l.onSurface to l.surface, l.onSurfaceVariant to l.surfaceVariant, l.onPrimary to l.primary,
+            l.onSecondary to l.secondary, l.onTertiary to l.tertiary,
+            JourneyColors.dark.success to d.surface, JourneyColors.light.success to l.surface)
+        val nonText = pairs(
+            d.outline to d.background, d.outline to d.surface, d.outline to d.surfaceContainer, d.outline to d.surfaceContainerHigh, d.secondary to d.background,
+            l.outline to l.background, l.outline to l.surface, l.secondary to l.background)
+        assertEquals(text.toSet(), JourneyContrast.textPairs.toSet())
+        assertEquals(nonText.toSet(), JourneyContrast.nonTextPairs.toSet())
     }
 
     @Test

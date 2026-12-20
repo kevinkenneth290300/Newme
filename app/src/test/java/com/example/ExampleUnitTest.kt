@@ -329,7 +329,12 @@ class ExampleUnitTest {
   @Test
   fun `training arc text palette maintains AA contrast in both themes`() {
     for ((text, background) in com.example.ui.theme.JourneyContrast.textPairs) {
-      assertTrue("Insufficient text contrast", com.example.ui.theme.JourneyContrast.ratio(text, background) >= 4.5)
+      val ratio = com.example.ui.theme.JourneyContrast.ratio(text, background)
+      assertTrue("Text %06X on %06X is %.2f:1, below 4.5:1".format(text, background, ratio), ratio >= 4.5)
+    }
+    for ((shape, background) in com.example.ui.theme.JourneyContrast.nonTextPairs) {
+      val ratio = com.example.ui.theme.JourneyContrast.ratio(shape, background)
+      assertTrue("Non-text %06X on %06X is %.2f:1, below 3:1".format(shape, background, ratio), ratio >= 3.0)
     }
   }
 
