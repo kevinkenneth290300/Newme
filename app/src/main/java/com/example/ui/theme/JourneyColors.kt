@@ -47,6 +47,9 @@ object JourneyContrast {
         0xFFFFFFL to 0x0B6A62L, 0x0B6A62L to 0xF4EFE4L, 0x0B6A62L to 0xFBF8F0L, 0x063D38L to 0xCDEDE8L, 0x5C1A08L to 0xF8E1D6L, 0x410002L to 0xFBE0DCL,
         // Both themes: tertiary on the highest container (the Gym "session logged" label), onError on error (the Today "minimum day" button).
         0x4FC0B4L to 0x252B28L, 0x690005L to 0xFFB4ABL, 0x0B6A62L to 0xE8E0CFL, 0xFFFFFFL to 0xBA1A1AL,
+        // Both themes: error as text (NewMeCoral) on the page, the surface and both containers.
+        0xFFB4ABL to 0x101311L, 0xFFB4ABL to 0x171B1AL, 0xFFB4ABL to 0x1E2321L, 0xFFB4ABL to 0x252B28L,
+        0xBA1A1AL to 0xF4EFE4L, 0xBA1A1AL to 0xFBF8F0L, 0xBA1A1AL to 0xEFE8DAL, 0xBA1A1AL to 0xE8E0CFL,
         // JourneyColors warning on the note card of the Plan screen (surfaceContainer), dark and light.
         0xFFD166L to 0x1E2321L, 0x8A5900L to 0xEFE8DAL,
         // JourneyColors success on a card, dark and light.

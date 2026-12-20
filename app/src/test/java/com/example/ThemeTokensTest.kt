@@ -102,6 +102,7 @@ class ThemeTokensTest {
             s.secondary to s.background, s.secondary to s.surface, s.secondary to s.surfaceContainer, s.secondary to s.surfaceContainerHigh, s.onSecondary to s.secondary,
             s.tertiary to s.background, s.tertiary to s.surface, s.tertiary to s.surfaceContainerHigh, s.onTertiary to s.tertiary, s.onTertiaryContainer to s.tertiaryContainer,
             s.onSecondaryContainer to s.secondaryContainer, s.onErrorContainer to s.errorContainer, s.onError to s.error,
+            s.error to s.background, s.error to s.surface, s.error to s.surfaceContainer, s.error to s.surfaceContainerHigh,
             journey.success to s.surface, journey.warning to s.surfaceContainer)
         fun nonText(s: ColorScheme) = pairs(
             s.outline to s.background, s.outline to s.surface, s.outline to s.surfaceContainer, s.outline to s.surfaceContainerHigh, s.outline to s.primaryContainer,
