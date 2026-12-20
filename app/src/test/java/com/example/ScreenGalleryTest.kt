@@ -2,6 +2,7 @@ package com.example
 
 import android.app.Application
 import android.os.Looper
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
@@ -49,6 +50,7 @@ import com.example.ui.theme.NewMeTheme
 import com.example.viewmodel.NewMeViewModel
 import com.github.takahirom.roborazzi.captureRoboImage
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -62,7 +64,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
 
 /**
- * Renders every main screen in both themes at font scale 1.0 and 2.0 and checks that no text leaves the screen sideways.
+ * Renders every main screen in both themes at font scale 1.0 and 2.0 and checks that no text leaves the screen sideways or overlaps other text.
  * Images go to app/build/outputs/roborazzi/gallery and are written only when roborazzi.test.record is true; the checks always run.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -163,6 +165,21 @@ class ScreenGalleryTest {
         assertTrue(!overflows(compose.onNodeWithTag("short").fetchSemanticsNode()))
     }
 
+    @Test
+    @Config(qualifiers = "w393dp-h851dp-xxhdpi")
+    fun `overlap detector sees stacked texts and ignores texts in a column`() {
+        setContent {
+            Column {
+                Box { Text("Stacked one"); Text("Stacked two") }
+                Text("Below")
+            }
+        }
+        compose.waitForIdle()
+        val found = overlapping(compose.onAllNodes(hasText("", substring = true)).fetchSemanticsNodes())
+        assertEquals(1, found.size)
+        assertTrue(found.single().contains("Stacked one") && found.single().contains("Stacked two"))
+    }
+
     private fun tab(name: String, route: String) = withApp(route) {
         if (route != Screen.System.route) compose.onNodeWithTag("bottom_navigation_bar").assertIsDisplayed()
         shoot(name)
@@ -220,11 +237,24 @@ class ScreenGalleryTest {
                 assertTrue("$label: text escaped the screen sideways: ${textOf(node)}", node.boundsInRoot.left >= bounds.left - 1f && node.boundsInRoot.right <= bounds.right + 1f)
             }
             texts.filter { overflows(it) }.forEach { println("OVERFLOW $label: ${textOf(it)}") }
+            val overlapping = overlapping(texts)
+            assertTrue("$label: text overlaps other text: $overlapping", overlapping.isEmpty())
             target.captureRoboImage("build/outputs/roborazzi/gallery/${name}_${theme.name.lowercase()}_${scale.toInt()}x.png")
         }
     }
 
     private fun textOf(node: SemanticsNode) = node.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
+
+    /** Pairs of visible texts whose bounds share more than a sliver. An empty field's invisible text node shares its bounds with its own label, so blank texts are skipped. */
+    private fun overlapping(nodes: List<SemanticsNode>): List<String> {
+        val visible = nodes.filter { textOf(it).isNotBlank() }
+        return visible.indices.flatMap { i ->
+            (i + 1 until visible.size).mapNotNull { j ->
+                val shared = visible[i].boundsInRoot.intersect(visible[j].boundsInRoot)
+                if (shared.width > 2f && shared.height > 2f) "'${textOf(visible[i])}' with '${textOf(visible[j])}'" else null
+            }
+        }
+    }
 
     private fun overflows(node: SemanticsNode): Boolean {
         val layouts = mutableListOf<TextLayoutResult>()
