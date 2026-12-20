@@ -25,27 +25,33 @@ object JourneyContrast {
         val first = luminance(foreground); val second = luminance(background)
         return (maxOf(first, second) + 0.05) / (minOf(first, second) + 0.05)
     }
-    // 4.5:1 pairs. Each group matches a role pairing in DarkColorScheme or LightColorScheme; a test keeps the lists and the schemes in step.
+    // 4.5:1 pairs. Each group matches role pairings in DarkColorScheme and LightColorScheme; a test keeps the lists and the schemes in step.
     val textPairs = listOf(
-        // Dark: onBackground on background, onSurface and onSurfaceVariant on the four main surfaces.
+        // Dark: onBackground on the page, onSurface on the surface and both containers.
         0xF1EADBL to 0x101311L, 0xF1EADBL to 0x171B1AL, 0xF1EADBL to 0x1E2321L, 0xF1EADBL to 0x252B28L,
-        0xA9A28FL to 0x101311L, 0xA9A28FL to 0x171B1AL, 0xA9A28FL to 0x1E2321L, 0xA9A28FL to 0x252B28L,
-        // Dark: onSurfaceVariant also sits on the navigation bar and on the highest container.
-        0xA9A28FL to 0x0B0E0DL, 0xA9A28FL to 0x2D3430L,
-        // Dark: primary and secondary roles.
-        0x1B1007L to 0xF98F3CL, 0xF98F3CL to 0x101311L, 0xF98F3CL to 0x171B1AL, 0xFFD9B8L to 0x2B1D11L, 0x1B0A04L to 0xEE6B43L,
+        // Dark: onSurfaceVariant on the page, the surface, both containers, the navigation bar and the highest container.
+        0xA9A28FL to 0x101311L, 0xA9A28FL to 0x171B1AL, 0xA9A28FL to 0x1E2321L, 0xA9A28FL to 0x252B28L, 0xA9A28FL to 0x0B0E0DL, 0xA9A28FL to 0x2D3430L,
+        // Dark: primary as text on the page, the surface, both containers and its own container; the labels drawn on primary and on its container.
+        0xF98F3CL to 0x101311L, 0xF98F3CL to 0x171B1AL, 0xF98F3CL to 0x1E2321L, 0xF98F3CL to 0x252B28L, 0xF98F3CL to 0x2B1D11L,
+        0x1B1007L to 0xF98F3CL, 0xFFD9B8L to 0x2B1D11L,
+        // Dark: secondary as text on the same four backgrounds; the label drawn on secondary.
+        0xEE6B43L to 0x101311L, 0xEE6B43L to 0x171B1AL, 0xEE6B43L to 0x1E2321L, 0xEE6B43L to 0x252B28L, 0x1B0A04L to 0xEE6B43L,
         // Dark: roles derived from the palette. Old screens use tertiary as text and as a button colour.
         0x06201DL to 0x4FC0B4L, 0x4FC0B4L to 0x101311L, 0x4FC0B4L to 0x171B1AL, 0xBDEFE7L to 0x123530L, 0xFFDAD0L to 0x3A1B12L, 0xFFDAD6L to 0x5A1D18L,
-        // Light.
-        0x1A1D1BL to 0xF4EFE4L, 0x1A1D1BL to 0xFBF8F0L, 0x5B574BL to 0xEFE8DAL,
-        0xFFFFFFL to 0xB13B0BL, 0xFFFFFFL to 0xB3320FL, 0xFFFFFFL to 0x0B6A62L,
+        // Light: the same pairings. The navigation bar equals the surface, so it adds no pair.
+        0x1A1D1BL to 0xF4EFE4L, 0x1A1D1BL to 0xFBF8F0L, 0x1A1D1BL to 0xEFE8DAL, 0x1A1D1BL to 0xE8E0CFL,
+        0x5B574BL to 0xF4EFE4L, 0x5B574BL to 0xFBF8F0L, 0x5B574BL to 0xEFE8DAL, 0x5B574BL to 0xE8E0CFL, 0x5B574BL to 0xE0D8C4L,
+        0xB13B0BL to 0xF4EFE4L, 0xB13B0BL to 0xFBF8F0L, 0xB13B0BL to 0xEFE8DAL, 0xB13B0BL to 0xE8E0CFL, 0xB13B0BL to 0xFBE3D2L,
+        0xFFFFFFL to 0xB13B0BL, 0x5A1E04L to 0xFBE3D2L,
+        0xB3320FL to 0xF4EFE4L, 0xB3320FL to 0xFBF8F0L, 0xB3320FL to 0xEFE8DAL, 0xB3320FL to 0xE8E0CFL, 0xFFFFFFL to 0xB3320FL,
+        0xFFFFFFL to 0x0B6A62L, 0x0B6A62L to 0xF4EFE4L, 0x0B6A62L to 0xFBF8F0L, 0x063D38L to 0xCDEDE8L, 0x5C1A08L to 0xF8E1D6L, 0x410002L to 0xFBE0DCL,
         // JourneyColors success on a card, dark and light.
         0x5CF2B0L to 0x171B1AL, 0x047857L to 0xFBF8F0L)
 
     // 3:1 pairs for lines, borders and accents that carry meaning without text.
     val nonTextPairs = listOf(
-        // Dark: outline on the surfaces it borders, secondary on the page.
-        0x7D857FL to 0x101311L, 0x7D857FL to 0x171B1AL, 0x7D857FL to 0x1E2321L, 0x7D857FL to 0x252B28L, 0xEE6B43L to 0x101311L,
-        // Light.
-        0x857E6CL to 0xF4EFE4L, 0x857E6CL to 0xFBF8F0L, 0xB3320FL to 0xF4EFE4L)
+        // Dark: outline on the surfaces it borders and on the primary container; secondary on the page.
+        0x7D857FL to 0x101311L, 0x7D857FL to 0x171B1AL, 0x7D857FL to 0x1E2321L, 0x7D857FL to 0x252B28L, 0x7D857FL to 0x2B1D11L, 0xEE6B43L to 0x101311L,
+        // Light: the same pairings.
+        0x857E6CL to 0xF4EFE4L, 0x857E6CL to 0xFBF8F0L, 0x857E6CL to 0xEFE8DAL, 0x857E6CL to 0xE8E0CFL, 0x857E6CL to 0xFBE3D2L, 0xB3320FL to 0xF4EFE4L)
 }
