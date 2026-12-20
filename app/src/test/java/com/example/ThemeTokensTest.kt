@@ -41,6 +41,7 @@ class ThemeTokensTest {
         val derived = listOf(
             Triple("surfaceContainerLow", s.surfaceContainerLow, "171B1A"), Triple("surfaceContainerHighest", s.surfaceContainerHighest, "2D3430"),
             Triple("surfaceVariant", s.surfaceVariant, "1E2321"), Triple("surfaceDim", s.surfaceDim, "101311"), Triple("surfaceBright", s.surfaceBright, "2D3430"),
+            Triple("surfaceTint", s.surfaceTint, "F1EADB"),
             Triple("secondaryContainer", s.secondaryContainer, "3A1B12"), Triple("onSecondaryContainer", s.onSecondaryContainer, "FFDAD0"),
             Triple("tertiary", s.tertiary, "4FC0B4"), Triple("onTertiary", s.onTertiary, "06201D"), Triple("tertiaryContainer", s.tertiaryContainer, "123530"),
             Triple("onTertiaryContainer", s.onTertiaryContainer, "BDEFE7"), Triple("errorContainer", s.errorContainer, "5A1D18"), Triple("onErrorContainer", s.onErrorContainer, "FFDAD6"),
@@ -49,7 +50,6 @@ class ThemeTokensTest {
             assertEquals("$name must be opaque", 0xFF, color.toArgb() ushr 24)
             assertEquals("Dark $name", hex, "%06X".format(color.toArgb() and 0xFFFFFF))
         }
-        assertEquals(s.primary, s.surfaceTint)
         assertEquals(Color.Black, s.scrim)
     }
 

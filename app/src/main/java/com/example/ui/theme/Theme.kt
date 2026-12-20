@@ -28,6 +28,8 @@ internal val DarkColorScheme = darkColorScheme(
     surface = Color(0xFF171B1A), onSurface = Color(0xFFF1EADB),
     surfaceVariant = Color(0xFF1E2321), onSurfaceVariant = Color(0xFFA9A28F),
     surfaceDim = Color(0xFF101311), surfaceBright = Color(0xFF2D3430),
+    // Tonal elevation lightens a surface with this colour; a neutral one keeps elevated bars charcoal instead of tinting them with the ember accent.
+    surfaceTint = Color(0xFFF1EADB),
     surfaceContainerLowest = Color(0xFF0B0E0D), surfaceContainerLow = Color(0xFF171B1A),
     surfaceContainer = Color(0xFF1E2321), surfaceContainerHigh = Color(0xFF252B28),
     surfaceContainerHighest = Color(0xFF2D3430),
