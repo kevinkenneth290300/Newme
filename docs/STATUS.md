@@ -931,6 +931,238 @@ For the Release V phone checklist (V7): the dark look on a phone, the largest
 system font on the bottom bar, Plan and Gym, and the Gym completed and not
 completed button states.
 
+## Visual V2 Light Theme
+
+Phase V2 of Release V+S on branch `release-v`: the approved light colour scheme,
+the corrected dark secondary and readable fixed colours, so both themes agree.
+No screen was redesigned. The gates ran on 20 Dec 2026 at the last commit that
+changes anything under `app/` (`5429649`; see "Commit ids" below), after a daemon
+`--stop` and `:app:clean`, with `--no-build-cache`. Every gate task executed: none
+reported UP-TO-DATE or FROM-CACHE.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:clean` | Passed | 14 s |
+| `:app:testDebugUnitTest` | Passed | 231 tests, 0 failures, 0 errors, 0 skipped (27 suites); 2 min 38 s |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings (26 code-related, 23 version notices); 1 min 5 s |
+| `:app:assembleDebug` | Passed | 23,302,858 bytes, +0 from 23,302,858; 22 s |
+
+[Debug APK](../app/build/outputs/apk/debug/app-debug.apk) SHA-256:
+`02CB3B4380F1C7EFD969578059AA80105CC80234FB3522A487A636AB62162A3B`.
+
+- **G1:** the 27 suites are the V1 suites. `ThemeTokensTest` went from 5 to 7
+  tests (the light pin and the Gym button states) and `ScreenGalleryTest` from
+  14 to 18 (the three recoloured spots). No test was replaced, removed or
+  skipped. Two assertions changed on purpose: the dark pin now expects
+  secondary `EE6B43`, and the pair-list test was widened from the dark scheme
+  plus a few light pairs to the same role pairings in both schemes.
+- **G2:** the 26 code-related warnings equal the V1 ceilings (UnusedResources 9,
+  UseKtx 7, PluralsCandidate 6, IconDipSize 2, RedundantLabel 1, DiscouragedApi 1).
+  The 23 version notices (GradleDependency 12, NewerVersionAvailable 10,
+  AndroidGradlePluginVersion 1) are reported, not counted. No warning was added.
+- **G3:** the same size to the byte as V1, with different content (the V1 SHA-256
+  was `080D05E8…`).
+- **G4:** the diff against `v2.3` is empty for `app/schemas`, the manifest, the
+  dependency catalog and `app/build.gradle.kts`.
+- **G5:** evidence is in `app/build/outputs/roborazzi/gallery` (60 images named
+  `<screen>_<dark|light>_<1x|2x>.png`: the 48 of V1 plus `plan_supplements`,
+  `gym_logged` and `today_rough_day`, which show the three recoloured spots) and
+  `app/build/outputs/roborazzi/sheets` (30 contact sheets, dark beside light,
+  made with a one-off script that is not committed). `:app:clean` deletes that
+  folder, so the images were copied out before the gate run and back after it;
+  they come from the same code as the gate run.
+- **G6:** `git status` is clean.
+
+Commits: `daf604b` theme: light colour scheme; `6ad773b` theme: dark secondary;
+`620a376` test: contrast pairs for both schemes; `6ebcfde` theme: readable fixed
+colours; `9368058` test: error text contrast pairs; `98d2ecf` test: gallery shows
+the recoloured Plan, Gym and Today spots; `5429649` test: re-record goldens for
+the new palettes. `be4a013` committed the design-room references (see below).
+
+What changed:
+
+- **Light scheme.** Paper colours with a deeper burnt orange, every one of the 36
+  roles set explicitly (scrim included), so no Material baseline purple is left.
+  This is my proposal: review both themes with the screenshots and say if you
+  want a different light look. No old purple value (`0F0D24`, `181538`, `211D4A`,
+  `1F1A3D`, `5A5380`, `80759A`) is left anywhere in `app/src`.
+- **Dark scheme.** Only `secondary` changed, from `E4572E` to `EE6B43`; its
+  container and the other roles are as in V1.
+- **Derived roles.** I kept every proposed value for the roles the design does not
+  list (tertiary teal and the containers, the surface variants, the inverse
+  roles); none failed a pair.
+- **Contrast lists.** `JourneyContrast.textPairs` has 71 pairs (36 dark, 35 light:
+  the light navigation bar equals the surface, so that pair is not repeated) and
+  `nonTextPairs` has 12. The lowest text ratio is 4.57 (light primary on
+  `surfaceContainerHigh`, where dialog buttons sit) and the lowest non-text ratio
+  is 3.08 (light outline on `surfaceContainerHigh`). I added to the design's list:
+  tertiary on `surfaceContainerHigh` (the Gym "session logged" label), `onError`
+  on error, error as text on the four backgrounds, `JourneyColors.warning` on
+  `surfaceContainer` (the Plan note) and outline on `primaryContainer` (which the
+  design's ratio line mentions).
+  `ThemeTokensTest` pins both schemes role by role and rebuilds both lists from
+  the roles, so the lists cannot drift; the AA test walks them.
+- **JourneyColors** (success, warning, bronze, silver, gold, nova, glow) are unchanged.
+
+Final colours (hex, no alpha):
+
+| Role | Dark | Light | Kind |
+| --- | --- | --- | --- |
+| `background` | `101311` | `F4EFE4` | approved |
+| `surface` | `171B1A` | `FBF8F0` | approved |
+| `surfaceContainerLowest` | `0B0E0D` | `FBF8F0` | approved |
+| `surfaceContainer` | `1E2321` | `EFE8DA` | approved |
+| `surfaceContainerHigh` | `252B28` | `E8E0CF` | approved |
+| `outlineVariant` | `2A2F2C` | `D8D0BE` | approved |
+| `outline` | `7D857F` | `857E6C` | approved |
+| `onBackground` | `F1EADB` | `1A1D1B` | approved |
+| `onSurface` | `F1EADB` | `1A1D1B` | approved |
+| `onSurfaceVariant` | `A9A28F` | `5B574B` | approved |
+| `primary` | `F98F3C` | `B13B0B` | approved |
+| `onPrimary` | `1B1007` | `FFFFFF` | approved |
+| `primaryContainer` | `2B1D11` | `FBE3D2` | approved |
+| `onPrimaryContainer` | `FFD9B8` | `5A1E04` | approved |
+| `secondary` | `EE6B43` (was `E4572E`) | `B3320F` | approved |
+| `onSecondary` | `1B0A04` | `FFFFFF` | approved |
+| `error` | `FFB4AB` | `BA1A1A` | approved |
+| `onError` | `690005` | `FFFFFF` | approved |
+| `surfaceContainerLow` | `171B1A` | `F8F4EA` | derived |
+| `surfaceContainerHighest` | `2D3430` | `E0D8C4` | derived |
+| `surfaceVariant` | `1E2321` | `EFE8DA` | derived |
+| `surfaceDim` | `101311` | `E4DCCB` | derived |
+| `surfaceBright` | `2D3430` | `FBF8F0` | derived |
+| `surfaceTint` | `F1EADB` | `1A1D1B` | derived (neutral, so elevated bars stay neutral) |
+| `secondaryContainer` | `3A1B12` | `F8E1D6` | derived |
+| `onSecondaryContainer` | `FFDAD0` | `5C1A08` | derived |
+| `tertiary` | `4FC0B4` | `0B6A62` | derived (teal: old screens use it for done states) |
+| `onTertiary` | `06201D` | `FFFFFF` | derived |
+| `tertiaryContainer` | `123530` | `CDEDE8` | derived |
+| `onTertiaryContainer` | `BDEFE7` | `063D38` | derived |
+| `errorContainer` | `5A1D18` | `FBE0DC` | derived |
+| `onErrorContainer` | `FFDAD6` | `410002` | derived |
+| `inverseSurface` | `F1EADB` | `2A2D2B` | derived |
+| `inverseOnSurface` | `101311` | `F1EADB` | derived |
+| `inversePrimary` | `B83B0A` | `F98F3C` | derived |
+| `scrim` | `000000` | `000000` | default |
+
+Pairs checked (contrast ratio, recomputed from the lists in `JourneyColors.kt`).
+Text, at least 4.5:1:
+
+| Pair | Dark | Light |
+| --- | ---: | ---: |
+| `onBackground` on `background` | 15.61 | 14.82 |
+| `onSurface` on `surface` | 14.51 | 16.02 |
+| `onSurface` on `surfaceContainer` | 13.31 | 13.94 |
+| `onSurface` on `surfaceContainerHigh` | 12.05 | 12.95 |
+| `onSurfaceVariant` on `background` | 7.35 | 6.29 |
+| `onSurfaceVariant` on `surface` | 6.83 | 6.80 |
+| `onSurfaceVariant` on `surfaceContainer` | 6.26 | 5.92 |
+| `onSurfaceVariant` on `surfaceContainerHigh` | 5.67 | 5.50 |
+| `onSurfaceVariant` on `surfaceContainerLowest` | 7.62 | 6.80 |
+| `onSurfaceVariant` on `surfaceContainerHighest` | 5.01 | 5.08 |
+| `primary` on `background` | 8.03 | 5.23 |
+| `primary` on `surface` | 7.47 | 5.65 |
+| `primary` on `surfaceContainer` | 6.85 | 4.92 |
+| `primary` on `surfaceContainerHigh` | 6.20 | 4.57 |
+| `primary` on `primaryContainer` | 7.01 | 4.86 |
+| `onPrimary` on `primary` | 8.03 | 6.00 |
+| `onPrimaryContainer` on `primaryContainer` | 12.33 | 10.49 |
+| `secondary` on `background` | 6.07 | 5.42 |
+| `secondary` on `surface` | 5.64 | 5.85 |
+| `secondary` on `surfaceContainer` | 5.18 | 5.10 |
+| `secondary` on `surfaceContainerHigh` | 4.69 | 4.73 |
+| `onSecondary` on `secondary` | 6.25 | 6.21 |
+| `tertiary` on `background` | 8.49 | 5.63 |
+| `tertiary` on `surface` | 7.89 | 6.08 |
+| `tertiary` on `surfaceContainerHigh` | 6.55 | 4.92 |
+| `onTertiary` on `tertiary` | 7.74 | 6.46 |
+| `onTertiaryContainer` on `tertiaryContainer` | 10.56 | 9.74 |
+| `onSecondaryContainer` on `secondaryContainer` | 12.03 | 10.42 |
+| `onErrorContainer` on `errorContainer` | 10.01 | 13.71 |
+| `onError` on `error` | 7.72 | 6.46 |
+| `error` on `background` | 11.01 | 5.63 |
+| `error` on `surface` | 10.24 | 6.09 |
+| `error` on `surfaceContainer` | 9.39 | 5.30 |
+| `error` on `surfaceContainerHigh` | 8.50 | 4.92 |
+| `JourneyColors.success` on `surface` | 12.24 | 5.17 |
+| `JourneyColors.warning` on `surfaceContainer` | 11.05 | 4.91 |
+
+Non-text (lines, borders, accents), at least 3:1:
+
+| Pair | Dark | Light |
+| --- | ---: | ---: |
+| `outline` on `background` | 4.93 | 3.52 |
+| `outline` on `surface` | 4.58 | 3.81 |
+| `outline` on `surfaceContainer` | 4.20 | 3.31 |
+| `outline` on `surfaceContainerHigh` | 3.80 | 3.08 |
+| `outline` on `primaryContainer` | 4.30 | 3.27 |
+| `secondary` on `background` | 6.07 | 5.42 |
+
+Fixed colours replaced with theme roles (no new literals):
+
+| Where | Was | Now | Dark | Light |
+| --- | --- | --- | --- | --- |
+| `PlanScreen.kt` supplements note, text | `FDE68A` | `JourneyColors.warning` | 12.8 → 11.05 | 1.11 → 4.91 |
+| `PlanScreen.kt` supplements note, border | `D97706` at 50% | `JourneyColors.warning` at 50% | decorative; the text carries the meaning | |
+| `TodayScreen.kt` minimum-day button label | `Color.Black` on error | `onError` | 12.4 → 7.72 | 3.25 → 6.46 |
+| `GymScreen.kt` session button, not completed | `Color.White` on tertiary | `onTertiary` | 2.20 → 7.74 | 6.04 → 6.46 |
+| `GymScreen.kt` session button, completed | tertiary on `surfaceContainerHigh` (unchanged) | same, now tested | 6.55 | 4.92 |
+| `GymScreen.kt` "SAVE EXERCISE" | `Color.White` on tertiary | `onTertiary` | 2.20 → 7.74 | 6.04 → 6.46 |
+
+The Gym session button takes its two states from the small internal function
+`sessionButtonColors(scheme, completed)`, which the screen and the test share.
+
+Goldens re-recorded with `-Proborazzi.test.record=true` (all three changed, and
+only these): `newme_today.png` (the splash on the new light background),
+`newme_light_large.png` and `newme_dark_large.png`. `greeting.png` has no test
+that writes it and was left alone. `GreetingScreenshotTest` does not pin the
+hour, so the new goldens say "Good evening": they were recorded at 18:12 local.
+
+V1 open items, one by one:
+
+| Item | Status after V2 |
+| --- | --- |
+| `PlanScreen.kt` 384 and 392 (about 1.1:1 in light) | Fixed in V2 (table above) |
+| `TodayScreen.kt` 969 (3.25:1 in light) | Fixed in V2 |
+| `GymScreen.kt` 195 and 494 (2.20:1 in dark) | Fixed in V2, both button states tested |
+| Secondary text on `surfaceContainerHigh`, 3.92:1 in dark | Fixed in V2: the new dark secondary is 4.69:1 there |
+| Bottom bar labels break mid-word at 2.0 | Left for S1 |
+| Gym text breaks at 2.0 (tab labels, checkpoint chips, "0 MINS") | Left for S4 |
+| Plan text breaks at 2.0 ("Log food" button, checkpoint chips) | Left for S5 |
+| Badge labels break mid-word at 2.0 | Left for S6 and S8 |
+| Settings rows read as unticked quests | Left for S9b |
+
+Found in V2 and not changed (outside this phase):
+
+- **Gym: "MARK SESSION COMPLETED" cannot succeed for a session of 0 minutes.**
+  `NewMeRepository.saveWorkoutSession` requires minutes above 0 for a completed
+  session, and the Gym screen has no control for minutes (only the coach's log
+  action sets them). Tapping the button shows "Could not save locally". This is
+  how the code behaved before V2. The gallery therefore seeds a 30-minute
+  completed session to show the logged state. Decide whether S4 should fix it.
+- **The minimum-day dialog at font scale 2.0:** "Cancel" overlaps the bottom of the
+  apply button (`today_rough_day_*_2x.png`). Colours do not cause it. The dialog is
+  extracted in S7, and S9b lists unreadable spots.
+- In light, the Ember scenes in onboarding and the Moment pick up the paper tones
+  and look washed out; V3 replaces the scenes.
+
+Design files: the prompt's design-room files were not in `docs/design-room` when
+this chat started. They were copied from the folders the prompt names and
+committed as `be4a013` (docs only). That also replaced `NewMe-concept-boards.html`
+(boards 1 to 7) and added the prompt copy `NEW-ME-RELEASE-VS-PROMPT.md`. In that
+copy, the three paths that named the local Windows account now read
+`$env:USERPROFILE` or `%USERPROFILE%`, because the repository is public. The prompt
+itself is otherwise unchanged.
+
+Commit ids: the nine commits from the design-room references through this section
+were re-created once, before the first push, to take the account name out of the
+public history (nothing published was rewritten). Their `app/` tree is
+byte-identical to the one the gates ran on, and the eight code and test commits
+replay the same patches. Match older reports by commit message, not by id.
+
+Not verified: the phone checklists for Releases A, B, C and V have not been run;
+the light look has not been seen on a phone.
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
@@ -1018,3 +1250,8 @@ commands and returned incomplete Gradle output. Prefer configured VS Code tasks;
 require final completion and XML/artifact evidence before reporting success.
 If `clean` encounters a locked lint-cache JAR, run `gradlew.bat --stop` and retry.
 Do not clear app data or re-record screenshot goldens to bypass a failure.
+
+In Windows PowerShell 5.1 quote the screenshot switch, `'-Proborazzi.test.record=true'`:
+unquoted, PowerShell splits it at the dot and Gradle fails with "Task '.test.record=true'
+not found". `:app:clean` also deletes `app/build/outputs/roborazzi`, so copy evidence
+images elsewhere before a gate run if they must survive it.
