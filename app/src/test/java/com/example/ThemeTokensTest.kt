@@ -1,11 +1,17 @@
 package com.example
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontListFontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.ResourceFont
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.DarkColorScheme
 import com.example.ui.theme.Eyebrow
+import com.example.ui.theme.NewMeShapes
 import com.example.ui.theme.Numeral
 import com.example.ui.theme.QuestTitle
 import com.example.ui.theme.Typography
@@ -17,6 +23,39 @@ import org.junit.Test
 class ThemeTokensTest {
     private fun resId(style: androidx.compose.ui.text.TextStyle) =
         (style.fontFamily as FontListFontFamily).fonts.map { (it as ResourceFont).resId }
+
+    @Test
+    fun `dark scheme is the approved palette`() {
+        val s = DarkColorScheme
+        val approved = listOf(
+            Triple("background", s.background, "101311"), Triple("surface", s.surface, "171B1A"), Triple("surfaceContainerLowest", s.surfaceContainerLowest, "0B0E0D"),
+            Triple("surfaceContainer", s.surfaceContainer, "1E2321"), Triple("surfaceContainerHigh", s.surfaceContainerHigh, "252B28"),
+            Triple("outlineVariant", s.outlineVariant, "2A2F2C"), Triple("outline", s.outline, "7D857F"),
+            Triple("onBackground", s.onBackground, "F1EADB"), Triple("onSurface", s.onSurface, "F1EADB"), Triple("onSurfaceVariant", s.onSurfaceVariant, "A9A28F"),
+            Triple("primary", s.primary, "F98F3C"), Triple("onPrimary", s.onPrimary, "1B1007"), Triple("primaryContainer", s.primaryContainer, "2B1D11"),
+            Triple("onPrimaryContainer", s.onPrimaryContainer, "FFD9B8"), Triple("secondary", s.secondary, "E4572E"), Triple("onSecondary", s.onSecondary, "1B0A04"),
+            Triple("error", s.error, "FFB4AB"), Triple("onError", s.onError, "690005"))
+        val derived = listOf(
+            Triple("surfaceContainerLow", s.surfaceContainerLow, "171B1A"), Triple("surfaceContainerHighest", s.surfaceContainerHighest, "2D3430"),
+            Triple("surfaceVariant", s.surfaceVariant, "1E2321"), Triple("surfaceDim", s.surfaceDim, "101311"), Triple("surfaceBright", s.surfaceBright, "2D3430"),
+            Triple("secondaryContainer", s.secondaryContainer, "3A1B12"), Triple("onSecondaryContainer", s.onSecondaryContainer, "FFDAD0"),
+            Triple("tertiary", s.tertiary, "4FC0B4"), Triple("onTertiary", s.onTertiary, "06201D"), Triple("tertiaryContainer", s.tertiaryContainer, "123530"),
+            Triple("onTertiaryContainer", s.onTertiaryContainer, "BDEFE7"), Triple("errorContainer", s.errorContainer, "5A1D18"), Triple("onErrorContainer", s.onErrorContainer, "FFDAD6"),
+            Triple("inverseSurface", s.inverseSurface, "F1EADB"), Triple("inverseOnSurface", s.inverseOnSurface, "101311"), Triple("inversePrimary", s.inversePrimary, "B83B0A"))
+        for ((name, color, hex) in approved + derived) {
+            assertEquals("$name must be opaque", 0xFF, color.toArgb() ushr 24)
+            assertEquals("Dark $name", hex, "%06X".format(color.toArgb() and 0xFFFFFF))
+        }
+        assertEquals(s.primary, s.surfaceTint)
+        assertEquals(Color.Black, s.scrim)
+    }
+
+    @Test
+    fun `shapes are 10 14 and 18 dp`() {
+        assertEquals(RoundedCornerShape(10.dp), NewMeShapes.small)
+        assertEquals(RoundedCornerShape(14.dp), NewMeShapes.medium)
+        assertEquals(RoundedCornerShape(18.dp), NewMeShapes.large)
+    }
 
     @Test
     fun `title roles use Archivo Black at normal weight and the rest stays Barlow`() {

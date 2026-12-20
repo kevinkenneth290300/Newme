@@ -15,21 +15,25 @@ import androidx.compose.ui.unit.dp
 
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
+internal val NewMeShapes = Shapes(small = RoundedCornerShape(10.dp), medium = RoundedCornerShape(14.dp), large = RoundedCornerShape(18.dp))
+
 internal val DarkColorScheme = darkColorScheme(
-    primary = Color(0xFFFF8A3D), onPrimary = Color(0xFF2B1000),
-    primaryContainer = Color(0xFF45251D), onPrimaryContainer = Color(0xFFFFD8BC),
-    secondary = Color(0xFF3DE0FF), onSecondary = Color(0xFF002F39),
-    secondaryContainer = Color(0xFF133C4A), onSecondaryContainer = Color(0xFFC2F5FF),
-    tertiary = Color(0xFFFF7EB6), onTertiary = Color(0xFF4D0026),
-    tertiaryContainer = Color(0xFF4A1936), onTertiaryContainer = Color(0xFFFFD8E8),
-    background = Color(0xFF0F0D24), onBackground = Color(0xFFF1EEFF),
-    surface = Color(0xFF181538), onSurface = Color(0xFFF1EEFF),
-    surfaceVariant = Color(0xFF211D4A), onSurfaceVariant = Color(0xFFBDB6E6),
-    surfaceContainerLowest = Color(0xFF0B091E), surfaceContainerLow = Color(0xFF181538),
-    surfaceContainer = Color(0xFF211D4A), surfaceContainerHigh = Color(0xFF292353),
-    surfaceContainerHighest = Color(0xFF332C61),
-    outline = Color(0xFF9D94C7), outlineVariant = Color(0xFF3A3470),
-    error = Color(0xFFFFB4AB), onError = Color(0xFF690005), errorContainer = Color(0xFF93000A), onErrorContainer = Color(0xFFFFDAD6)
+    primary = Color(0xFFF98F3C), onPrimary = Color(0xFF1B1007),
+    primaryContainer = Color(0xFF2B1D11), onPrimaryContainer = Color(0xFFFFD9B8),
+    secondary = Color(0xFFE4572E), onSecondary = Color(0xFF1B0A04),
+    secondaryContainer = Color(0xFF3A1B12), onSecondaryContainer = Color(0xFFFFDAD0),
+    tertiary = Color(0xFF4FC0B4), onTertiary = Color(0xFF06201D),
+    tertiaryContainer = Color(0xFF123530), onTertiaryContainer = Color(0xFFBDEFE7),
+    background = Color(0xFF101311), onBackground = Color(0xFFF1EADB),
+    surface = Color(0xFF171B1A), onSurface = Color(0xFFF1EADB),
+    surfaceVariant = Color(0xFF1E2321), onSurfaceVariant = Color(0xFFA9A28F),
+    surfaceDim = Color(0xFF101311), surfaceBright = Color(0xFF2D3430),
+    surfaceContainerLowest = Color(0xFF0B0E0D), surfaceContainerLow = Color(0xFF171B1A),
+    surfaceContainer = Color(0xFF1E2321), surfaceContainerHigh = Color(0xFF252B28),
+    surfaceContainerHighest = Color(0xFF2D3430),
+    outline = Color(0xFF7D857F), outlineVariant = Color(0xFF2A2F2C),
+    inverseSurface = Color(0xFFF1EADB), inverseOnSurface = Color(0xFF101311), inversePrimary = Color(0xFFB83B0A),
+    error = Color(0xFFFFB4AB), onError = Color(0xFF690005), errorContainer = Color(0xFF5A1D18), onErrorContainer = Color(0xFFFFDAD6)
 )
 
 internal val LightColorScheme = lightColorScheme(
@@ -68,8 +72,7 @@ fun NewMeTheme(
 ) {
     val dark = when (themeMode) { ThemeMode.SYSTEM -> darkTheme; ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
     CompositionLocalProvider(LocalReducedMotion provides reducedMotion, LocalJourneyColors provides if (dark) JourneyColors.dark else JourneyColors.light) {
-        MaterialTheme(colorScheme = if (dark) DarkColorScheme else LightColorScheme, typography = Typography,
-            shapes = Shapes(small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(20.dp), large = RoundedCornerShape(20.dp)), content = content)
+        MaterialTheme(colorScheme = if (dark) DarkColorScheme else LightColorScheme, typography = Typography, shapes = NewMeShapes, content = content)
     }
 }
 
