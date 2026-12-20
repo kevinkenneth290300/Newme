@@ -20,7 +20,7 @@ internal val NewMeShapes = Shapes(small = RoundedCornerShape(10.dp), medium = Ro
 internal val DarkColorScheme = darkColorScheme(
     primary = Color(0xFFF98F3C), onPrimary = Color(0xFF1B1007),
     primaryContainer = Color(0xFF2B1D11), onPrimaryContainer = Color(0xFFFFD9B8),
-    secondary = Color(0xFFE4572E), onSecondary = Color(0xFF1B0A04),
+    secondary = Color(0xFFEE6B43), onSecondary = Color(0xFF1B0A04),
     secondaryContainer = Color(0xFF3A1B12), onSecondaryContainer = Color(0xFFFFDAD0),
     tertiary = Color(0xFF4FC0B4), onTertiary = Color(0xFF06201D),
     tertiaryContainer = Color(0xFF123530), onTertiaryContainer = Color(0xFFBDEFE7),

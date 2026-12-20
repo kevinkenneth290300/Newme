@@ -33,7 +33,7 @@ object JourneyContrast {
         // Dark: onSurfaceVariant also sits on the navigation bar and on the highest container.
         0xA9A28FL to 0x0B0E0DL, 0xA9A28FL to 0x2D3430L,
         // Dark: primary and secondary roles.
-        0x1B1007L to 0xF98F3CL, 0xF98F3CL to 0x101311L, 0xF98F3CL to 0x171B1AL, 0xFFD9B8L to 0x2B1D11L, 0x1B0A04L to 0xE4572EL,
+        0x1B1007L to 0xF98F3CL, 0xF98F3CL to 0x101311L, 0xF98F3CL to 0x171B1AL, 0xFFD9B8L to 0x2B1D11L, 0x1B0A04L to 0xEE6B43L,
         // Dark: roles derived from the palette. Old screens use tertiary as text and as a button colour.
         0x06201DL to 0x4FC0B4L, 0x4FC0B4L to 0x101311L, 0x4FC0B4L to 0x171B1AL, 0xBDEFE7L to 0x123530L, 0xFFDAD0L to 0x3A1B12L, 0xFFDAD6L to 0x5A1D18L,
         // Light.
@@ -45,7 +45,7 @@ object JourneyContrast {
     // 3:1 pairs for lines, borders and accents that carry meaning without text.
     val nonTextPairs = listOf(
         // Dark: outline on the surfaces it borders, secondary on the page.
-        0x7D857FL to 0x101311L, 0x7D857FL to 0x171B1AL, 0x7D857FL to 0x1E2321L, 0x7D857FL to 0x252B28L, 0xE4572EL to 0x101311L,
+        0x7D857FL to 0x101311L, 0x7D857FL to 0x171B1AL, 0x7D857FL to 0x1E2321L, 0x7D857FL to 0x252B28L, 0xEE6B43L to 0x101311L,
         // Light.
         0x857E6CL to 0xF4EFE4L, 0x857E6CL to 0xFBF8F0L, 0xB3320FL to 0xF4EFE4L)
 }

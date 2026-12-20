@@ -43,7 +43,7 @@ class ThemeTokensTest {
             Triple("outlineVariant", s.outlineVariant, "2A2F2C"), Triple("outline", s.outline, "7D857F"),
             Triple("onBackground", s.onBackground, "F1EADB"), Triple("onSurface", s.onSurface, "F1EADB"), Triple("onSurfaceVariant", s.onSurfaceVariant, "A9A28F"),
             Triple("primary", s.primary, "F98F3C"), Triple("onPrimary", s.onPrimary, "1B1007"), Triple("primaryContainer", s.primaryContainer, "2B1D11"),
-            Triple("onPrimaryContainer", s.onPrimaryContainer, "FFD9B8"), Triple("secondary", s.secondary, "E4572E"), Triple("onSecondary", s.onSecondary, "1B0A04"),
+            Triple("onPrimaryContainer", s.onPrimaryContainer, "FFD9B8"), Triple("secondary", s.secondary, "EE6B43"), Triple("onSecondary", s.onSecondary, "1B0A04"),
             Triple("error", s.error, "FFB4AB"), Triple("onError", s.onError, "690005"))
         val derived = listOf(
             Triple("surfaceContainerLow", s.surfaceContainerLow, "171B1A"), Triple("surfaceContainerHighest", s.surfaceContainerHighest, "2D3430"),
