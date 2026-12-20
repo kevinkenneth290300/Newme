@@ -1165,9 +1165,11 @@ the light look has not been seen on a phone.
 
 ## Merge To Main
 
-On 20 Dec 2026 every branch was pushed and merged into `main`. `main`, `release-v`
-and `origin/main` are now the same commit, `76f83bd`. `release-v` did not exist on
-origin before this; the other three branches were already pushed and unchanged.
+On 20 Dec 2026 every branch was pushed and merged into `main`, which was
+fast-forwarded to `76f83bd`, the commit the gates below ran on. Only docs commits
+(this record) sit on top of it, and `release-v` points to the same commit as `main`.
+`release-v` did not exist on origin before this; the other three branches were
+already pushed and unchanged.
 
 | Branch | Tip | Commits ahead of the old `main` | Tag (local) | Result |
 | --- | --- | ---: | --- | --- |
