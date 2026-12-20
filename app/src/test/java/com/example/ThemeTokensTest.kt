@@ -27,6 +27,13 @@ class ThemeTokensTest {
     private fun resId(style: androidx.compose.ui.text.TextStyle) =
         (style.fontFamily as FontListFontFamily).fonts.map { (it as ResourceFont).resId }
 
+    private fun assertRoles(theme: String, roles: List<Triple<String, Color, String>>) {
+        for ((name, color, hex) in roles) {
+            assertEquals("$name must be opaque", 0xFF, color.toArgb() ushr 24)
+            assertEquals("$theme $name", hex, "%06X".format(color.toArgb() and 0xFFFFFF))
+        }
+    }
+
     @Test
     fun `dark scheme is the approved palette`() {
         val s = DarkColorScheme
@@ -46,10 +53,30 @@ class ThemeTokensTest {
             Triple("tertiary", s.tertiary, "4FC0B4"), Triple("onTertiary", s.onTertiary, "06201D"), Triple("tertiaryContainer", s.tertiaryContainer, "123530"),
             Triple("onTertiaryContainer", s.onTertiaryContainer, "BDEFE7"), Triple("errorContainer", s.errorContainer, "5A1D18"), Triple("onErrorContainer", s.onErrorContainer, "FFDAD6"),
             Triple("inverseSurface", s.inverseSurface, "F1EADB"), Triple("inverseOnSurface", s.inverseOnSurface, "101311"), Triple("inversePrimary", s.inversePrimary, "B83B0A"))
-        for ((name, color, hex) in approved + derived) {
-            assertEquals("$name must be opaque", 0xFF, color.toArgb() ushr 24)
-            assertEquals("Dark $name", hex, "%06X".format(color.toArgb() and 0xFFFFFF))
-        }
+        assertRoles("Dark", approved + derived)
+        assertEquals(Color.Black, s.scrim)
+    }
+
+    @Test
+    fun `light scheme is the approved palette`() {
+        val s = LightColorScheme
+        val approved = listOf(
+            Triple("background", s.background, "F4EFE4"), Triple("surface", s.surface, "FBF8F0"), Triple("surfaceContainerLowest", s.surfaceContainerLowest, "FBF8F0"),
+            Triple("surfaceContainer", s.surfaceContainer, "EFE8DA"), Triple("surfaceContainerHigh", s.surfaceContainerHigh, "E8E0CF"),
+            Triple("outlineVariant", s.outlineVariant, "D8D0BE"), Triple("outline", s.outline, "857E6C"),
+            Triple("onBackground", s.onBackground, "1A1D1B"), Triple("onSurface", s.onSurface, "1A1D1B"), Triple("onSurfaceVariant", s.onSurfaceVariant, "5B574B"),
+            Triple("primary", s.primary, "B13B0B"), Triple("onPrimary", s.onPrimary, "FFFFFF"), Triple("primaryContainer", s.primaryContainer, "FBE3D2"),
+            Triple("onPrimaryContainer", s.onPrimaryContainer, "5A1E04"), Triple("secondary", s.secondary, "B3320F"), Triple("onSecondary", s.onSecondary, "FFFFFF"),
+            Triple("error", s.error, "BA1A1A"), Triple("onError", s.onError, "FFFFFF"))
+        val derived = listOf(
+            Triple("surfaceContainerLow", s.surfaceContainerLow, "F8F4EA"), Triple("surfaceContainerHighest", s.surfaceContainerHighest, "E0D8C4"),
+            Triple("surfaceVariant", s.surfaceVariant, "EFE8DA"), Triple("surfaceDim", s.surfaceDim, "E4DCCB"), Triple("surfaceBright", s.surfaceBright, "FBF8F0"),
+            Triple("surfaceTint", s.surfaceTint, "1A1D1B"),
+            Triple("secondaryContainer", s.secondaryContainer, "F8E1D6"), Triple("onSecondaryContainer", s.onSecondaryContainer, "5C1A08"),
+            Triple("tertiary", s.tertiary, "0B6A62"), Triple("onTertiary", s.onTertiary, "FFFFFF"), Triple("tertiaryContainer", s.tertiaryContainer, "CDEDE8"),
+            Triple("onTertiaryContainer", s.onTertiaryContainer, "063D38"), Triple("errorContainer", s.errorContainer, "FBE0DC"), Triple("onErrorContainer", s.onErrorContainer, "410002"),
+            Triple("inverseSurface", s.inverseSurface, "2A2D2B"), Triple("inverseOnSurface", s.inverseOnSurface, "F1EADB"), Triple("inversePrimary", s.inversePrimary, "F98F3C"))
+        assertRoles("Light", approved + derived)
         assertEquals(Color.Black, s.scrim)
     }
 

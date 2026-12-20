@@ -39,20 +39,25 @@ internal val DarkColorScheme = darkColorScheme(
 )
 
 internal val LightColorScheme = lightColorScheme(
-    primary = Color(0xFFC2410C), onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDFCE), onPrimaryContainer = Color(0xFF602000),
-    secondary = Color(0xFF0E7490), onSecondary = Color.White,
-    secondaryContainer = Color(0xFFD8F3F8), onSecondaryContainer = Color(0xFF003A48),
-    tertiary = Color(0xFFBE185D), onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFFDFEB), onTertiaryContainer = Color(0xFF66082F),
-    background = Color(0xFFFFF8F0), onBackground = Color(0xFF1F1A3D),
-    surface = Color.White, onSurface = Color(0xFF1F1A3D),
-    surfaceVariant = Color(0xFFFFEFE0), onSurfaceVariant = Color(0xFF5A5380),
-    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFFFF8F0),
-    surfaceContainer = Color(0xFFFFEFE0), surfaceContainerHigh = Color(0xFFFFE8D7),
-    surfaceContainerHighest = Color(0xFFF8E0D0),
-    outline = Color(0xFF80759A), outlineVariant = Color(0xFFE8D5C0),
-    error = Color(0xFFBA1A1A), onError = Color.White, errorContainer = Color(0xFFFFDAD6), onErrorContainer = Color(0xFF410002)
+    primary = Color(0xFFB13B0B), onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFFBE3D2), onPrimaryContainer = Color(0xFF5A1E04),
+    secondary = Color(0xFFB3320F), onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFF8E1D6), onSecondaryContainer = Color(0xFF5C1A08),
+    tertiary = Color(0xFF0B6A62), onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFCDEDE8), onTertiaryContainer = Color(0xFF063D38),
+    background = Color(0xFFF4EFE4), onBackground = Color(0xFF1A1D1B),
+    surface = Color(0xFFFBF8F0), onSurface = Color(0xFF1A1D1B),
+    surfaceVariant = Color(0xFFEFE8DA), onSurfaceVariant = Color(0xFF5B574B),
+    surfaceDim = Color(0xFFE4DCCB), surfaceBright = Color(0xFFFBF8F0),
+    // Neutral, as in the dark scheme, so that elevated bars do not turn orange.
+    surfaceTint = Color(0xFF1A1D1B),
+    surfaceContainerLowest = Color(0xFFFBF8F0), surfaceContainerLow = Color(0xFFF8F4EA),
+    surfaceContainer = Color(0xFFEFE8DA), surfaceContainerHigh = Color(0xFFE8E0CF),
+    surfaceContainerHighest = Color(0xFFE0D8C4),
+    outline = Color(0xFF857E6C), outlineVariant = Color(0xFFD8D0BE),
+    inverseSurface = Color(0xFF2A2D2B), inverseOnSurface = Color(0xFFF1EADB), inversePrimary = Color(0xFFF98F3C),
+    error = Color(0xFFBA1A1A), onError = Color(0xFFFFFFFF), errorContainer = Color(0xFFFBE0DC), onErrorContainer = Color(0xFF410002),
+    scrim = Color(0xFF000000)
 )
 
 @Composable
