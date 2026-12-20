@@ -680,13 +680,252 @@ BOARDS.push({id:6,cls:'g6',ac:'#f98f3c',name:'Dojo &times; Trail (the mix)',genr
    'Shape problem. Every screen shows a poster as a wide band cut from the middle (Moments 220 dp tall, onboarding 160 dp, Settings 120 dp, empty states 3:2). On a 360 dp phone only the middle 27 to 53 percent of a 4:5 painting is ever visible, and quest strips need their own shape (about 4.5:1). Both would need a rule change in docs/ART.md.',
    'Reference only. Your six sample images and these boards set the mood; nothing may be traced or shipped, and no image may contain text, logos or existing characters.'
   ]}});
+/* ===== Board 7: structure (areas as tabs) ===== */
+const S7={};
+S7.gear=(()=>{const n=8,R=9.4,r=7.3;let d='';for(let k=0;k<n;k++){const a=k*2*Math.PI/n;[[a-.2,r],[a-.11,R],[a+.11,R],[a+.2,r]].forEach((p,i)=>{d+=(k===0&&i===0?'M':'L')+f(12+p[1]*Math.cos(p[0]))+' '+f(12+p[1]*Math.sin(p[0]));});}return `<path d="${d}Z"/><circle cx="12" cy="12" r="2.8"/>`;})();
+Object.assign(IC,{
+ body:IC.gym,diet:IC.plan,gear:S7.gear,
+ mind:'<path d="M12 6c-2-1.6-5-2.1-8-2.1v13.2c3 0 6 .5 8 2.1 2-1.6 5-2.1 8-2.1V3.9c-3 0-6 .5-8 2.1zM12 6v13.2"/>',
+ user:'<circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/>',
+ drop:'<path d="M12 3l5.5 8.2a6.4 6.4 0 1 1-11 0z"/>',
+ chev:'<path d="M9 5l7 7-7 7"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ egg:'<path d="M12 3c-3.5 0-6 5-6 9.5A6 6 0 0 0 12 19a6 6 0 0 0 6-6.5C18 8 15.5 3 12 3z"/>',
+ pages:'<path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM8 4v13"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ x:'<path d="M6 6l12 12M18 6L6 18"/>',
+ camera:'<path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/>'
+});
+S7.portrait=(s=30)=>{const id=uid('pt');return `<svg width="${s}" height="${s}" viewBox="0 0 60 60" style="display:block"><defs><clipPath id="${id}"><circle cx="30" cy="30" r="30"/></clipPath><linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98f62"/><stop offset="1" stop-color="#7a4a2a"/></linearGradient></defs><g clip-path="url(#${id})"><rect width="60" height="60" fill="url(#${id}g)"/><circle cx="30" cy="25" r="10" fill="#e8c4a0"/><path d="M6 64c2-17 12-23 24-23s22 6 24 23z" fill="#2f3a4a"/><path d="M19.500 23c0-9 6-13.500 11-13.500s10.500 4 10.500 12.500c-3-5-7-6.500-10.500-6.500s-8 2-11 7.500z" fill="#2a1d16"/></g></svg>`;};
+S7.col={mom:'#7fa8e8',str:'#f2703a',hea:'#8ccb5e',wis:'#4fc0b4',bea:'#ee8fb0',mil:'#dbe3ec'};
+S7.shape={mom:'dia',str:'hex',hea:'shield',wis:'seal',bea:'sq',mil:'coin'};
+S7.plate=(fam,s=22,dash=false)=>{const c=S7.col[fam],P={hex:(()=>{const p=[];for(let k=0;k<6;k++){const a=-Math.PI/2+k*Math.PI/3;p.push(f(50+43*Math.cos(a))+','+f(50+43*Math.sin(a)));}return `<polygon points="${p.join(' ')}"/>`;})(),seal:'<circle cx="50" cy="50" r="43"/>',dia:'<polygon points="50,6 94,50 50,94 6,50"/>',shield:'<path d="M50 7L86 19V48C86 72 68 86 50 93C32 86 14 72 14 48V19Z"/>',sq:'<rect x="9" y="9" width="82" height="82" rx="26"/>',coin:(()=>{const p=[];for(let k=0;k<32;k++){const a=-Math.PI/2+k*Math.PI/16,r=k%2?40:43.5;p.push(f(50+r*Math.cos(a))+','+f(50+r*Math.sin(a)));}return `<polygon points="${p.join(' ')}"/>`;})()};return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" style="flex:none"><g fill="#1c2220" stroke="${c}" stroke-width="7" stroke-linejoin="round"${dash?' stroke-dasharray="12 9"':''}>${P[S7.shape[fam]]}</g></svg>`;};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.s7wrap{background:#0e1110;color:#f1eadb;padding:26px 32px 34px;max-width:1380px;margin:0 auto;font-family:"Segoe UI",system-ui,sans-serif}
+.s7wrap h2{margin:0 0 4px;font:900 27px "Segoe UI Black","Arial Black",sans-serif;letter-spacing:-.01em}
+.s7wrap h3{margin:24px 0 4px;font:800 17px "Segoe UI",sans-serif}
+.s7wrap .lead{margin:0 0 14px;color:#b9b3a1;font-size:13.5px;max-width:1000px;line-height:1.5}
+.s7wrap .lead b{color:#f1eadb}
+.s7bars{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:14px;margin:0 0 14px}
+.s7box{background:#171b1a;border:1px solid #2a2f2c;border-radius:14px;padding:12px 14px;font-size:12.5px;color:#d8d2c2;line-height:1.45}
+.s7box h4{margin:0 0 6px;font:800 13px "Segoe UI",sans-serif;color:#fff;display:flex;gap:8px;align-items:center}
+.s7box h4 svg{color:#f98f3c}
+.s7box p{margin:0 0 4px}
+.s7mini{display:flex;justify-content:space-between;align-items:center;background:#101311;border:1px solid #2a2f2c;border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.s7mini .av,.s7mini .gb{position:static}
+.s7mini .nv{flex:none;min-width:54px}
+.s7mini.bot{justify-content:space-around;background:#0b0e0d}
+.s7areas{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.s7area{background:#171b1a;border:1px solid #2a2f2c;border-radius:14px;padding:12px;font-size:12px;color:#d8d2c2}
+.s7area.ghost{border-style:dashed;background:transparent}
+.s7area h4{margin:0 0 8px;font:900 15px "Segoe UI Black","Arial Black",sans-serif;display:flex;gap:8px;align-items:center;color:#fff}
+.s7area h4 svg{color:#f98f3c}
+.s7pills{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px;min-height:24px}
+.s7pills span{font:700 10.5px "Segoe UI",sans-serif;padding:3px 9px;border-radius:999px;background:#f98f3c;color:#1b1007}
+.s7pills span.l{background:none;color:#a9a28f;border:1px dashed #5a625d}
+.s7pills span.n{background:none;color:#7d857f;border:0;padding-left:0}
+.s7area ul{margin:0 0 8px;padding-left:16px}
+.s7area li{margin-bottom:3px;line-height:1.4}
+.s7fam{display:flex;gap:6px 12px;flex-wrap:wrap;border-top:1px solid #2a2f2c;padding-top:8px;font-size:11px;color:#a9a28f}
+.s7fam span{display:flex;gap:5px;align-items:center}
+.s7grid{display:flex;flex-wrap:wrap;gap:30px 22px}
+.s7item{width:300px}
+.s7cap{padding:12px 4px 0}
+.s7cap b{display:block;font:800 14px "Segoe UI",sans-serif;color:#fff;margin-bottom:5px}
+.s7cap p{margin:7px 0 0;font-size:12px;color:#c9c3b3;line-height:1.45}
+.s7tag{display:inline-block;font:800 9.5px "Segoe UI",sans-serif;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 9px}
+.s7tag.s{background:#f98f3c;color:#1b1007}
+.s7tag.l{border:1px dashed #7d857f;color:#a9a28f}
+.s7tbl{width:100%;border-collapse:collapse;font-size:12px}
+.s7tbl th{text-align:left;color:#a9a28f;font-weight:600;padding:5px 10px 6px 0;border-bottom:1px solid #2a2f2c}
+.s7tbl td{padding:6px 10px 6px 0;border-bottom:1px solid #1d2220;color:#d8d2c2;vertical-align:top}
+.s7tbl td:first-child{color:#fff;font-weight:600}
+.s7tbl td.k{color:#f98f3c;font-weight:700;white-space:nowrap}
+.s7 .tb{position:absolute;top:28px;left:0;right:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;z-index:8}
+.s7 .tb.solid{background:linear-gradient(var(--bg) 70%,transparent)}
+.s7 .av{width:32px;height:32px;border-radius:50%;border:2px solid var(--accent);background:#1e2321;display:grid;place-items:center;color:var(--ink);box-shadow:0 0 0 3px rgba(16,19,17,.5)}
+.s7 .gb{width:32px;height:32px;display:grid;place-items:center;color:var(--ink);border-radius:50%;background:rgba(16,19,17,.5)}
+.s7 .wm{font:900 12.5px var(--fh);letter-spacing:.2em;color:var(--ink);text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.s7 .page{position:absolute;left:0;right:0;top:74px;bottom:58px;overflow:hidden}
+.s7 .page.nonav{bottom:0}
+.s7 .tt{display:flex;gap:6px;padding:2px 12px 8px;white-space:nowrap;overflow:hidden}
+.s7 .tt span{padding:6px 12px;border-radius:999px;font:700 11px var(--fb);color:var(--muted);border:1px solid var(--line);background:var(--card)}
+.s7 .tt span.on{background:var(--accent);color:var(--btnink);border-color:transparent}
+.s7 .tt span.later{border-style:dashed;background:none;opacity:.75}
+.s7 .tt i{font-style:normal;font-size:8.5px;border:1px solid currentColor;border-radius:4px;padding:0 3px;margin-left:3px}
+.s7 .sec{display:flex;justify-content:space-between;align-items:center;margin:8px 14px 6px;font:700 9.5px var(--fb);letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.s7 .sec b{color:var(--muted);font-weight:600;letter-spacing:.02em;text-transform:none;font-size:10px}
+.s7 .c7{margin:0 12px 8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;position:relative}
+.s7 .c7 h5{margin:0 0 4px;font:900 13px var(--fh);letter-spacing:0}
+.s7 .c7 small{color:var(--muted);font:600 10px var(--fb)}
+.s7 .tod{margin:0 14px 8px;display:flex;align-items:center;gap:6px;font:600 11px var(--fb);color:var(--muted)}
+.s7 .tod svg{color:var(--accent);flex:none}
+.s7 .tod em{margin-left:auto;font-style:normal;font-size:8.5px;border:1px dashed #49524d;border-radius:5px;padding:0 4px;color:#7d857f;white-space:nowrap}
+.s7 .q .qm .ar{font-weight:800;letter-spacing:.08em}
+.s7 .q .ck.lk{border-color:transparent;background:none;color:var(--accent)}
+.s7 .q.ghost{background:transparent;border:1px dashed #49524d;height:56px}
+.s7 .q.ghost::after{display:none}
+.s7 .q.ghost .ck.lk{color:#7d857f}
+.s7 .hs{font:600 11px var(--fb);color:#efe8d6;margin-top:3px;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+.s7 .th{position:relative;width:42px;height:42px;border-radius:10px;overflow:hidden;flex:none}
+.s7 .th svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.s7 .r7{display:flex;align-items:center;gap:10px;margin:0 12px 6px;padding:5px 10px 5px 5px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.s7 .r7 .t{flex:1;min-width:0}
+.s7 .r7 .t b{display:block;font:800 12.5px var(--fh);letter-spacing:0}
+.s7 .r7 .t span{font:600 9.5px var(--fb);color:var(--muted)}
+.s7 .r7 .k2{width:24px;height:24px;border-radius:8px;border:2px solid var(--ckline);display:grid;place-items:center;color:transparent;flex:none}
+.s7 .r7.done .k2{background:var(--accent);border-color:var(--accent);color:var(--btnink)}
+.s7 .r7.done .t b{color:var(--muted);text-decoration:line-through;text-decoration-color:#6b726d}
+.s7 .b7{display:inline-flex;align-items:center;gap:5px;background:var(--accent);color:var(--btnink);font:800 11px var(--fb);border-radius:11px;padding:7px 12px}
+.s7 .b7.o{background:none;color:var(--ink);border:1px solid var(--line)}
+.s7 .row2{display:flex;gap:6px;align-items:center}
+.s7 .bar7{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.s7 .bar7 i{display:block;height:100%;background:var(--accent)}
+.s7 .dots{display:flex;gap:3px}
+.s7 .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.s7 .dots i.on{background:var(--accent)}
+.s7 .full svg.scene{position:absolute;inset:0;width:100%;height:100%}
+.s7 .famrow{display:flex;align-items:center;gap:9px;margin:0 12px 6px;padding:6px 10px;background:var(--card);border:1px solid var(--line);border-radius:12px;font:700 11.5px var(--fb)}
+.s7 .famrow b{flex:1}
+.s7 .famrow span{color:var(--muted);font:600 10.5px var(--fb)}
+.s7 .linkrow{display:flex;align-items:center;justify-content:space-between;margin:0 12px 6px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;font:700 11.5px var(--fb)}
+.s7 .linkrow svg{color:var(--muted)}
+.s7 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 12px 8px}
+.s7 .stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 4px;text-align:center}
+.s7 .stats b{display:block;font:900 17px var(--fh)}
+.s7 .stats span{font:600 8.5px var(--fb);color:var(--muted);letter-spacing:.04em}
+.s7 .nv.ghost{opacity:.5}
+.s7 .nv.ghost span{border-bottom:1px dashed var(--muted)}
+.s7 .wk{display:grid;grid-template-columns:34px repeat(7,1fr);gap:4px 3px;align-items:center;font:700 9px var(--fb);color:var(--muted);margin:0 12px 8px}
+.s7 .wk .d{text-align:center}
+.s7 .wk .d.t{color:var(--accent)}
+.s7 .wk i{height:16px;border-radius:5px;background:var(--line)}
+.s7 .wk i.on{background:var(--accent)}
+.s7 .wk i.dash{background:none;border:1px dashed #49524d}
+.s7 .chiprow{display:flex;gap:5px;margin:0 12px 8px}
+.s7 .chiprow span{flex:1;text-align:center;padding:6px 0;border-radius:10px;background:var(--card);border:1px solid var(--line);font:700 10.5px var(--fb);color:var(--muted)}
+.s7 .chiprow span.on{background:var(--accent);color:var(--btnink);border-color:transparent}
+.s7 .chiprow span.t{border-color:var(--accent);color:var(--ink)}
+.s7 .chiprow span.rest{opacity:.55}
+.s7 .note7{margin:0 14px 8px;font:600 10px var(--fb);color:var(--muted);line-height:1.35}
+</style>`);
+S7.tbar=(o={})=>{const l=o.back?`<span class="gb">${ico('back',20,2)}</span>`:`<span class="av">${S7.portrait(28)}</span>`,r=o.back?'<span class="gb"></span>':`<span class="gb">${ico('gear',19,1.7)}</span>`;return `<div class="tb${o.solid?' solid':''}">${l}<span class="wm">${o.title||'NEWME'}</span>${r}</div>`;};
+S7.N=[['today','Today'],['routines','Routines'],['body','Body'],['diet','Diet']];
+S7.nav=(on,mind)=>`<div class="nav">${S7.N.map(([i,l])=>`<div class="nv${i===on?' on':''}">${ico(i,20,1.8)}<span>${l}</span></div>`).join('')}${mind?`<div class="nv${mind==='on'?' on':' ghost'}">${ico('mind',20,1.8)}<span>Mind</span></div>`:''}</div>`;
+S7.tt=(a,on)=>`<div class="tt">${a.map(x=>{const later=Array.isArray(x),l=later?x[0]:x;return `<span class="${l===on?'on':''}${later?' later':''}">${l}${later?'<i>L</i>':''}</span>`;}).join('')}</div>`;
+S7.sec=(t,r='')=>`<div class="sec"><span>${t}</span><b>${r}</b></div>`;
+S7.tod=(i,t)=>`<div class="tod">${ico(i,13,2)}<span>${t}</span><em>your wording</em></div>`;
+S7.q=(scene,t,area,col,meta,st)=>`<div class="q${st==='done'?' done':''}">${scene}<div class="qin"><div class="qt">${t}</div><div class="qm"><span class="ar" style="color:${col}">${area}</span><span>${meta}</span></div></div><div class="ck${st==='link'?' lk':''}">${ico(st==='link'?'chev':'check',16,2.6)}</div></div>`;
+S7.g=(t,area,col,meta)=>`<div class="q ghost"><div class="qin"><div class="qt" style="opacity:.85">${t}</div><div class="qm"><span class="ar" style="color:${col}">${area}</span><span>${meta}</span></div></div><div class="ck lk">${ico('lock',14,2)}</div></div>`;
+S7.r=(scene,t,meta,done)=>`<div class="r7${done?' done':''}"><div class="th">${scene}</div><div class="t"><b>${t}</b><span>${meta}</span></div><div class="k2">${ico('check',14,3)}</div></div>`;
+S7.phone=inner=>`<div class="phone"><div class="screen g6 s7">${sbar}${inner}</div></div>`;
+S7.item=(ph,title,tag,sub)=>`<div class="s7item">${ph}<div class="s7cap"><b>${title}</b><span class="s7tag ${tag==='L'?'l':'s'}">${tag==='L'?'L &middot; areas release':'S &middot; structure release'}</span><p>${sub}</p></div></div>`;
+S7.head=(extra='')=>`<div class="sec" style="margin-top:0"><span style="font:900 18px var(--fh);letter-spacing:0;color:var(--ink);text-transform:none">Routines</span><span class="b7 o" style="padding:5px 10px">Manage</span></div>`;
+S7.avatar=()=>`<svg viewBox="0 0 78 112" width="78" height="112" style="position:absolute;inset:0"><defs><radialGradient id="avg7" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ff9a4a" stop-opacity=".35"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient></defs><ellipse cx="39" cy="62" rx="38" ry="52" fill="url(#avg7)"/><g fill="#d9a47e" stroke="#2a1c14" stroke-width="1.4" stroke-linejoin="round"><ellipse cx="39" cy="20" rx="8" ry="9"/><path d="M33 28h12v6q-6 3-12 0z"/><path d="M22 40q4-8 17-8t17 8l-3 24-6 2-2 22H33l-2-22-6-2z"/><path d="M21 42l-5 26M57 42l5 26" fill="none" stroke-width="5.5" stroke-linecap="round"/></g><path d="M28 70h22l2 36H44l-5-20-5 20H26z" fill="#2b3140" stroke="#2a1c14" stroke-width="1.4"/><path d="M31 11q8-9 16 0q-1-4-8-4t-8 4z" fill="#15171f"/></svg>`;
+S7.splashScene=()=>{const s=new Sc(320,660);
+ s.rect(0,0,320,660,s.lg([[0,'#050a14'],[.5,'#0d2033'],[.8,'#1b3b4b'],[1,'#24505a']]));
+ s.stars(80,21,0,300);
+ s.glow(236,120,80,'#cfe1ff',.28);s.circ(236,122,9,'#f1eedf');
+ s.ridge(430,-34,71,'#0c1c28',{peaks:true,jag:3});
+ s.glow(150,505,130,'#ff8a3d',.32);
+ s.ridge(480,-24,72,'#07121a',{peaks:true,jag:2});
+ s.ridge(530,-12,73,'#050c12',{peaks:true,jag:2});
+ s.rect(0,575,320,90,'#050c12');
+ return s.svg({grain:.12,vig:.6});};
+S7.splash=()=>S7.phone(`<div class="full" style="position:absolute;inset:0">${S7.splashScene()}</div><div style="position:absolute;left:0;right:0;top:218px;text-align:center"><div style="font:900 34px var(--fh);letter-spacing:.24em;padding-left:.24em;color:#f1eadb;text-shadow:0 2px 18px rgba(0,0,0,.6)">NEWME</div><div style="width:34px;height:3px;background:var(--accent);margin:14px auto 12px;border-radius:2px"></div><div style="font:700 10.5px var(--fb);letter-spacing:.2em;color:#e9e3d0;text-shadow:0 1px 8px rgba(0,0,0,.7)">DAY 354 OF 365</div></div><div style="position:absolute;left:90px;right:90px;bottom:52px;height:3px;border-radius:3px;background:rgba(241,234,219,.18);overflow:hidden"><i style="display:block;width:64%;height:100%;background:var(--accent)"></i></div>`);
+S7.today=()=>S7.phone(`<div class="hero" style="height:132px">${S5.chapter()}<div class="in" style="bottom:10px"><div class="eyebrow">CHAPTER 2026 &middot; DAY 354 OF 365</div><div class="hcopy" style="font-size:21px">Good afternoon.</div><div class="hs">11 days left in 2026</div></div></div>${S7.tbar({})}<div class="chips" style="margin-top:-2px"><span class="chip">${ico('flame',13,2.2)}12</span><span class="chip">${ico('shield',13,2.2)}3</span><span class="chip">${ico('star',13,2.2)}74</span><span class="xpbar"><i></i></span><span class="chip lv2">LV 2</span></div>${S7.tod('sun','Keep water ahead of the heat.')}${S7.sec('Due today','&lsaquo; Sun 20 Dec &rsaquo;')}${S7.q(S1.focus(),'Morning stretch','ROUTINE','#7fa8e8','done &middot; +10 XP','done')}${S7.q(S1.run(),'Push day','BODY','#f2703a','planned workout','link')}${S7.q(S1.meal(),'Dinner: dal, rice, curd','DIET','#8ccb5e','planned for 20:00','link')}${S7.g('Night routine','SKINCARE','#ee8fb0','arrives with the areas release')}<div class="chiprow" style="margin-top:6px"><span>${ico('drop',12,2)} Water</span><span>${ico('egg',12,2)} Protein</span><span>${ico('moon',12,2)} Sleep</span><span>${ico('gym',12,2)} Move</span></div>${S7.nav('today')}`);
+S7.routT=()=>S7.phone(`${S7.tbar({solid:1})}<div class="page">${S7.head()}${S7.tt(['Today','Weekly','Monthly'],'Today')}${S7.sec('Morning','1 of 2')}${S7.r(S1.focus(),'Stretch 5 min','Daily &middot; +10 XP',1)}${S7.r(S1.focus(),'Plan the day','Weekdays &middot; +10 XP',0)}${S7.sec('Leaving home','0 of 1')}${S7.r(S1.run(),'Keys, phone, wallet','Daily &middot; +10 XP',0)}${S7.sec('After work','0 of 1')}${S7.r(S1.focus(),'Tidy the desk','Weekdays &middot; +10 XP',0)}${S7.sec('Before sleep','0 of 1')}${S7.r(S1.sleep(),'Wind-down, no screens','Daily &middot; +10 XP',0)}</div>${S7.nav('routines')}`);
+S7.wr=(t,meta,days,done)=>`<div class="wr"><b>${t}</b><div class="days">${['M','T','W','T','F','S','S'].map((d,i)=>`<i class="${days.includes(i)?(done.includes(i)?'on':'due'):'off'}${i===6&&days.includes(6)?' t':''}">${done.includes(i)?ico('check',11,3):''}</i>`).join('')}</div><small>${meta}</small></div>`;
+S7.routW=()=>S7.phone(`${S7.tbar({solid:1})}<div class="page">${S7.head()}${S7.tt(['Today','Weekly','Monthly'],'Weekly')}${S7.sec('This week','5 of 8 done')}<div class="wh">${['M','T','W','T','F','S','S'].map(d=>`<span>${d}</span>`).join('')}</div>${S7.wr('Plan the day','Weekdays',[0,1,2,3,4],[0,1,2,4])}${S7.wr('Long walk','Saturday',[5],[5])}${S7.wr('Laundry','Sunday &middot; due today',[6],[])}${S7.wr('Plan the week','Sunday &middot; due today',[6],[])}<div class="note7">Daily routines stay on the Today tab. Monthly lists the routines you set for a day of the month.</div></div>${S7.nav('routines')}`);
+S7.gym=()=>S7.phone(`${S7.tbar({solid:1})}<div class="page">${S7.tt(['Gym','Sleep',['Skincare']],'Gym')}${S7.tod('sun','Warm up before you lift.')}<div class="q" style="height:98px">${S1.run()}<div class="qin" style="gap:6px"><div class="qm"><span class="ar" style="color:#f2703a">TODAY</span></div><div class="qt" style="font-size:19px">Push day</div><div><span class="b7" style="padding:5px 11px">Start session</span></div></div></div><div class="chiprow">${['M','T','W','T','F','S','S'].map((d,i)=>`<span class="${i===6?'t':''}${[2,5].includes(i)?' rest':''}">${d}</span>`).join('')}</div>${S7.sec('Activity','moved from Today')}<div class="c7"><div class="row2" style="justify-content:space-between"><div><h5>Track an activity</h5><small>Walk, run, ride and more</small></div><span class="b7">Start</span></div><div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px;font:600 11px var(--fb);display:flex;justify-content:space-between;align-items:center"><span>Walk &middot; 30 min &middot; added by hand</span><span style="color:var(--muted)">${ico('x',13,2)}</span></div></div>${S7.sec('Cardio','')}<div class="c7" style="display:flex;justify-content:space-between;align-items:center"><span style="font:700 12px var(--fb)">Cardio &middot; 20 min logged</span><span class="b7 o">Log more</span></div><div class="famrow">${S7.plate('str',22)}<b>Strength</b><span>1 of 6 badges</span></div></div>${S7.nav('body')}`);
+S7.sleep=()=>S7.phone(`${S7.tbar({solid:1})}<div class="page">${S7.tt(['Gym','Sleep',['Skincare']],'Sleep')}${S7.tod('moon','Lights out by 22:30.')}<div class="q" style="height:92px">${S1.sleep()}<div class="qin" style="gap:5px"><div class="qm"><span class="ar" style="color:#8ccb5e">LAST NIGHT</span></div><div class="qt" style="font-size:21px">7 h 20 min</div><div class="qm"><span>23:10 &rarr; 06:30</span><span>quality 4/5</span></div></div></div>${S7.sec('Last 7 nights','goal 8 h')}<div class="c7" style="padding:10px 12px 8px"><div style="display:flex;gap:6px;align-items:flex-end;height:64px;position:relative">${[6.5,7.2,5.8,7.5,8,7.3,0].map(h=>`<i style="flex:1;border-radius:5px 5px 2px 2px;height:${Math.max(4,h*7.5)}px;background:${h>=7?'var(--accent)':'#5a625d'};${h===0?'opacity:.25':''}"></i>`).join('')}<span style="position:absolute;left:0;right:0;bottom:60px;border-top:1px dashed #7d857f"></span></div><div style="display:flex;gap:6px;margin-top:5px;font:700 8.5px var(--fb);color:var(--muted)">${['M','T','W','T','F','S','S'].map(d=>`<span style="flex:1;text-align:center">${d}</span>`).join('')}</div></div>${S7.sec('Log sleep','moved from the quick-log sheet')}<div class="c7"><div class="row2"><div style="flex:1"><small>Bedtime</small><h5>23:10</h5></div><div style="flex:1"><small>Wake</small><h5>06:30</h5></div><div style="flex:1"><small>Quality</small><div class="dots" style="margin-top:6px">${[1,1,1,1,0].map(o=>`<i class="${o?'on':''}"></i>`).join('')}</div></div></div><div style="margin-top:8px"><span class="b7">Save</span></div></div><div class="famrow">${S7.plate('hea',22)}<b>Sleep Champion</b><span>4 of 7 nights</span></div></div>${S7.nav('body')}`);
+S7.diet=()=>S7.phone(`${S7.tbar({solid:1})}<div class="page">${S7.tt(['Log','Meals','Prep','Supplements',['Week']],'Log')}${S7.tod('sun','A glass before the next meal.')}<div class="c7"><div class="row2" style="justify-content:space-between"><div class="row2">${ico('drop',18,2)}<h5 style="margin:0">Water</h5></div><small>1.5 of 3.0 L</small></div><div class="bar7"><i style="width:50%"></i></div><div class="row2"><span class="b7 o" style="padding:7px 9px">+250ml</span><span class="b7 o" style="padding:7px 9px">+500ml</span><span class="b7 o" style="padding:7px 9px">+1 L</span><span class="b7 o" style="padding:7px 9px">Custom</span></div></div><div class="c7"><div class="row2" style="justify-content:space-between"><div class="row2">${ico('egg',18,2)}<h5 style="margin:0">Protein</h5></div><small>62 of 120 g</small></div><div class="bar7"><i style="width:52%"></i></div><div class="row2" style="justify-content:space-between"><small>1,420 kcal logged</small><span class="b7">Log food</span></div></div>${S7.sec('Meals today','from your plan')}${S7.r(S1.meal(),'Breakfast','Oats, eggs &middot; logged',1)}${S7.r(S1.meal(),'Lunch','Rice, dal, chicken &middot; logged',1)}${S7.r(S1.meal(),'Dinner','Dal, rice, curd &middot; 20:00',0)}</div>${S7.nav('diet')}`);
+S7.profile=()=>S7.phone(`${S7.tbar({back:1,solid:1,title:'PROFILE'})}<div class="page nonav"><div style="display:flex;gap:14px;margin:0 14px 10px;align-items:center"><div style="position:relative;width:88px;height:88px;flex:none"><div style="width:88px;height:88px;border-radius:50%;border:3px solid var(--accent);overflow:hidden">${S7.portrait(82)}</div><span style="position:absolute;right:-2px;bottom:-2px;width:27px;height:27px;border-radius:50%;background:var(--accent);color:var(--btnink);display:grid;place-items:center;border:2px solid var(--bg)">${ico('camera',14,2.2)}</span></div><div style="flex:1"><div style="font:900 21px/1.1 var(--fh)">Alex</div><div class="row2" style="margin-top:7px"><span class="chip lv2">LV 2</span><span style="font:700 11px var(--fb)">Challenger</span></div><div class="hs" style="color:var(--muted)">Tap the photo to change it</div></div></div><div style="margin:0 14px 8px"><div class="eyebrow">CHAPTER 2026</div><div style="font:900 30px/1 var(--fh);margin-top:4px;white-space:nowrap">DAY 354<span style="font-size:12px;color:var(--muted)"> / 365</span></div><div class="hs" style="color:var(--muted)">11 days left in 2026</div></div><div class="stats"><div><b>12</b><span>STREAK</span></div><div><b>21</b><span>LONGEST</span></div><div><b>48</b><span>GOAL DAYS</span></div><div><b>3</b><span>RECOVERY</span></div></div>${S7.sec('Badges','7 of 24')}${[['str','Strength','1 of 6'],['hea','Health','1 of 4'],['wis','Wisdom','1 of 1'],['mom','Momentum','3 of 11'],['bea','Beauty','arrives with Skincare'],['mil','Milestones','1 of 2']].map(([k,n,c])=>`<div class="famrow">${S7.plate(k,22,k==='bea')}<b>${n}</b><span>${c}</span></div>`).join('')}<div class="chiprow" style="margin-top:8px"><span>Calendar</span><span>Weight</span><span>Measurements</span></div></div>`);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.s7 .wr{margin:0 12px 8px;padding:8px 10px 7px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.s7 .wr b{display:block;font:800 12.5px var(--fh);margin-bottom:6px}
+.s7 .wr .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.s7 .wr .days i{height:20px;border-radius:6px;border:1px solid transparent;display:grid;place-items:center;font:700 9px var(--fb);color:var(--muted);font-style:normal}
+.s7 .wr .days i.on{background:var(--accent);color:var(--btnink)}
+.s7 .wr .days i.due{border-color:#5a625d}
+.s7 .wr .days i.off::after{content:"";width:3px;height:3px;border-radius:50%;background:#3a423f}
+.s7 .wr .days i.t{box-shadow:0 0 0 2px var(--ink)}
+.s7 .wr small{display:block;margin-top:6px;color:var(--muted);font:600 9.5px var(--fb)}
+.s7 .wh{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 22px 3px;font:700 9px var(--fb);color:var(--muted);text-align:center}
+.s7 .wh span:last-child{color:var(--accent)}
+.s7box ol{margin:0;padding-left:18px}
+.s7box ol li{margin-bottom:7px}
+.s7box ol li b{color:#fff}
+.s7box ol li em{color:#f98f3c;font-style:normal;font-weight:700}
+</style>`);
+S7.skin=()=>S7.phone(`${S7.tbar({solid:1})}<div class="page">${S7.tt(['Gym','Sleep','Skincare'],'Skincare')}${S7.tod('moon','Cleanse, then your night step.')}${S7.sec('This week','Mon to Sun')}<div class="wk" style="grid-template-columns:62px repeat(7,1fr)"><span></span>${['M','T','W','T','F','S','S'].map((d,i)=>`<span class="d${i===6?' t':''}">${d}</span>`).join('')}${[['Morning',[1,1,1,1,1,1,1]],['Leaving home',[1,1,1,1,1,0,0]],['After work',[0,0,0,0,0,0,0]],['Before sleep',[1,0,1,0,1,0,1]]].map(([n,r])=>`<span style="font:700 8.5px var(--fb);color:var(--ink)">${n}</span>${r.map(v=>`<i class="${v?'on':'dash'}"></i>`).join('')}`).join('')}</div>${S7.sec('Monday','tap a day to edit')}<div class="c7"><small>MORNING</small><div style="font:700 12px var(--fb);margin:3px 0 9px">Cleanser &middot; Vitamin C &middot; Sunscreen</div><small>BEFORE SLEEP</small><div style="font:700 12px var(--fb);margin-top:3px">Cleanser &middot; Retinol</div></div><div class="famrow">${S7.plate('bea',22)}<b>Beauty</b><span>its badges start here</span></div><div class="note7">Rows are the four time-of-day groups the app already has. Say if you would rather have Morning, Afternoon, Evening and Night.</div></div>${S7.nav('body')}`);
+S7.week=()=>S7.phone(`${S7.tbar({solid:1})}<div class="page">${S7.tt(['Meals','Prep','Supplements','Week'],'Week')}${S7.tod('sun','Monday prep starts tonight.')}<div class="chiprow">${['M','T','W','T','F','S','S'].map((d,i)=>`<span class="${i===0?'on':''}${i===6?' t':''}">${d}</span>`).join('')}</div>${S7.sec('Monday','repeats every week')}${[['Morning','Oats, eggs'],['Lunch','Rice, dal, chicken'],['Pre-workout','Banana'],['Post-workout','Protein shake'],['Dinner','Roti, paneer, salad']].map(([a,b])=>`<div class="r7" style="padding:7px 10px"><div class="t"><b>${b}</b><span>${a}</span></div>${ico('chev',14,2)}</div>`).join('')}<div class="c7"><div class="row2" style="justify-content:space-between"><span style="font:700 11.5px var(--fb)">Off day (no plan)</span><span style="width:34px;height:20px;border-radius:12px;background:var(--line);position:relative;display:block"><i style="position:absolute;left:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#a9a28f"></i></span></div></div></div>${S7.nav('diet')}`);
+S7.mind=()=>S7.phone(`${S7.tbar({solid:1})}<div class="page">${S7.tt(['Reading','Hobbies'],'Reading')}${S7.tod('moon','Ten quiet pages before sleep.')}<div class="c7" style="display:flex;gap:12px"><div style="width:60px;height:88px;border-radius:6px;background:linear-gradient(160deg,#1c3a4a,#0e2230);border:1px solid #2f4a57;flex:none;position:relative"><i style="position:absolute;left:8px;right:8px;top:14px;height:3px;background:#4fc0b4;border-radius:2px"></i><i style="position:absolute;left:8px;right:20px;top:22px;height:3px;background:#2f4a57;border-radius:2px"></i></div><div style="flex:1"><small>NOW READING</small><h5 style="font-size:15px;margin:3px 0 2px">Meditations</h5><small>Marcus Aurelius</small><div class="bar7" style="margin-top:10px"><i style="width:33%;background:#4fc0b4"></i></div><small>page 84 of 254</small></div></div>${S7.sec('Today','5 days in a row')}<div class="c7"><div class="row2" style="justify-content:space-between"><div><small>Pages read today</small><h5 style="font-size:20px">20</h5></div><div class="row2"><span class="b7 o">&minus;</span><span class="b7 o">+</span><span class="b7">Save</span></div></div></div><div class="famrow">${S7.plate('wis',22)}<b>Wisdom</b><span>reading badges start here</span></div><div class="note7">Logging pages does not tick the reading routine. You tap that yourself.</div></div>${S7.nav('none','on')}`);
+S7.areas=[
+ {n:'Today',i:'today',pills:[],pts:['The day\'s agenda from every area','Routines tick right here','Workout and meals open their tab','Quick-log row: water, protein, sleep, move'],fam:[['mom','Momentum']]},
+ {n:'Routines',i:'routines',pills:['Today','Weekly','Monthly'],pts:['Today: grouped by time of day, as now','Weekly: a Mon to Sun strip','Monthly: by day of the month','"All" becomes a Manage button'],fam:[['mom','Momentum']]},
+ {n:'Body',i:'body',pills:['Gym','Sleep',['Skincare']],pts:['Gym: plan, session, cardio, activity tracking','Sleep: bedtime, wake time, quality, last 7 nights','Skincare: Mon to Sun by time of day'],fam:[['str','Strength'],['hea','Health (sleep)'],['bea','Beauty (skincare)']]},
+ {n:'Diet',i:'diet',pills:['Log','Meals','Prep','Supplements',['Week']],pts:['Log: water, protein, calories, meals today','Meals, Prep, Supplements: the Plan screens, unchanged','Week: a Mon to Sun plan'],fam:[['hea','Health']]},
+ {n:'Mind',i:'mind',ghost:1,pills:[['Reading'],['Hobbies']],pts:['Book list and pages read','Hobby sessions','Arrives with the areas release, with its own tab'],fam:[['wis','Wisdom']]}
+];
+S7.mapHTML=()=>`<div class="s7wrap g6 s7"><h2>Structure board: areas as tabs</h2><p class="lead">What you asked for on 20 Dec, drawn in the look you chose (Dojo &times; Trail). <b>S</b> is the structure release: it only moves and regroups what the app already has, with no new data. <b>L</b> is the areas release that follows it and adds Skincare, Reading and hobbies, and the Mon to Sun diet plan. Names, numbers and meals are made-up examples.</p><div class="s7bars"><div class="s7box"><h4>${ico('user',18,1.8)} Top left: Profile</h4><div class="s7mini"><span class="av">${S7.portrait(28)}</span><span class="wm">NEWME</span><span class="gb">${ico('gear',19,1.7)}</span></div><p>Your own photo opens <b>Profile</b>: everything that was the Progress tab (stats, calendar, badges, weight, measurements).</p></div><div class="s7box"><h4>${ico('routines',18,1.8)} Bottom bar: four areas now, Mind later</h4><div class="s7mini bot">${S7.N.map(([i,l],k)=>`<div class="nv${k===0?' on':''}">${ico(i,20,1.8)}<span>${l}</span></div>`).join('')}<div class="nv ghost">${ico('mind',20,1.8)}<span>Mind</span></div></div><p>Each area has its own top tabs. An area you switched off keeps its tab and shows a "Turn on" button, so a tab never disappears without telling you.</p></div><div class="s7box"><h4>${ico('gear',18,1.7)} Top right: Settings</h4><p>The gear opens Settings: reminders, backup, privacy and which areas are on. The same ten pages as today.</p></div></div><div class="s7areas">${S7.areas.map(a=>`<div class="s7area${a.ghost?' ghost':''}"><h4>${ico(a.i,20,1.8)}${a.n}</h4><div class="s7pills">${a.pills.length?a.pills.map(p=>Array.isArray(p)?`<span class="l">${p[0]} &middot; L</span>`:`<span>${p}</span>`).join(''):'<span class="n">no top tabs</span>'}</div><ul>${a.pts.map(t=>`<li>${t}</li>`).join('')}</ul><div class="s7fam">${a.fam.map(([k,n])=>`<span>${S7.plate(k,18,k==='bea')}${n}</span>`).join('')}</div></div>`).join('')}</div><p class="lead" style="margin:12px 0 0">Solid pills ship in S. Dashed pills (marked L) arrive in the areas release. Every tab also gets one line that changes with the time of day (morning, afternoon, evening, night): I build the slot, you write the wording.</p></div>`;
+S7.moves=[
+ ['Water, with the custom amount','Today: Details and quick tiles','Diet &rsaquo; Log (Today keeps a shortcut)'],
+ ['Protein, calories, meal logs','Today: Details and quick tiles','Diet &rsaquo; Log (Today keeps a shortcut)'],
+ ['Meals, Meal prep, Supplements','Plan tab','Diet &rsaquo; Meals, Prep, Supplements (same screens)'],
+ ['Gym plan, session, exercises, cardio','Gym tab','Body &rsaquo; Gym (same screen)'],
+ ['Activity tracking and manual sessions (with remove)','Today: Details','Body &rsaquo; Gym &rsaquo; Activity'],
+ ['Bedtime, wake time, quality','Quick-log sheet','Body &rsaquo; Sleep (Today keeps a shortcut)'],
+ ['Daily check-in and mood','Today: Details','Stays on Today, as a card'],
+ ['Discipline score and its breakdown','Today: Details','Stays on Today'],
+ ['"Rough day" and "I\'m falling off"','Today','Stays on Today'],
+ ['Ask New Me (the coach)','Today','Stays on Today'],
+ ['Routines: Today, This week, All','Routines chips','Today, Weekly, Monthly tabs. "All" becomes Manage'],
+ ['Checklist tasks (all of them)','Today shows the first 5; Details has the rest','Today agenda, every one reachable'],
+ ['Progress: stats, calendar, badges, weight, measurements','Progress tab','Profile, from the avatar chip'],
+ ['Settings, ten pages','Profile icon','Gear icon, same pages'],
+ ['The "DAY 040" counter from your start date','Hidden inside Today: Details','Today and Profile: Day 354 of 365 (calendar year)']
+];
+S7.ask=[
+ ['Bottom bar','Four tabs now (Today, Routines, Body, Diet). Mind joins as a fifth tab with the areas release.'],
+ ['Dates','The date arrows stay on Today. Body and Diet show "Viewing Fri 18 Dec &middot; Back to today" whenever you are not on today. Routines always shows the real day.'],
+ ['Today','Routines tick on Today; workout and meals open their tab.'],
+ ['Areas switched off','Their tab stays, with a "Turn on" button. Setup starts with every area ticked except the cycle module.'],
+ ['Skincare rows','Morning, Leaving home, After work, Before sleep.'],
+ ['Loading screen','Night scene, NEWME, "Day 354 of 365"; it closes when your data is ready.'],
+ ['Badges','Five families plus milestones, with the glyph chosen by family and tier.'],
+ ['Profile photo','A photo you pick from your gallery replaces the drawn avatar in the top-left chip and on Profile. It stays on the phone and is not in the backup.']
+];
+S7.render=part=>{
+ const A=S7.mapHTML();
+ const B=`<div class="s7wrap g6 s7"><h2>Screens in the structure release (S)</h2><p class="lead">Built only from data the app already has. Pieces that exist today are moved, not rewritten. Dashed items (the Skincare row and tab, the Week tab) are previews of L: they do not appear in S.</p><div class="s7grid">${[
+  S7.item(S7.splash(),'Loading','S','Dark from the first frame, so no white flash. No plant picture. It closes when your data is ready instead of after a fixed 1.2 seconds.'),
+  S7.item(S7.today(),'Today','S','The agenda from every area. Routines tick here; workout and meals open their tab (&rsaquo;). The dashed row previews Skincare (L) and is not in S. The date arrows stay, to fix a past day.'),
+  S7.item(S7.routT(),'Routines &middot; Today','S','The same four time-of-day groups as now. The old "All" chip becomes the Manage button.'),
+  S7.item(S7.routW(),'Routines &middot; Weekly','S','Weekly and weekday routines on a Mon to Sun strip. Monthly (not drawn) lists routines set for a day of the month.'),
+  S7.item(S7.gym(),'Body &middot; Gym','S','Plan, session and cardio as now. Activity tracking and the manual-session list move here from Today&rsquo;s Details.'),
+  S7.item(S7.sleep(),'Body &middot; Sleep','S','A new screen over data the app already saves: bedtime, wake time, quality. Those fields move here from the quick-log sheet.'),
+  S7.item(S7.diet(),'Diet &middot; Log','S','Water (with the custom amount), protein and calories move here from Today&rsquo;s Details. Meals, Prep and Supplements are today&rsquo;s Plan screens, unchanged.'),
+  S7.item(S7.profile(),'Profile','S','Opens from your photo chip. Everything that was the Progress tab, with badges in five families. The photo is one you pick from your gallery and it stays on the phone (the picture here is only a stand-in). Beauty stays empty until Skincare exists.')
+ ].join('')}</div></div>`;
+ const C=`<div class="s7wrap g6 s7"><h2>Coming with the areas release (L)</h2><p class="lead">Drawn now so you can check the layout early. These need new data, so they are not part of S.</p><div class="s7grid">${[
+  S7.item(S7.skin(),'Body &middot; Skincare','L','Your Monday-to-Sunday skincare by time of day. Each step is an ordinary routine, so reminders, XP and streaks work with no extra code.'),
+  S7.item(S7.week(),'Diet &middot; Week','L','Your Monday-to-Sunday meal plan, using the meal slots the app already has. Today&rsquo;s meals are filled in from it automatically.'),
+  S7.item(S7.mind(),'Mind &middot; Reading','L','Book list and pages read. Mind appears as a fifth tab when this ships.'),
+  `<div class="s7box" style="width:330px;align-self:flex-start"><h4>Decided on 20 Dec</h4><ol>${S7.ask.map(([t,d])=>`<li><b>${t}.</b> ${d}</li>`).join('')}</ol></div>`
+ ].join('')}</div><h3>Where everything moves</h3><p class="lead" style="margin-bottom:8px">Nothing is deleted. Each row gets a test before the old place goes.</p><table class="s7tbl"><thead><tr><th style="width:30%">What</th><th style="width:30%">Where it lives now</th><th>Where it lives after S</th></tr></thead><tbody>${S7.moves.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="k">${r[2]}</td></tr>`).join('')}</tbody></table></div>`;
+ return part==='A'?A:part==='B'?B:part==='C'?C:A+B+C;
+};
+BOARDS.push({id:7,cls:'g6',ac:'#f98f3c',name:'Structure (areas as tabs)',render:S7.render});
 /*@@BOARDS@@*/
 const P=new URLSearchParams(location.search),only=P.get('b');
 if(P.get('shot'))document.getElementById('top').style.display='none';
 const LIST=only?BOARDS.filter(b=>String(b.id)===only):BOARDS;
-document.getElementById('boards').innerHTML=LIST.map(boardHTML).join('');
+document.getElementById('boards').innerHTML=LIST.map(b=>b.render?b.render(P.get('part')):boardHTML(b)).join('');
 document.getElementById('jump').innerHTML=BOARDS.map(b=>`<a href="#b${b.id}">${b.id} &middot; ${b.name}</a>`).join('');
 document.getElementById('foot').innerHTML='The dots are my opinion, not tested on a phone. Fonts shown are stand-ins that may look different on your machine. Real art would be painted or commissioned separately; nothing here is built into the app.';
+if(only==='7')document.getElementById('foot').style.display='none';
 </script>
 </body>
 </html>

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NewMe - badge families</title>
+<style>
+:root{--bg:#0f1210;--card:#171b1a;--line:#2a2f2c;--ink:#f1eadb;--dim:#a9a28f;--ac:#f98f3c}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+.wrap{max-width:1260px;margin:0 auto;padding:28px 32px 36px}
+h1{margin:0 0 6px;font-size:25px}
+.lead{margin:0 0 6px;color:var(--dim);max-width:960px}
+h3.sec{margin:30px 0 4px;font-size:17px}
+p.cap{margin:0 0 12px;color:var(--dim);font-size:12.5px;max-width:960px}
+.strip{display:flex;gap:10px}
+.fam{display:grid;grid-template-columns:270px 1fr;gap:20px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
+.fam h4{margin:0 0 4px;font-size:16px;display:flex;gap:8px;align-items:center}
+.fam h4 i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.fam p{margin:0 0 6px;color:#d6d0c0;font-size:12.5px}
+.fam .src{color:var(--dim);font-size:11.5px}
+.emb{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px 8px;text-align:center}
+.emb svg{display:block;width:100%;height:auto;max-width:92px;margin:0 auto}
+.emb small{display:block;color:var(--dim);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-top:4px}
+.emb.later{border-style:dashed}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:12.5px;color:#d6d0c0}
+.box h5{margin:0 0 6px;font-size:13px;color:#fff}
+.box ul{margin:0;padding-left:18px}
+.box li{margin-bottom:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.shelf{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.sh{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.sh.wide{grid-column:1/-1}
+.sh h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.sh h4 b{font-weight:700;color:var(--dim);font-size:12px}
+.meds{display:flex;flex-wrap:wrap;gap:10px 8px}
+.med{width:74px;text-align:center}
+.med svg{display:block;width:60px;height:60px;margin:0 auto}
+.med small{display:block;font-size:9.5px;line-height:1.2;color:var(--dim);margin-top:3px}
+.empty{font-size:12px;color:var(--dim);border:1px dashed #3a423f;border-radius:10px;padding:12px;text-align:center}
+.lightp{background:#fbf8f0;border-radius:14px;padding:14px;color:#1a1d1b}
+.lightp .strip{gap:8px;margin-bottom:8px}
+.lightp .emb{background:#fff;border:1px solid #d8d0be}
+.lightp .emb small{color:#5b574b}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th{text-align:left;color:var(--dim);font-weight:600;padding:5px 10px 6px 0;border-bottom:1px solid #2a3040}
+td{padding:6px 10px 6px 0;border-bottom:1px solid #1c2230;color:#d6d0c0}
+td.ok{color:#7be0a8;font-weight:700}
+.tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border:1px solid #3a423f;color:var(--dim);border-radius:999px;padding:1px 8px;margin-left:8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const Kit=(()=>{
+const f=n=>Math.round(n*10)/10;let _k=0;const uid=p=>'k'+p+(++_k);
+const TIERS=[{n:'Bronze',c:'#d29a62',d:'#7a4a22'},{n:'Silver',c:'#dbe3ec',d:'#7b8796'},{n:'Gold',c:'#f6cc5e',d:'#9a6f12'},{n:'Nova',c:'#fff0c8',d:'#e08a3d'}];
+const FAMS={
+ str:{name:'Strength',col:'#f2703a',ringL:'#c2410c',shape:'hex'},
+ hea:{name:'Health',col:'#8ccb5e',ringL:'#3f7d20',shape:'shield'},
+ wis:{name:'Wisdom',col:'#4fc0b4',ringL:'#0f766e',shape:'seal'},
+ mom:{name:'Momentum',col:'#7fa8e8',ringL:'#3b5ba8',shape:'dia'},
+ bea:{name:'Beauty',col:'#ee8fb0',ringL:'#b83b6e',shape:'sq'},
+ mil:{name:'Milestones',col:'#dbe3ec',ringL:'#526076',shape:'coin'}
+};
+const star=(cx,cy,R,r,n=5)=>{let d='';for(let i=0;i<n*2;i++){const a=-Math.PI/2+i*Math.PI/n,rr=i%2?r:R;d+=(i?'L':'M')+f(cx+rr*Math.cos(a))+' '+f(cy+rr*Math.sin(a));}return d+'Z';};
+const petals=[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a} 50 50)" d="M50 43Q43 33 50 22Q57 33 50 43Z"/>`).join('')+'<circle cx="50" cy="50" r="4"/>';
+const GLY={
+ dumbbell:'<path d="M30 50H70M30 38V62M22 42V58M70 38V62M78 42V58"/>',
+ kettle:'<path d="M39 44Q50 24 61 44"/><circle cx="50" cy="60" r="15"/>',
+ barbell:'<path d="M24 50H76M31 34V66M38 40V60M62 40V60M69 34V66"/>',
+ anvil:'<path d="M22 44L38 38H76V50H64Q60 50 60 56V62H68V70H32V62H40V56Q40 50 36 50Z"/>',
+ drop:'<path d="M50 27L63.7 49.8A16 16 0 1 1 36.3 49.8Z"/><path d="M42 59A8 8 0 0 0 48 67"/>',
+ leaf:'<path d="M30 70C28 44 46 28 72 28C74 54 56 72 30 70Z"/><path d="M30 70L60 40"/>',
+ bowl:'<path d="M26 52H74C74 66 64 75 50 75C36 75 26 66 26 52Z"/><path d="M38 83H62"/><path d="M40 44C36 38 44 36 40 30M54 44C50 38 58 36 54 30"/>',
+ heart:'<path d="M50 72C32 60 25 49 25 40C25 32 31 27 38 27C43 27 47.5 30 50 35C52.5 30 57 27 62 27C69 27 75 32 75 40C75 49 68 60 50 72Z"/>',
+ scroll:'<path d="M36 34H66V66H36Z"/><path d="M32 34a4 4 0 0 1 8 0M60 66a4 4 0 0 0 8 0"/><path d="M42 44H60M42 52H60M42 60H54"/>',
+ brush:'<path d="M66 30L42 56"/><path d="M42 56Q35 62 31 71Q42 69 48 62"/><circle cx="68" cy="68" r="3"/>',
+ lotus:'<path d="M50 28Q60 46 50 66Q40 46 50 28Z"/><path d="M50 66Q35 62 30 46Q44 48 50 66Z"/><path d="M50 66Q65 62 70 46Q56 48 50 66Z"/><path d="M32 74H68"/>',
+ eye:'<path d="M22 50Q50 26 78 50Q50 74 22 50Z"/><circle cx="50" cy="50" r="8"/>',
+ blade:'<path d="M38 62L66 34"/><path d="M52 42L60 50"/><path d="M38 62L32 68"/>',
+ torii:'<path d="M28 38H72M33 31H67M38 38V70M62 38V70M34 50H66"/>',
+ enso:'<path d="M63 30A22 22 0 1 0 73 54"/><circle cx="68" cy="34" r="2.6"/>',
+ mountain:'<path d="M30 66L44 44L52 55L60 43L72 66Z"/>',
+ jar:'<path d="M34 34H66V45H34Z"/><path d="M37 49H63V67Q63 75 55 75H45Q37 75 37 67Z"/><path d="M44 56V66"/>',
+ mirror:'<circle cx="50" cy="41" r="17"/><path d="M46 62V80H54V62"/><path d="M39 42L47 34M39 50L56 33"/>',
+ bloom:petals,
+ sparkle:'<path d="M50 24Q53 47 76 50Q53 53 50 76Q47 53 24 50Q47 47 50 24Z"/><path d="M72 22V34M66 28H78"/>',
+ sprout:'<path d="M50 76V50"/><path d="M50 56C38 56 31 48 31 38C42 38 50 45 50 56Z"/><path d="M50 50C50 40 58 33 69 33C69 44 61 50 50 50Z"/>',
+ star:`<path d="${star(50,52,24,10)}"/>`
+};
+const PLAN={str:['dumbbell','kettle','barbell','anvil'],hea:['drop','leaf','bowl','heart'],wis:['scroll','brush','lotus','eye'],mom:['blade','torii','enso','mountain'],bea:['jar','mirror','bloom','sparkle'],mil:['sprout','sprout','star','star']};
+const SPK={hex:[[12,22],[88,16],[90,76]],dia:[[12,22],[88,16],[90,76]],seal:[[9,20],[91,14],[93,78]],coin:[[9,20],[91,14],[93,78]],shield:[[8,11],[92,11],[91,82]],sq:[[6,9],[94,9],[94,84]]};
+function plate(shape){
+ if(shape==='hex'){const p=[];for(let k=0;k<6;k++){const a=-Math.PI/2+k*Math.PI/3;p.push(`${f(50+43*Math.cos(a))},${f(50+43*Math.sin(a))}`);}return `<polygon points="${p.join(' ')}"/>`;}
+ if(shape==='seal')return '<circle cx="50" cy="50" r="43"/>';
+ if(shape==='dia')return '<polygon points="50,6 94,50 50,94 6,50"/>';
+ if(shape==='shield')return '<path d="M50 7L86 19V48C86 72 68 86 50 93C32 86 14 72 14 48V19Z"/>';
+ if(shape==='sq')return '<rect x="9" y="9" width="82" height="82" rx="26"/>';
+ const p=[];for(let k=0;k<32;k++){const a=-Math.PI/2+k*Math.PI/16,rr=k%2?40:43.5;p.push(`${f(50+rr*Math.cos(a))},${f(50+rr*Math.sin(a))}`);}return `<polygon points="${p.join(' ')}"/>`;
+}
+function emblem(fam,tier,locked=false,prog=.6,light=false){
+ const F=FAMS[fam],T=TIERS[tier],gid=uid('e'),glow=uid('w'),base=plate(F.shape);
+ const defs=`<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3230"/><stop offset="1" stop-color="#121615"/></linearGradient><radialGradient id="${glow}" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${T.c}" stop-opacity=".55"/><stop offset="1" stop-color="${T.c}" stop-opacity="0"/></radialGradient>`;
+ const ring=locked?'#79857f':T.c,ringD=locked?'#2a302e':T.d;let s='';
+ if(!locked&&tier===3)s+=`<circle cx="50" cy="50" r="50" fill="url(#${glow})"/>`;
+ s+=`<g fill="none" stroke="${ringD}" stroke-width="9" stroke-linejoin="round">${base}</g><g fill="url(#${gid})" stroke="${ring}" stroke-width="5" stroke-linejoin="round">${base}</g>`;
+ s+=`<g fill="none" stroke="${locked?'#3a423f':T.d}" stroke-width="1.3" stroke-linejoin="round" transform="translate(50 50) scale(.8) translate(-50 -50)">${base}</g>`;
+ s+=`<g fill="none" stroke="${locked?'#8a9591':F.col}" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">${GLY[PLAN[fam][tier]]}</g>`;
+ if(locked){const rc=light?F.ringL:F.col;s+=`<circle cx="50" cy="50" r="48.5" fill="none" stroke="${rc}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="${f(2*Math.PI*48.5*prog)} 400" transform="rotate(-90 50 50)"/><rect x="63" y="67" width="17" height="13" rx="2.6" fill="#8a9591"/><path d="M66.5 67V62.5a5 5 0 0 1 10 0V67" fill="none" stroke="#8a9591" stroke-width="2.8"/>`;}
+ if(!locked&&tier===3)for(const [x,y] of SPK[F.shape])s+=`<path d="M${x-4} ${y}H${x+4}M${x} ${y-4}V${y+4}" stroke="${T.c}" stroke-width="2" stroke-linecap="round"/>`;
+ return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><defs>${defs}</defs>${s}</svg>`;}
+return {FAMS,TIERS,emblem};
+})();
+
+const FT={
+ str:{p:'Hexagon iron plate, ember orange. Movement and training.',src:'6 badges. Taken from the earlier 10: activity builder, trailblazer, all-rounder, ten thousand steps, long haul, gym regular.',gl:['dumbbell','kettlebell','barbell','anvil']},
+ hea:{p:'Shield plate, leaf green. Food, water and rest.',src:'4 badges, moved here from Strength: protein pro, hydration hero, meal prep pro, sleep champion.',gl:['water drop','leaf','bowl','heart']},
+ wis:{p:'Round ink seal, teal. Reflection and, later, reading.',src:'1 badge today: reflective. Reading badges arrive with the reading quest.',gl:['scroll','brush','lotus','eye']},
+ mom:{p:'Diamond plate, steel blue. Showing up, day after day. (Was Discipline.)',src:'11 badges: the 8 streak and comeback ones, plus tidy streak, perfect day and early bird.',gl:['blade','torii gate','enso circle','mountain']},
+ bea:{p:'Rounded-square plate, rose. Skincare and self-care.',src:'0 badges today: nothing in the app measures skincare yet. They arrive with the Skincare area. The medals here are the design for later.',gl:['jar','mirror','bloom','sparkle'],later:true},
+ mil:{p:'Serrated coin edge, steel. Milestones that belong to no area.',src:'2 badges: fresh start (bronze) and rank: elite (gold).',gl:['sprout','','star',''],only:[0,2]}
+};
+const FAMROW=k=>{const F=Kit.FAMS[k],t=FT[k],tiers=t.only||[0,1,2,3];
+ return `<div class="fam"><div><h4><i style="background:${F.col}"></i>${F.name}${t.later?'<span class="tag">design only</span>':''}</h4><p>${t.p}</p><div class="src">${t.src}</div></div><div class="strip">${tiers.map(i=>`<div class="emb${t.later?' later':''}">${Kit.emblem(k,i)}<small>${Kit.TIERS[i].n}<br>${t.gl[i]}</small></div>`).join('')}<div class="emb">${Kit.emblem(k,1,true,.6)}<small>Locked<br>progress ring</small></div></div></div>`;};
+
+const B=[
+ ['First Step','mom',0],['First Day','mom',0],['Three-Day Spark','mom',0],['Seven-Day Flame','mom',1],['Fourteen-Day Blaze','mom',2],['Thirty-Day Nova','mom',3],['Centurion','mom',3],['Comeback','mom',0],
+ ['Protein Pro','hea',1],['Hydration Hero','hea',0],['Meal Prep Pro','hea',1],['Sleep Champion','hea',1],
+ ['Activity Builder','str',1],['Trailblazer','str',0],['All-Rounder','str',2],['Ten Thousand Steps','str',2],['Long Haul','str',2],['Gym Regular','str',2],
+ ['Tidy Streak','mom',1],['Reflective','wis',1],['Perfect Day','mom',2],['Early Bird','mom',1],
+ ['Rank: Elite','mil',2],['Fresh Start','mil',0]];
+const OPEN=['First Step','First Day','Three-Day Spark','Hydration Hero','Trailblazer','Reflective','Fresh Start'];
+const SHELF=['str','hea','wis','mil','mom','bea'].map(k=>{
+ const items=B.filter(b=>b[1]===k).sort((a,b)=>a[2]-b[2]);
+ const n=items.filter(b=>OPEN.includes(b[0])).length;
+ const meds=items.map((b,i)=>{const open=OPEN.includes(b[0]);return `<div class="med">${Kit.emblem(k,b[2],!open,((i*37)%60+20)/100)}<small>${b[0]}</small></div>`;}).join('');
+ const wide=(k==='mom'||k==='bea')?' wide':'';
+ return `<div class="sh${wide}"><h4><span>${Kit.FAMS[k].name}</span><b>${k==='bea'?'0 badges':n+' of '+items.length}</b></h4>${items.length?`<div class="meds">${meds}</div>`:'<div class="empty">No Beauty badges yet. They arrive with the Skincare area; until then this shelf stays empty. No placeholder medals.</div>'}</div>`;}).join('');
+
+const CT=[
+ ['Glyph on plate, lowest: Strength orange F2703A on 2A3230','4.48'],
+ ['Health green 8CCB5E on 2A3230','6.77'],
+ ['Beauty rose EE8FB0 on 2A3230','5.75'],
+ ['Milestones steel DBE3EC on 2A3230','10.15'],
+ ['Locked glyph and lock 8A9591 on 2A3230','4.25'],
+ ['Locked rim 79857F on the dark card 171B1A','4.53'],
+ ['Locked progress ring on the dark card, lowest: Strength F2703A','5.92'],
+ ['Light theme, locked ring on the light card FBF8F0, lowest: Health 3F7D20','4.75'],
+ ['Light theme, locked rim 79857F on the light card FBF8F0','3.61'],
+ ['Light theme, dark plate (lighter end 2A3230) on the light card FBF8F0','12.39']
+];
+document.getElementById('app').innerHTML=`<h1>Badge families: five, plus milestones</h1>
+<p class="lead">You chose five families. The plate shape and colour tell the family; the rim and glow tell the tier (bronze, silver, gold, nova). Nothing depends on colour alone: every family has its own plate shape and its own glyphs. The 24 badges and their names are the real ones in the app; the progress shown is made up.</p>
+<h3 class="sec">What changed since the three-family sheet</h3>
+<div class="box"><ul>
+<li><b>The app already sorts badges into five groups</b> (Consistency 8, Wellbeing 4, Movement 6, Mind 4, Milestones 2). The families replace them: Movement becomes <b>Strength</b> (6). Wellbeing becomes <b>Health</b> (4; shield, leaf green). Consistency plus three of the four Mind badges become <b>Momentum</b> (11). The fourth Mind badge, Reflective, becomes <b>Wisdom</b> (1). Milestones stay (2). On the first sheet Strength held 10 only because Health did not exist yet.</li>
+<li><b>Discipline is now Momentum</b> (same 11 badges; your word, and the app already says "momentum").</li>
+<li><b>Beauty is new and empty.</b> No badge measures skincare yet, so the shelf shows a plain note, not placeholder medals. The four medals below are the design for when skincare exists.</li>
+<li><b>Milestones</b> (Rank: Elite, Fresh Start) get a serrated coin edge so they are not just another round medal.</li>
+<li><b>Locked medals use lighter greys</b> than the first sheet (the old grey failed the 3:1 contrast rule), and in the light theme the progress ring uses darker colours.</li></ul></div>
+<h3 class="sec">The families</h3>
+<p class="cap">Four tiers plus the locked state with a progress ring. The glyph depends on the family and the tier. No flames anywhere.</p>
+${['str','hea','wis','mom','bea','mil'].map(FAMROW).join('')}
+<h3 class="sec">Light theme</h3>
+<p class="cap">The plate stays dark in both themes, so the medals look the same. Only the locked progress ring changes, to a darker colour that stays readable on the light card.</p>
+<div class="lightp"><div class="strip">${['str','hea','wis','mom','bea','mil'].map(k=>`<div class="emb">${Kit.emblem(k,2,false)}<small>${Kit.FAMS[k].name}</small></div>`).join('')}</div>
+<div class="strip">${['str','hea','wis','mom','bea','mil'].map(k=>`<div class="emb">${Kit.emblem(k,1,true,.6,true)}<small>Locked</small></div>`).join('')}</div></div>
+<h3 class="sec">Your 24 badges on the Profile shelf <span class="tag">example progress</span></h3>
+<p class="cap">Grouped by family, in tier order. Counts show how many you would have unlocked; here 7 are open as an example.</p>
+<div class="shelf">${SHELF}</div>
+<h3 class="sec">Contrast checks (computed, not eyeballed)</h3>
+<div class="box"><table><thead><tr><th>Pair</th><th>Ratio</th><th>Needs</th></tr></thead><tbody>${CT.map(r=>`<tr><td>${r[0]}</td><td class="ok">${r[1]}:1</td><td>3:1</td></tr>`).join('')}</tbody></table>
+<p style="margin:10px 0 0;color:var(--dim)">One exception, and it is decoration: on the light card the nova rim colour E08A3D is only 2.51:1. The dark plate inside it is 12.39:1, and the tier is also carried by the glyph, the glow and the spoken label, so nothing depends on that rim.</p></div>
+<h3 class="sec">One thing to decide</h3>
+<div class="box"><h5>Identical medals</h5><ul>
+<li>With the glyph chosen by family and tier, medals of the same family and tier look the same: 4 gold Strength, 3 silver Health, 4 bronze and 3 silver Momentum. The title under each medal tells them apart, and TalkBack reads it.</li>
+<li><b>Option B:</b> keep each badge's own icon (the app has 24 today: a water drop for Hydration Hero, an egg for Protein Pro, a crescent moon for Sleep Champion) inside the new plate. The tier stays in the rim and glow. No new art, and every badge looks unique. You lose the dumbbell, kettlebell, barbell and anvil progression, and two of today's icons are flames (Three-Day Spark, Fourteen-Day Blaze), which you ruled out for the medals, so those two would need a new icon.</li>
+<li>Both are cheap to build. This sheet shows the first sheet's approach (glyph by tier) because you approved it.</li>
+<li>Titles do not change, so "Seven-Day Flame" and "Fourteen-Day Blaze" still say flame. Renaming them is a text-only change if you want it.</li></ul></div>`;
+</script>
+</body>
+</html>
