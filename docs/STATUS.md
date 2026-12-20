@@ -836,22 +836,22 @@ They are documentation, not packaged art.
 Phase V1 of Release V on branch `release-v`: the approved dark colour scheme,
 Archivo Black for titles and numbers, and the new shapes. No screen was
 redesigned, and the light scheme is unchanged until V2. The gates ran on
-20 Dec 2026 at `486c7b8`, the last commit that changes anything under `app/`,
+20 Dec 2026 at `96e4bbc`, the last commit that changes anything under `app/`,
 after `:app:clean` and a daemon `--stop`, with `--no-build-cache`. Every gate
 task executed: none reported UP-TO-DATE or FROM-CACHE.
 
 | Command | Result | Measured evidence |
 | --- | --- | --- |
-| `:app:clean` | Passed | 17 s |
-| `:app:testDebugUnitTest` | Passed | 224 tests, 0 failures, 0 errors, 0 skipped (27 suites); 3 min 18 s |
-| `:app:lintDebug` | Passed | 0 errors, 49 warnings (26 code-related, 23 version notices); 1 min 23 s |
-| `:app:assembleDebug` | Passed | 23,302,858 bytes, +43,773 from 23,259,085; 26 s |
+| `:app:clean` | Passed | 16 s |
+| `:app:testDebugUnitTest` | Passed | 225 tests, 0 failures, 0 errors, 0 skipped (27 suites); 3 min 16 s |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings (26 code-related, 23 version notices); 1 min 29 s |
+| `:app:assembleDebug` | Passed | 23,302,858 bytes, +43,773 from 23,259,085; 30 s |
 
 [Debug APK](../app/build/outputs/apk/debug/app-debug.apk) SHA-256:
 `080D05E8A1B00BAE8224C7DD02BC55D26317B9BDEA8A70CC7DB2A2D4B7439242`.
 
 - **G1:** the 25 baseline suites keep their counts; `ThemeTokensTest` (5) and
-  `ScreenGalleryTest` (13) are new. No test was replaced or removed.
+  `ScreenGalleryTest` (14) are new. No test was replaced or removed.
 - **G2:** the 26 code-related warnings are the same as the baseline
   (UnusedResources 9, UseKtx 7, PluralsCandidate 6, IconDipSize 2,
   RedundantLabel 1, DiscouragedApi 1). The 23 version notices
@@ -868,7 +868,8 @@ Commits: `a9c37af` theme: Archivo Black and Barlow roles; `7da0bc9` theme: dark
 colour scheme and shapes; `cfba7c8` test: contrast pairs for the new palette;
 `c485ca2` theme: neutral surface tint for elevated surfaces; `cf5568a` test:
 screen gallery for both themes and large text; `486c7b8` test: re-record
-enlarged Today goldens for the dark look.
+enlarged Today goldens for the dark look; `96e4bbc` test: gallery fails when
+text overlaps other text.
 
 What changed:
 
@@ -904,9 +905,10 @@ What changed:
 Review of every screen in dark and light at font scale 1.0 and 2.0 (Today,
 Routines, Plan, Gym, Progress, Settings, Ask New Me, a Moment, onboarding steps
 1 and 4, Splash) with `ScreenGalleryTest`: nothing became unreadable, no text
-leaves the screen sideways, and no text is clipped or ellipsized (a self-test
-proves the detector sees a clipped text). Evidence is in
-`app/build/outputs/roborazzi/gallery` (48 images named
+leaves the screen sideways and no text overlaps other text (both asserted), and
+the run logged no clipped or ellipsized text. Self-tests prove the overlap and
+clipping detectors can fire. Evidence is in `app/build/outputs/roborazzi/gallery`
+(48 images named
 `<screen>_<dark|light>_<1x|2x>.png`), `app/build/outputs/roborazzi/kit_*.png`
 (6) and 13 contact sheets in `app/build/outputs/roborazzi/sheets`. The
 journey-kit test renders components without a Surface, so its plain titles show
