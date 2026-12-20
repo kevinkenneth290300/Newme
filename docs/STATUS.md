@@ -831,6 +831,104 @@ References committed in `6ce6bcd` under `docs/design-room`:
 `shots/board6.png` (1400 x 1500) and `shots/avatar-sheet.png` (1320 x 1660).
 They are documentation, not packaged art.
 
+## Visual V1 Dark Look And Type
+
+Phase V1 of Release V on branch `release-v`: the approved dark colour scheme,
+Archivo Black for titles and numbers, and the new shapes. No screen was
+redesigned, and the light scheme is unchanged until V2. The gates ran on
+20 Dec 2026 at `486c7b8`, the last commit that changes anything under `app/`,
+after `:app:clean` and a daemon `--stop`, with `--no-build-cache`. Every gate
+task executed: none reported UP-TO-DATE or FROM-CACHE.
+
+| Command | Result | Measured evidence |
+| --- | --- | --- |
+| `:app:clean` | Passed | 17 s |
+| `:app:testDebugUnitTest` | Passed | 224 tests, 0 failures, 0 errors, 0 skipped (27 suites); 3 min 18 s |
+| `:app:lintDebug` | Passed | 0 errors, 49 warnings (26 code-related, 23 version notices); 1 min 23 s |
+| `:app:assembleDebug` | Passed | 23,302,858 bytes, +43,773 from 23,259,085; 26 s |
+
+[Debug APK](../app/build/outputs/apk/debug/app-debug.apk) SHA-256:
+`080D05E8A1B00BAE8224C7DD02BC55D26317B9BDEA8A70CC7DB2A2D4B7439242`.
+
+- **G1:** the 25 baseline suites keep their counts; `ThemeTokensTest` (5) and
+  `ScreenGalleryTest` (13) are new. No test was replaced or removed.
+- **G2:** the 26 code-related warnings are the same as the baseline
+  (UnusedResources 9, UseKtx 7, PluralsCandidate 6, IconDipSize 2,
+  RedundantLabel 1, DiscouragedApi 1). The 23 version notices
+  (GradleDependency 12, NewerVersionAvailable 10, AndroidGradlePluginVersion 1)
+  are reported, not counted. No warning was added.
+- **G3:** the font and licence are 95,480 bytes uncompressed. The APK stores
+  them deflated: 40,991 (font), 1,997 (licence) and 194 (`keep.xml`) bytes,
+  which is the +43,773 above.
+- **G4:** the diff against `v2.3` is empty for `app/schemas`, the manifest, the
+  dependency catalog and `app/build.gradle.kts`. No old purple value is left in
+  `app/src/main`.
+
+Commits: `a9c37af` theme: Archivo Black and Barlow roles; `7da0bc9` theme: dark
+colour scheme and shapes; `cfba7c8` test: contrast pairs for the new palette;
+`c485ca2` theme: neutral surface tint for elevated surfaces; `cf5568a` test:
+screen gallery for both themes and large text; `486c7b8` test: re-record
+enlarged Today goldens for the dark look.
+
+What changed:
+
+- **Type.** Display, headline and `titleLarge` roles use Archivo Black, always
+  requested at normal weight (it is already the black weight) with -0.015em
+  tracking. `titleMedium`, `titleSmall`, labels and body stay Barlow. Named
+  styles: `QuestTitle` (15/20, no tracking, as on the board), `Eyebrow`
+  (Barlow semibold 11 sp, 0.16em; callers pass capitals and the component draws
+  the dash) and `Numeral.Year`, `.Count`, `.Small` (54, 22, 17 sp). No screen
+  asks for a bolder weight on a heavy role.
+- **Font files.** `res/font/archivo_black.ttf` (90,988 bytes) and
+  `res/raw/archivo_black_ofl.txt` (4,492 bytes) came from the google/fonts
+  repository over TLS. `res/raw/keep.xml` marks the licence as kept so
+  UnusedResources stays at 9. Barlow's licence is still reported there, as before.
+- **Dark scheme.** Every approved role is exact (`ThemeTokensTest` pins them).
+  Shapes are 10, 14 and 18 dp.
+- **Derived roles (my choices, say if you want others).** Tertiary is the
+  Wisdom teal `4FC0B4`, because old screens use tertiary for done states, as text
+  and as a button fill (8.5:1 on the page; its dark label 7.7:1). Secondary,
+  tertiary and error containers are dark tints with light text. `inversePrimary`
+  is `B83B0A` (4.78:1 on the inverse surface). `surfaceTint` is the cream of
+  `onSurface`, because the default orange tint turned the old bottom bar brown;
+  it is now a neutral `#313331`.
+- **Contrast.** `JourneyContrast.textPairs` has the new dark pairs (4.5:1) and
+  `nonTextPairs` is new (3:1). The AA test walks both, and a second test pins
+  both lists to the actual scheme role pairings so they cannot drift.
+- **Goldens.** Recorded with `-Proborazzi.test.record=true`, the switch
+  `GreetingScreenshotTest` reads. `newme_dark_large.png` and
+  `newme_light_large.png` changed on purpose. `newme_today.png` was re-recorded
+  and is byte-identical (it shows the light splash, which uses no title role).
+  `greeting.png` has no test that writes it and was left alone.
+
+Review of every screen in dark and light at font scale 1.0 and 2.0 (Today,
+Routines, Plan, Gym, Progress, Settings, Ask New Me, a Moment, onboarding steps
+1 and 4, Splash) with `ScreenGalleryTest`: nothing became unreadable, no text
+leaves the screen sideways, and no text is clipped or ellipsized (a self-test
+proves the detector sees a clipped text). Evidence is in
+`app/build/outputs/roborazzi/gallery` (48 images named
+`<screen>_<dark|light>_<1x|2x>.png`), `app/build/outputs/roborazzi/kit_*.png`
+(6) and 13 contact sheets in `app/build/outputs/roborazzi/sheets`. The
+journey-kit test renders components without a Surface, so its plain titles show
+black there; the real screens do not.
+
+Recorded and not fixed. None of these became unreadable because of V1:
+
+| Where | What | Contrast | Left for |
+| --- | --- | --- | --- |
+| `PlanScreen.kt` 384 and 392 | Fixed amber border and pale amber text in the supplements note | Dark 12.8:1 (was 12.6). Light 1.11:1 | V2 (light) |
+| `GymScreen.kt` 195 and 494 | Fixed white on the tertiary button | Dark 2.20:1 (was 2.36 on the old pink). Light 6.04:1 | V6e |
+| `TodayScreen.kt` 969 | Fixed black on the error colour | Dark 12.4:1. Light 3.25:1 | V2 (light) |
+| Secondary text in dialogs and sheets | `E4572E` on `surfaceContainerHigh` | 3.92:1 (5.1:1 on the page, 4.7:1 on cards) | V6a, V6c |
+| Bottom bar at 2.0 | 10 sp labels break mid-word ("Routin/es", "Progre/ss") | | V6c |
+| Plan and Gym at 2.0 | Log food button, tab labels and checkpoint chips break mid-word; "0 MINS" wraps | | V6e report |
+| Progress badges at 2.0 | Badge labels break mid-word | | V5 |
+| Settings | Rows still read as unticked quests | | V6c |
+
+For the Release V phone checklist (V7): the dark look on a phone, the largest
+system font on the bottom bar, Plan and Gym, and the Gym completed and not
+completed button states.
+
 ## Decisions for Release D
 
 - B7's exercise test failed on the old form path: the new exercise landed on
