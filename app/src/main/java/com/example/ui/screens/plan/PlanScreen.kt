@@ -378,10 +378,11 @@ fun PlanScreen(viewModel: NewMeViewModel) {
                 ) {
                     // Safety Disclaimer (Section 15, 30)
                     item {
+                        val warning = LocalJourneyColors.current.warning
                         Surface(
                             color = NewMeSurfaceVariant,
                             shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, Color(0xFFD97706).copy(alpha = 0.5f)),
+                            border = BorderStroke(1.dp, warning.copy(alpha = 0.5f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
@@ -389,7 +390,7 @@ fun PlanScreen(viewModel: NewMeViewModel) {
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     "Supplements should not replace a balanced diet or professional medical advice. Always discuss with a qualified healthcare professional.",
-                                    color = Color(0xFFFDE68A),
+                                    color = warning,
                                     fontSize = 11.sp,
                                     lineHeight = 16.sp
                                 )

@@ -10,6 +10,7 @@ import androidx.compose.ui.text.font.ResourceFont
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
+import com.example.ui.screens.gym.sessionButtonColors
 import com.example.ui.theme.DarkColorScheme
 import com.example.ui.theme.Eyebrow
 import com.example.ui.theme.JourneyColors
@@ -99,14 +100,31 @@ class ThemeTokensTest {
             s.primary to s.background, s.primary to s.surface, s.primary to s.surfaceContainer, s.primary to s.surfaceContainerHigh, s.primary to s.primaryContainer,
             s.onPrimary to s.primary, s.onPrimaryContainer to s.primaryContainer,
             s.secondary to s.background, s.secondary to s.surface, s.secondary to s.surfaceContainer, s.secondary to s.surfaceContainerHigh, s.onSecondary to s.secondary,
-            s.tertiary to s.background, s.tertiary to s.surface, s.onTertiary to s.tertiary, s.onTertiaryContainer to s.tertiaryContainer,
-            s.onSecondaryContainer to s.secondaryContainer, s.onErrorContainer to s.errorContainer,
-            journey.success to s.surface)
+            s.tertiary to s.background, s.tertiary to s.surface, s.tertiary to s.surfaceContainerHigh, s.onTertiary to s.tertiary, s.onTertiaryContainer to s.tertiaryContainer,
+            s.onSecondaryContainer to s.secondaryContainer, s.onErrorContainer to s.errorContainer, s.onError to s.error,
+            journey.success to s.surface, journey.warning to s.surfaceContainer)
         fun nonText(s: ColorScheme) = pairs(
             s.outline to s.background, s.outline to s.surface, s.outline to s.surfaceContainer, s.outline to s.surfaceContainerHigh, s.outline to s.primaryContainer,
             s.secondary to s.background)
         assertEquals((text(DarkColorScheme, JourneyColors.dark) + text(LightColorScheme, JourneyColors.light)).toSet(), JourneyContrast.textPairs.toSet())
         assertEquals((nonText(DarkColorScheme) + nonText(LightColorScheme)).toSet(), JourneyContrast.nonTextPairs.toSet())
+    }
+
+    @Test
+    fun `gym session button text is readable in both states and both themes`() {
+        fun rgb(color: Color) = color.toArgb().toLong() and 0xFFFFFFL
+        for ((theme, scheme) in listOf("Dark" to DarkColorScheme, "Light" to LightColorScheme)) {
+            val (openContainer, openLabel) = sessionButtonColors(scheme, completed = false)
+            assertEquals("$theme not completed: filled with tertiary", scheme.tertiary, openContainer)
+            assertEquals("$theme not completed: label is onTertiary", scheme.onTertiary, openLabel)
+            val (doneContainer, doneLabel) = sessionButtonColors(scheme, completed = true)
+            assertEquals("$theme completed: sits on the highest container", scheme.surfaceContainerHigh, doneContainer)
+            assertEquals("$theme completed: label is tertiary", scheme.tertiary, doneLabel)
+            for ((state, label, container) in listOf(Triple("not completed", openLabel, openContainer), Triple("completed", doneLabel, doneContainer))) {
+                val ratio = JourneyContrast.ratio(rgb(label), rgb(container))
+                assertTrue("$theme $state label is %.2f:1, below 4.5:1".format(ratio), ratio >= 4.5)
+            }
+        }
     }
 
     @Test

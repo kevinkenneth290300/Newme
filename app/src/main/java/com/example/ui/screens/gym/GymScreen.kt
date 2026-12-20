@@ -30,6 +30,10 @@ import com.example.ui.theme.*
 import com.example.viewmodel.NewMeViewModel
 import java.time.LocalDate
 
+/** Container and label colours of the session button. ThemeTokensTest checks both states in both themes. */
+internal fun sessionButtonColors(scheme: ColorScheme, completed: Boolean): Pair<Color, Color> =
+    if (completed) scheme.surfaceContainerHigh to scheme.tertiary else scheme.tertiary to scheme.onTertiary
+
 @Composable
 fun GymScreen(viewModel: NewMeViewModel) {
     val workoutSession by viewModel.workoutSession.collectAsStateWithLifecycle()
@@ -179,20 +183,19 @@ fun GymScreen(viewModel: NewMeViewModel) {
                     }
 
                     Spacer(modifier = Modifier.height(14.dp))
+                    val (sessionContainer, sessionLabel) = sessionButtonColors(MaterialTheme.colorScheme, isCompleted)
                     Button(
                         onClick = {
                             isCompleted = !isCompleted
                             viewModel.saveWorkoutSession(title, durationMinutes, warmUpDone, strengthDone, cardioDone, coolDownDone, isCompleted, notes)
                         },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isCompleted) NewMeSurfaceElevated else NewMePurple
-                        ),
+                        colors = ButtonDefaults.buttonColors(containerColor = sessionContainer),
                         shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("toggle_session_completed")
                     ) {
                         Text(
                             if (isCompleted) "SESSION LOGGED (+30 XP)" else "MARK SESSION COMPLETED (+30 XP)",
-                            color = if (isCompleted) NewMeTertiary else Color.White,
+                            color = sessionLabel,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -491,7 +494,7 @@ private fun AddExerciseDialog(
                     colors = ButtonDefaults.buttonColors(containerColor = NewMePurple),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
-                    Text("SAVE EXERCISE", color = Color.White, fontWeight = FontWeight.Bold)
+                    Text("SAVE EXERCISE", color = MaterialTheme.colorScheme.onTertiary, fontWeight = FontWeight.Bold)
                 }
             }
         }

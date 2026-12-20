@@ -966,7 +966,7 @@ fun FallingOffMinimumViableDayDialog(
             ) {
                 Text(
                     "APPLY MINIMUM VIABLE DAY & PROTECT MOMENTUM",
-                    color = Color.Black,
+                    color = MaterialTheme.colorScheme.onError,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold
                 )
